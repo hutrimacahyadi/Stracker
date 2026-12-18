@@ -1,0 +1,141 @@
+package id.stracker.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.Message
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import org.json.JSONObject
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var web: WebView
+    private lateinit var assetServer: AssetServer
+    private var ua = ""
+    private var chooserCb: ValueCallback<Array<Uri>>? = null
+
+    private val loginLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == RESULT_OK) {
+            val d = r.data
+            val o = JSONObject().put("done", true).put("exp", d?.getLongExtra("exp", 0L) ?: 0L)
+            d?.getStringExtra("token")?.let { o.put("token", it) }
+            js("window.__sn&&window.__sn.onLogin(${JSONObject.quote(o.toString())})")
+        }
+    }
+    private val chooserLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        chooserCb?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        chooserCb = null
+    }
+    private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        assetServer = AssetServer(this)
+        web = WebView(this)
+        setContentView(web)
+        ua = Config.chromeUa(web)
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            userAgentString = ua
+            setSupportMultipleWindows(true)      // window.open / target=_blank dialihkan ke browser (lihat onCreateWindow)
+            setSupportZoom(false)
+        }
+        web.addJavascriptInterface(Bridge(this), "StrackerNative")
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                val r = request ?: return null
+                return StockbitProxy.handle(r, ua) ?: assetServer.handle(r)
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val u = request?.url ?: return true
+                if (u.host == Config.APP_HOST) return false
+                openExternal(u)
+                return true
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message?): Boolean {
+                val msg = resultMsg ?: return false
+                val tmp = WebView(this@MainActivity)
+                var handled = false
+                fun go(u: Uri?) {
+                    if (handled || u == null) return
+                    handled = true
+                    openExternal(u)
+                    Handler(Looper.getMainLooper()).post { tmp.destroy() }
+                }
+                tmp.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean { go(request?.url); return true }
+                    override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) { go(url?.let { Uri.parse(it) }) }
+                }
+                (msg.obj as WebView.WebViewTransport).webView = tmp
+                msg.sendToTarget()
+                return true
+            }
+
+            override fun onShowFileChooser(webView: WebView?, filePathCallback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
+                chooserCb?.onReceiveValue(null)
+                chooserCb = filePathCallback
+                val intent = try { params?.createIntent() } catch (e: Exception) { null }
+                    ?: Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                return try { chooserLauncher.launch(intent); true } catch (e: Exception) {
+                    chooserCb?.onReceiveValue(null); chooserCb = null; false
+                }
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { finish() }
+        })
+        web.loadUrl(Config.APP_URL)
+        askNotificationOnce()
+    }
+
+    private fun askNotificationOnce() {
+        if (Build.VERSION.SDK_INT < 33) return
+        val prefs = getSharedPreferences("stracker", MODE_PRIVATE)
+        if (prefs.getBoolean("notifAsked", false)) return
+        prefs.edit().putBoolean("notifAsked", true).apply()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun js(code: String) { web.evaluateJavascript(code, null) }
+
+    private fun openExternal(u: Uri) {
+        if (u.scheme != "https" && u.scheme != "http") return
+        try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (e: Exception) { /* tidak ada browser */ }
+    }
+
+    fun startLogin() { loginLauncher.launch(Intent(this, LoginActivity::class.java)) }
+
+    fun startRenew(id: String, before: String) {
+        SessionRenewer(this, before) { res ->
+            js("window.__sn&&window.__sn.resolve(${JSONObject.quote(id)},${JSONObject.quote(res.toString())})")
+        }.start()
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+}

@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stracker</title>
+  <link rel="icon" type="image/png" href="icons/icon48.png" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand"><svg class="logo-svg" role="img" aria-label="Stracker" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B2A4A"/><stop offset="1" stop-color="#0A0F1E"/>
+    </linearGradient>
+    <linearGradient id="lgMk" gradientUnits="userSpaceOnUse" x1="34" y1="104" x2="94" y2="24">
+      <stop offset="0" stop-color="#22D3A6"/><stop offset="0.55" stop-color="#38BDF8"/><stop offset="1" stop-color="#8B9CFF"/>
+    </linearGradient>
+    <radialGradient id="lgGl" cx="0.25" cy="0.1" r="0.9">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#lgBg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#lgGl)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="none" stroke="#fff" stroke-opacity="0.10" stroke-width="2"/>
+  <path d="M86 44 C 86 32, 77 26, 64 26 C 50 26, 42 33, 42 44 C 42 56, 51 60, 64 64 C 77 68, 86 72, 86 84 C 86 95, 77 102, 64 102 C 51 102, 42 96, 40 86"
+        fill="none" stroke="url(#lgMk)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="86" cy="44" r="7" fill="#9AA8FF"/>
+</svg></div>
+      <nav class="tabs" id="mainTabs">
+        <button class="tab active" data-tab="pasar">📡 Pasar</button>
+        <button class="tab" data-tab="hot">🔥 Hot<span id="hotCount" class="count" hidden></span></button>
+        <button class="tab" data-tab="screener">🔎 Screener</button>
+        <button class="tab" data-tab="analisis">📈 Analisis</button>
+        <button class="tab" data-tab="watchlist">⭐ Watchlist</button>
+      </nav>
+      <div id="tokenStatus" class="token" title="Status token Stockbit"><span class="dot"></span><span id="tokenText">…</span></div>
+    </div>
+  </header>
+
+  <div id="hotBanner" class="banner" hidden></div>
+
+  <main class="page">
+    <!-- HOT -->
+    <section id="tab-hot" class="pane">
+      <div id="hotStatus" class="hotstatus muted small"></div>
+
+      <div class="chips hsubnav" id="hotSub"><button type="button" class="chip active" data-hsub="radar">Peluang</button><button type="button" class="chip" data-hsub="flow">Arus dana</button><button type="button" class="chip" data-hsub="alert">Alert</button><button type="button" class="chip" data-hsub="set">Pengaturan</button></div>
+<div class="hsub active" data-hsub="radar">
+<div class="block" data-feat="sup" data-label="🧲 Dekat support">
+        <div class="row between suphead">
+          <div class="sectitle">Dekat support <span class="muted" id="supInfo"></span></div>
+          <button type="button" id="supScan" class="ghost">Cari sekarang</button>
+        </div>
+        <div class="chips" id="supTabs">
+          <button type="button" class="chip active" data-sup="all">Semua</button>
+          <button type="button" class="chip" data-sup="good" title="Setup dengan nilai tertinggi: R:R bagus, tren searah, support teruji">✓ Menarik</button>
+          <button type="button" class="chip" data-sup="bounce" title="Sudah menyentuh support lalu naik lagi">Mantul</button>
+          <button type="button" class="chip" data-sup="near" title="Harga tinggal sedikit di atas support">Mendekati</button>
+        </div>
+        <div id="supStatus" class="muted small"></div>
+        <div id="supList" class="list suplist"></div>
+        <button type="button" id="supMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div id="supNote" class="small muted"></div></details>
+      </div>
+</div>
+<div class="hsub" data-hsub="flow">
+<div class="block" data-feat="flow" data-label="🔁 Beruntun">
+        <div class="sectitle">Akumulasi & distribusi <span class="muted" id="flowInfo"></span></div>
+        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div class="small muted" id="flowRule"></div><div class="small muted" id="flowNote"></div></details>
+        <div class="chips" id="flowTabs">
+          <button type="button" class="chip active" data-flow="all">Semua</button>
+          <button type="button" class="chip" data-flow="acc" title="HAKA dominan: indikasi akumulasi">Akumulasi</button>
+          <button type="button" class="chip" data-flow="dist" title="HAKI dominan: indikasi distribusi">Distribusi</button>
+        </div>
+        <div id="flowList" class="tbl"></div>
+        <button type="button" id="flowMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+      </div>
+<div class="block" data-feat="big" data-label="⚡ Transaksi besar">
+        <div class="sectitle">Transaksi besar <span class="muted" id="bigInfo"></span></div>
+        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div class="small muted" id="bigNote"></div><div class="small muted" id="brkNote"></div></details>
+        <div class="row between">
+          <div class="chips" id="bigTabs">
+            <button type="button" class="chip active" data-big="haka" title="Beli agresif besar (perkiraan dari candle naik)">HAKA besar</button>
+            <button type="button" class="chip" data-big="haki" title="Jual agresif besar (perkiraan dari candle turun)">HAKI besar</button>
+          </div>
+          <span class="small" id="bigSum"></span>
+        </div>
+        <div id="bigList" class="tbl"></div>
+      </div>
+</div>
+<div class="hsub" data-hsub="alert">
+<div class="block">
+        <div class="sectitle">Riwayat alert <span class="muted" id="hotAlertsInfo"></span></div>
+        <div id="hotAlerts" class="list"></div>
+        <button type="button" id="hotAlertsMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+      </div>
+</div>
+<div class="hsub" data-hsub="set">
+<div class="card setpage" id="hotSettings">
+      <div class="sethead"><div class="small muted">Perubahan tersimpan otomatis.</div><button type="button" id="hotCfgReset" class="ghost">Kembalikan default</button></div>
+      <div class="setcols">
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Sumber &amp; notifikasi</span><span class="sh">Saham mana yang dipantau dan kapan</span></header>
+        <div class="setbody">
+        <div class="setrows">
+          <label class="setrow"><span>Watchlist saya</span><input type="checkbox" class="sw" id="hotUseWl" /></label>
+          <label class="setrow"><span>Top gainer market</span><input type="checkbox" class="sw" id="hotUseMkt" /></label>
+          <label class="setrow"><span>Top loser market</span><input type="checkbox" class="sw" id="hotUseLoser" /></label>
+          <label class="setrow"><span>Hanya jam bursa (WIB)</span><input type="checkbox" class="sw" id="hotMktHours" /></label>
+          <label class="setrow"><span>Notifikasi Chrome</span><input type="checkbox" class="sw" id="hotNotify" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Ambang alert</span><span class="sh">Seberapa besar gerakan harga dianggap hot</span></header>
+        <div class="setbody">
+        <div class="setgrid">
+          <label class="field"><span>Naik harian ≥ (%)</span><input id="hotMinPct" type="number" min="0.5" max="50" step="0.5" /></label>
+          <label class="field"><span>Lonjakan ±3 mnt ≥ (%)</span><input id="hotJumpPct" type="number" min="0.2" max="20" step="0.1" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Alert tambahan</span><span class="sh">Whale, volume anomali, dan jual besar-besaran</span></header>
+        <div class="setbody">
+        <div class="setrows">
+          <label class="setrow"><span>Alert whale: masuk besar, pertukaran barang, distribusi</span><input type="checkbox" class="sw" id="hotUseWhale" /></label>
+        </div>
+        <div class="setgrid" id="hotWhaleCfg">
+          <label class="field"><span>Whale: nilai minimal (Rp juta)</span><input id="hotWhaleMin" type="number" min="50" max="100000" step="50" /></label>
+        </div>
+        <div class="setrows">
+          <label class="setrow"><span>Alert volume beli anomali &amp; transaksi melonjak</span><input type="checkbox" class="sw" id="hotUseVol" /></label>
+          <label class="setrow"><span>Alert jual besar-besaran</span><input type="checkbox" class="sw" id="hotUseDump" /></label>
+        </div>
+        <div class="setgrid" id="hotVolCfg">
+          <label class="field"><span>Volume ≥ (× rata-rata/mnt)</span><input id="hotVolMult" type="number" min="2" max="50" step="0.5" /></label>
+          <label class="field"><span>Nilai minimal (Rp juta)</span><input id="hotVolMin" type="number" min="10" max="100000" step="10" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Filter likuiditas &amp; kualitas</span><span class="sh">Buang saham sepi, bolong, atau susah ditradingkan</span></header>
+        <div class="setbody">
+        <div class="setrows">
+          <label class="setrow"><span>Saring alert yang sepi, bolong, atau susah ditradingkan</span><input type="checkbox" class="sw" id="hotUseLiq" /></label>
+        </div>
+        <div class="setgrid" id="hotLiqCfg">
+          <label class="field"><span>Nilai harian ≥ (Rp juta)</span><input id="hotLiqMin" type="number" min="0" max="1000000" step="100" /></label>
+          <label class="field"><span>Menit ada transaksi ≥ (%)</span><input id="hotLiqActive" type="number" min="0" max="100" step="5" /></label>
+          <label class="field"><span>Spread maksimal (tick)</span><input id="hotMaxSpread" type="number" min="1" max="20" step="1" /></label>
+          <label class="field"><span>Harga minimal (Rp)</span><input id="hotMinPrice" type="number" min="1" max="10000" step="10" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Top Gainer / Top Loser</span><span class="sh">Batas tampilan daftar pergerakan market</span></header>
+        <div class="setbody">
+        <div class="setgrid">
+          <label class="field"><span>Batas perubahan harian (±%, 0 = tanpa batas)</span><input id="hotMktMax" type="number" min="0" max="50" step="0.5" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Dekat support</span><span class="sh">Kriteria mantul, mendekati, dan jebol</span></header>
+        <div class="setbody">
+        <div class="setgrid">
+          <label class="field"><span>Mendekati: maks. di atas support (%)</span><input id="hotSupNear" type="number" min="0.5" max="15" step="0.5" /></label>
+          <label class="field"><span>Mantul: naik dari titik terendah ≥ (%)</span><input id="hotSupBounce" type="number" min="0.5" max="20" step="0.5" /></label>
+          <label class="field"><span>Cek sentuhan dalam (hari bursa)</span><input id="hotSupDays" type="number" min="1" max="12" step="1" /></label>
+          <label class="field"><span>Jebol: harga ≤ support − (%)</span><input id="hotSupBreak" type="number" min="0.2" max="10" step="0.2" /></label>
+        </div>
+        <div class="setrows">
+          <label class="setrow"><span>Cari otomatis di latar belakang + alert “Mantul”</span><input type="checkbox" class="sw" id="hotSupBg" /></label>
+          <label class="setrow"><span>Alert juga untuk “Mendekati” (bisa sering)</span><input type="checkbox" class="sw" id="hotSupAlertNear" /></label>
+          <label class="setrow"><span>Otomatis masukkan saham di area support ke Pantauan support</span><input type="checkbox" class="sw" id="hotSupWatch" /></label>
+          <label class="setrow"><span>Ikut periksa saham hasil scan Hot (top gainer/loser)</span><input type="checkbox" class="sw" id="hotSupMkt" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">TradeBook &amp; arus dana</span><span class="sh">Dominasi pembeli, transaksi besar, HAKA/HAKI</span></header>
+        <div class="setbody">
+        <div class="setsub">TradeBook Scanner</div>
+        <div class="setgrid">
+          <label class="field"><span>Slot beli dominan: porsi beli ≥ (%)</span><input id="hotTbBuy" type="number" min="50" max="95" step="1" /></label>
+          <label class="field"><span>Minimal slot hijau beruntun</span><input id="hotTbStreak" type="number" min="2" max="6" step="1" /></label>
+          <label class="field"><span>Lebar 1 slot (menit)</span><input id="hotTbSlot" type="number" min="1" max="15" step="1" /></label>
+          <label class="field"><span>Nilai beruntun minimal (Rp juta)</span><input id="hotTbMin" type="number" min="0" max="100000" step="10" /></label>
+        </div>
+        <div class="setsub">Transaksi besar</div>
+        <div class="setgrid">
+          <label class="field"><span>Transaksi besar: nilai/menit ≥ (Rp juta)</span><input id="hotTbBig" type="number" min="10" max="100000" step="10" /></label>
+          <label class="field"><span>Dalam (menit terakhir)</span><input id="hotTbBigMin" type="number" min="1" max="60" step="1" /></label>
+        </div>
+        <div class="setsub">HAKA / HAKI beruntun</div>
+        <div class="setgrid">
+          <label class="field"><span>HAKA/HAKI beruntun: jendela (menit)</span><input id="hotFlowMin" type="number" min="3" max="60" step="1" /></label>
+          <label class="field"><span>Akumulasi bila porsi HAKA ≥ (%)</span><input id="hotFlowPct" type="number" min="55" max="95" step="1" /></label>
+          <label class="field"><span>Minimal menit beruntun</span><input id="hotFlowRun" type="number" min="2" max="30" step="1" /></label>
+          <label class="field"><span>Nilai beruntun minimal (Rp juta)</span><input id="hotFlowVal" type="number" min="0" max="100000" step="50" /></label>
+        </div>
+        <div class="setrows">
+          <label class="setrow"><span>Aktifkan TradeBook Scanner &amp; transaksi besar</span><input type="checkbox" class="sw" id="hotTbOn" /></label>
+          <label class="setrow"><span>Pakai running trade asli (HAKA/HAKI per transaksi) untuk ±15 saham teratas</span><input type="checkbox" class="sw" id="hotRtOn" /></label>
+          <label class="setrow"><span>Alert saat HAKA/HAKI beruntun</span><input type="checkbox" class="sw" id="hotFlowAlert" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Rencana trade (scalping)</span><span class="sh">Stop, target, biaya, dan risiko per trade</span></header>
+        <div class="setbody">
+        <div class="setgrid">
+          <label class="field"><span>Stop (tick)</span><input id="hotStopTk" type="number" min="1" max="30" step="1" /></label>
+          <label class="field"><span>Target R:R (× stop)</span><input id="hotRR" type="number" min="1" max="5" step="0.1" /></label>
+          <label class="field"><span>Biaya beli+jual (%)</span><input id="hotFee" type="number" min="0" max="2" step="0.05" /></label>
+          <label class="field"><span>Risiko/trade (Rp, 0 = off)</span><input id="hotRisk" type="number" min="0" max="1000000000" step="10000" /></label>
+          <label class="field"><span>Fade: turun ≥ (tick)</span><input id="hotFadeTk" type="number" min="1" max="20" step="1" /></label>
+        </div>
+        </div>
+      </section>
+      </div>
+</div>
+</div>
+<!-- Fitur yang disembunyikan; elemennya dipertahankan karena masih dirujuk app.js -->
+<div hidden>
+<div class="block" data-feat="sw" data-label="👁 Pantauan">
+        <div class="sectitle">👁 Pantauan support <span class="muted" id="swInfo"></span></div>
+        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div id="swNote" class="small muted"></div></details>
+        <div id="swList" class="list"></div>
+        <button type="button" id="swMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+      </div>
+<div class="block" data-feat="mkt" data-label="📊 Market">
+        <div class="sectitle">📊 Pergerakan market <span class="muted" id="mktInfo"></span></div>
+        <div class="chips" id="mktTabs">
+          <button type="button" class="chip active" data-mkt="gainer">📈 Top Gainer</button>
+          <button type="button" class="chip" data-mkt="loser">📉 Top Loser</button>
+          <button type="button" class="chip" data-mkt="surge">💥 Transaksi melonjak</button>
+          <button type="button" class="chip" data-mkt="dump">🔻 Jual besar-besaran</button>
+          <button type="button" class="chip" data-mkt="whale">🐋 Whale</button>
+        </div>
+        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div id="mktNote" class="small muted"></div></details>
+        <div id="mktList" class="list"></div>
+        <button type="button" id="mktMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+      </div>
+<div class="block" data-feat="now" data-label="🔥 Sedang ramai">
+        <div class="sectitle">Sedang ramai <span class="muted" id="hotNowInfo"></span></div>
+        <div class="chips" id="hotSort">
+          <button type="button" class="chip active" data-sort="score" title="Gabungan lonjakan cepat, volume beli, tekanan bid, dan kenaikan harian">Paling kuat</button>
+          <button type="button" class="chip" data-sort="pct">% Hari ini</button>
+        </div>
+        <div id="hotNow" class="list"></div>
+        <button type="button" id="hotMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+      </div>
+<div class="block" data-feat="tb" data-label="📚 TradeBook">
+        <div class="sectitle">📚 TradeBook Scanner <span class="muted" id="tbInfo"></span></div>
+        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div class="small muted" id="tbRule"></div><div class="small muted" id="tbNote"></div></details>
+        <div id="tbList" class="tbl"></div>
+        <button type="button" id="tbMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+      </div>
+<div class="block" data-feat="pin" data-label="📌 Pin cepat">
+        <div class="sectitle">📌 Pantauan cepat <span class="muted sub">· refresh 5 dtk</span></div>
+        <form id="pinForm" class="row" autocomplete="off">
+          <input id="pinSymbol" type="text" placeholder="Pin saham, mis. BBCA (maks. 3)" maxlength="6" spellcheck="false" />
+          <button type="submit" class="ghost">+ Pin</button>
+        </form>
+        <div id="pinMsg"></div>
+        <div id="pinList" class="list"></div>
+      </div>
+<div class="block">
+        <div class="sectitle">🧪 Evaluasi alert <span class="muted" id="evalInfo"></span></div>
+        <div class="chips" id="evalH">
+          <button type="button" class="chip" data-h="5">+5 mnt</button>
+          <button type="button" class="chip active" data-h="15">+15 mnt</button>
+          <button type="button" class="chip" data-h="30">+30 mnt</button>
+        </div>
+        <div class="chips" id="evalF">
+          <button type="button" class="chip active" data-f="0" title="Alert yang dikirim ke kamu">Lolos filter</button>
+          <button type="button" class="chip" data-f="1" title="Alert yang ditahan filter likuiditas & kualitas (tetap dilacak untuk perbandingan)">Disaring</button>
+        </div>
+        <div id="evalBox"></div>
+        <div id="evalNote" class="muted small"></div>
+        <button type="button" id="evalReset" class="ghost wide-btn" hidden>Reset evaluasi</button>
+      </div>
+</div>
+</section>
+
+    <!-- ANALISIS: IHSG sebagai default; ketik kode saham untuk analisis lengkap -->
+    <!-- PASAR: running trade seluruh saham -->
+    <section id="tab-pasar" class="pane active">
+      <div id="mkMsg"></div>
+      <div id="mkTop" class="mk-topstrip"></div>
+      <section class="block panel mk-flow">
+        <div class="blk-title">Order flow <span class="tip" tabindex="0" data-tip="Satu layar untuk memantau arus transaksi seluruh saham: TradeBook Scanner (momentum pembeli per slot waktu), Peta fase (kelompok saham menurut arus HAKA/HAKI dan harga), HAKA/HAKI besar (uang masuk mendadak di atas nominal yang Anda tentukan), dan running trade live. Klik kode saham mana pun untuk cek kondisi akumulasinya.">ⓘ</span></div>
+        <div class="mk-ctl">
+          <input id="mkCode" type="search" placeholder="Sorot kode  mis. INDF" autocomplete="off" spellcheck="false" />
+          <div class="chips" id="mkVal"><button type="button" class="chip active" data-mk-val="0">Semua nilai</button><button type="button" class="chip" data-mk-val="100000000">≥ Rp100 jt</button><button type="button" class="chip" data-mk-val="1000000000">≥ Rp1 M</button></div>
+          <button type="button" id="mkAuto" class="chip" data-tip="Refresh otomatis saat bursa buka dan tab Pasar aktif. Klik untuk menjeda.">● Live</button>
+        </div>
+        <div class="mk-grid3">
+          <div class="mk-c1">
+            <section class="card rtcard"><div class="mk-radarbox"><div class="mk-radar"><i class="mk-sweep"></i><svg id="mkRadar" viewBox="-130 -130 260 260" role="img" aria-label="Radar fase saham"></svg></div><div id="mkLegend" class="mk-legend"></div></div></section>
+            <section class="card rtcard">
+              <div class="rt-h"><div class="rt-t"><span>Peta fase sekarang<span class="tip" tabindex="0" data-tip="Setiap saham di feed dikelompokkan ke satu fase dari arus HAKA/HAKI dan pergerakan harga 15 menit terakhir (papan reguler). Skor 0–100 = kekuatan arus + besar nilai + (harga tenang untuk Akumulasi/Diserap, besar gerakan untuk Habis/Distribusi). Aturan buatan Stracker (heuristik), bukan sinyal beli/jual; angkanya bisa diubah di lib/phasemap.js. Cakupan mengikuti data yang terbaca.">ⓘ</span></span></div><span id="mkPhCalm" class="muted small"></span></div>
+              <div class="rt-b">
+                <div id="mkPhBar" class="mk-phbar"></div>
+                <div class="chips mk-phtabs" id="mkPhTabs"></div>
+                <div id="mkPhHint" class="muted small mk-hint"></div>
+                <div id="mkPh"></div>
+              </div>
+            </section>
+          </div>
+          <div class="mk-c2">
+            <section class="card rtcard">
+              <div class="rt-h">
+                <div class="chips" id="mkBigSide"><button type="button" class="chip active" data-mk-big="buy">HAKA besar</button><button type="button" class="chip" data-mk-big="sell">HAKI besar</button></div>
+                <div class="mk-bigctl">
+                  <label class="mk-min" data-tip="Nominal minimum per transaksi (juta rupiah). Ketik angka sendiri atau pilih dari daftar."><span>≥ Rp</span><input id="mkBigMin" type="number" min="1" step="5" value="20" list="mkBigPre" /><span>jt</span></label>
+                  <datalist id="mkBigPre"><option value="10"><option value="20"><option value="50"><option value="100"><option value="500"></datalist>
+                  <button type="button" id="mkBigAlert" class="chip" data-tip="Notifikasi desktop saat ada HAKA besar baru di atas nominal ini (hanya selama tab Pasar terbuka).">🔔 Alert</button>
+                </div>
+              </div>
+              <div id="mkBig" class="rt-b"></div>
+            </section>
+            <section class="card rtcard">
+              <div class="rt-h"><div class="rt-t"><span>TradeBook Scanner<span class="tip" tabindex="0" data-tip="Mencari momentum pembeli: tiap kotak = satu slot waktu (lebar slot diatur di Hot → Pengaturan, bawaan 10 menit). Hijau = porsi beli ≥ ambang. Beruntun = jumlah slot hijau berturut-turut sampai sekarang. 3–5× beruntun = zona entry bertahap; 6× atau lebih berarti sudah lama berjalan (rawan telat). Datanya dari saham yang discan Hot (±40), jadi scan Hot harus aktif. Penyaring, bukan prediksi.">ⓘ</span></span></div><span id="mkTbRule" class="muted small"></span></div>
+              <div class="chips mk-tbf" id="mkTbF"><button type="button" class="chip active" data-mk-tb="all">Semua ≥ min</button><button type="button" class="chip" data-mk-tb="zone">3–5× (entry bertahap)</button></div>
+              <div id="mkTb"></div>
+            </section>
+            <section class="card rtcard">
+              <div class="rt-h"><div class="rt-t"><span>Akumulasi &amp; Distribusi Seharian<span class="tip" tabindex="0" data-tip="Total sejak pembukaan: porsi beli ≥ 60%, nilai ≥ Rp1 miliar, minimal 30 menit ada transaksi, harga −2% s.d. +5% dari harga buka. Distribusi: porsi beli ≤ 40% dan harga maksimal +1%. Saham yang tidak lagi memenuhi dihapus dari daftar. Butuh scan Hot aktif. Sebagian besar angka adalah perkiraan dari candle 1 menit.">ⓘ</span></span></div><span class="muted small">sejak buka · kolom Beli = porsi beli</span></div>
+              <div class="chips mk-tbf"><button type="button" class="chip active" data-mk-day="acc">Akumulasi</button><button type="button" class="chip" data-mk-day="dist">Distribusi</button></div>
+              <div id="mkDay"></div>
+            </section>
+          </div>
+          <section class="card rtcard mk-tape">
+            <div class="rt-h"><div class="rt-t"><span>Transaksi terbaru</span></div></div>
+            <div class="rt-filters mk-filters">
+              <div class="chips" id="mkSide"><button type="button" class="chip active" data-mk-side="all">Semua</button><button type="button" class="chip" data-mk-side="buy">HAKA</button><button type="button" class="chip" data-mk-side="sell">HAKI</button></div>
+              <div class="chips" id="mkLot"><button type="button" class="chip active" data-mk-lot="0">Semua lot</button><button type="button" class="chip" data-mk-lot="100">≥ 100</button><button type="button" class="chip" data-mk-lot="500">≥ 500</button><button type="button" class="chip" data-mk-lot="1000">≥ 1.000</button></div>
+            </div>
+            <div id="mkTape" class="mk-list"></div>
+          </section>
+        </div>
+      </section>
+      <aside id="mkDetail" class="mk-drawer" hidden aria-label="Cek kondisi akumulasi"></aside>
+    </section>
+
+    <!-- SCREENER -->
+    <section id="tab-screener" class="pane">
+      <div class="block qg">
+        <div class="row between qghead">
+          <div>
+            <div class="sectitle">Quarter Growth <span class="muted" id="qgInfo"></span></div>
+            <div class="small muted qgdesc">Screening saham berbasis laporan keuangan quarterly yang positif. Laporan quarterly yang positif dapat memicu pergerakan &amp; kenaikan harga saham.</div>
+          </div>
+          <div class="row qgbtns">
+            <button type="button" id="qgScan" class="ghost">Pindai sekarang</button>
+            <button type="button" id="qgStop" class="ghost" hidden>Berhenti</button>
+          </div>
+        </div>
+        <div id="qgStatus" class="muted small"></div>
+        <div class="qgbar" id="qgBar" hidden><span id="qgBarFill"></span></div>
+        <div class="row between qgtools">
+          <label class="qgsearch"><span aria-hidden="true">🔍</span><input id="qgSearch" type="search" placeholder="Cari kode atau nama" autocomplete="off" /></label>
+          <div class="chips" id="qgFilter">
+            <button type="button" class="chip active" data-qgf="all">Semua</button>
+            <button type="button" class="chip" data-qgf="rep" title="Hanya yang sudah melaporkan kuartal terbaru">Sudah lapor</button>
+            <button type="button" class="chip" data-qgf="rev" title="Laba naik dan omzet juga naik">Omzet ikut naik</button>
+          </div>
+          <div class="small muted qgsort"><span id="qgSortInfo"></span> <a href="#" id="qgSortReset">Urutan awal</a></div>
+        </div>
+        <div class="qgtbl" id="qgTbl"></div>
+        <button type="button" id="qgMore" class="ghost wide-btn" hidden>Tampilkan 50 lagi</button>
+        <details class="hdet help"><summary>ⓘ Cara membaca</summary>
+          <div class="small muted">
+            Lolos bila <b>laba bersih kuartal terbaru</b> (milik pemilik entitas induk) positif dan lebih besar dari <b>kuartal yang sama tahun lalu</b>. Laba tahun lalu yang rugi atau nol tidak ikut (itu kasus berbalik positif). <b>Omzet YoY</b> dibandingkan dengan cara yang sama. Kolom <b>Kuartal</b> menunjukkan laporan yang dipakai: emiten yang belum melapor kuartal terbaru tampil dengan kuartal sebelumnya.<br />
+            Daftar saham yang dipindai: sekitar 700 kode BEI bawaan, ditambah watchlist, hasil scan Hot, dan kode tambahan di bawah. Pemindaian pertama memakan beberapa menit karena Stockbit dibatasi 1 request per 0,3 detik; hasilnya disimpan dan pemindaian berikutnya hanya memuat yang sudah lewat 12 jam. Harga memakai data orderbook terakhir.<br />
+            Laporan bagus bukan jaminan harga naik: cek apakah kenaikannya sudah terlanjur di harga (kolom Chg dan chart) sebelum masuk.
+          </div>
+          <label class="field qgextra"><span>Kode tambahan (pisahkan dengan spasi atau koma)</span><textarea id="qgExtra" rows="2" placeholder="mis. ABCD EFGH"></textarea></label>
+          <button type="button" id="qgExtraSave" class="ghost">Simpan kode tambahan</button>
+        </details>
+      </div>
+    </section>
+
+    <section id="tab-analisis" class="pane">
+      <form id="form" class="searchbar card" autocomplete="off">
+        <button type="button" id="idxBtn" class="chip idx-btn active" title="Tampilkan IHSG dan rekomendasi saham">🏛 IHSG</button>
+        <input id="emiten" type="text" placeholder="Cari kode saham, mis. BBCA" maxlength="6" spellcheck="false" />
+        <button id="go" type="submit" class="primary add">Analisa</button>
+      </form>
+      <div id="searchHist" class="search-hist"></div>
+      <div id="msg"></div>
+
+      <div id="anBody" class="an-body is-index" hidden>
+        <div id="symHead"></div>
+        <div id="anView" class="chips an-view only-stock" role="group" aria-label="Jenis analisis">
+          <button type="button" class="chip active" data-view="tek">📈 Teknikal</button>
+          <button type="button" class="chip" data-view="fund">🏢 Fundamental</button>
+        </div>
+
+        <div class="an-grid">
+          <div class="an-main">
+            <!-- Chart -->
+            <section id="sec-chart" class="block panel">
+              <div class="tv">
+                <div class="tv-bar">
+                  <div class="blk-title">Chart</div>
+                  <div class="chips" id="rangeChips">
+                  <button type="button" class="chip" data-range="1D" title="1 Hari">1H</button>
+                  <button type="button" class="chip" data-range="1W" title="1 Minggu">1M</button>
+                  <button type="button" class="chip" data-range="1M" title="1 Bulan">1B</button>
+                  <button type="button" class="chip active" data-range="1Y" title="1 Tahun">1T</button>
+                  <button type="button" class="chip" data-range="ALL" title="All Year">Semua</button>
+                </div>
+                  <div class="chips" id="intervalChips" hidden>
+                  <button type="button" class="chip" data-interval="1">1 mnt</button>
+                  <button type="button" class="chip active" data-interval="5">5 mnt</button>
+                  <button type="button" class="chip" data-interval="15">15 mnt</button>
+                </div>
+                  <details class="menu"><summary>Indikator</summary><div class="pop"><div class="chips" id="toggleChips">
+                  <button type="button" class="chip active" data-toggle="ma20">MA20</button>
+                  <button type="button" class="chip active" data-toggle="ma50">MA50</button>
+                  <button type="button" class="chip" data-toggle="ma200">MA200</button>
+                  <button type="button" class="chip active" data-toggle="volume">Vol</button>
+                  <button type="button" class="chip only-stock" data-toggle="nf">Net Foreign</button>
+                  <button type="button" class="chip" data-toggle="rsi">RSI</button>
+                  <button type="button" class="chip" data-toggle="macd">MACD</button>
+                  <button type="button" class="chip only-stock active" data-toggle="levels">Target</button>
+                </div></div></details>
+                  <details class="menu" id="autoToolsBox"><summary>Analisis otomatis</summary><div class="pop"><div id="autoTools" class="autotools">
+                  <label class="tool"><span><b>Pola chart</b><small>Segitiga, baji, channel, double top/bottom, lengkap dengan targetnya</small></span><input type="checkbox" class="sw" data-toggle="pattern" checked /></label>
+                  <label class="tool"><span><b>Support &amp; Resistance</b><small>Garis harga yang sering jadi pantulan</small></span><input type="checkbox" class="sw" data-toggle="sr" checked /></label>
+                  <label class="tool"><span><b>Trendline</b><small>Garis miring atas dan bawah</small></span><input type="checkbox" class="sw" data-toggle="tl" checked /></label>
+                  <label class="tool"><span><b>Zona ambil untung &amp; beli</b><small>Area pushback (kuning) dan pullback (hijau) hasil gabungan level</small></span><input type="checkbox" class="sw" data-toggle="zone" checked /></label>
+                  <label class="tool"><span><b>Gap</b><small>Celah harga yang belum tertutup</small></span><input type="checkbox" class="sw" data-toggle="gap" checked /></label>
+                  <label class="tool"><span><b>Pola candle</b><small>Hammer, shooting star, engulfing</small></span><input type="checkbox" class="sw" data-toggle="cdl" /></label>
+                </div></div></details>
+                  <div class="tv-acts"><button type="button" class="chip" data-chart-act="shot" title="Unduh PNG" aria-label="Unduh PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button type="button" class="chip" data-chart-act="copy" title="Salin gambar" aria-label="Salin gambar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg></button><button type="button" class="chip" data-chart-act="share" title="Bagikan" aria-label="Bagikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></button><button type="button" class="chip" id="wideBtn" data-chart-act="wide" title="Lebarkan chart" aria-label="Lebarkan chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg></button></div>
+                </div>
+                <div class="tv-main">
+                  <div class="draw-tools" id="drawTools"><button type="button" class="chip active" data-draw="cursor" title="Pilih / geser (Esc)" aria-label="Pilih / geser (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l6 17 2-7 7-2z"/></svg></button><button type="button" class="chip" data-draw="trend" title="Garis tren" aria-label="Garis tren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M3 19a2 2 0 104 0a2 2 0 10-4 0M17 5a2 2 0 104 0a2 2 0 10-4 0"/></svg></button><button type="button" class="chip" data-draw="ray" title="Sinar" aria-label="Sinar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L20 4M12 4h8v8"/></svg></button><button type="button" class="chip" data-draw="hline" title="Garis horizontal" aria-label="Garis horizontal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/></svg></button><button type="button" class="chip" data-draw="rect" title="Kotak zona" aria-label="Kotak zona"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/></svg></button><button type="button" class="chip" data-draw="fib" title="Fibonacci" aria-label="Fibonacci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 14h18M3 19h18"/></svg></button><span class="draw-sep"></span><button type="button" class="chip" data-draw-act="undo" title="Urungkan" aria-label="Urungkan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/></svg></button><button type="button" class="chip" data-draw-act="del" id="drawDel" disabled title="Hapus terpilih (Delete)" aria-label="Hapus terpilih (Delete)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button><button type="button" class="chip" data-draw-act="clear" title="Hapus semua gambar" aria-label="Hapus semua gambar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+                  <div id="chartStage"><div id="chartLegend" class="legend small">&nbsp;</div><div id="chartBox"></div></div>
+                </div>
+                <div class="tv-foot small muted"><span id="drawHint"></span><span id="chartActMsg"></span></div>
+                <div id="chartSummary" class="tv-sum"></div>
+              </div>
+              <div id="chartMsg"></div>
+            </section>
+
+            <!-- Analisis teknikal -->
+            <section id="sec-ta" class="block panel">
+              <div class="blk-title">Analisis teknikal</div>
+              <div id="taBox"></div>
+            </section>
+          </div>
+
+          <aside class="an-side">
+            <!-- Rekomendasi saham (hanya saat mode IHSG) -->
+            <section id="sec-rec" class="block panel only-index">
+              <div class="row between">
+                <div class="blk-title">Rekomendasi saham <span class="tip" tabindex="0" data-tip="Dipindai dari ±45 saham likuid + watchlist lokalmu memakai analisis teknikal harian (tren, support/resistance, RSI, MACD, volume). Yang tampil: tren tidak turun, ada area entry jelas, dan risk:reward minimal 1:1,2. Alat bantu menyaring, bukan ajakan beli.">ⓘ</span></div>
+                <button type="button" id="recScan" class="ghost">↻ Pindai</button>
+              </div>
+              <div class="chips" id="recFilter">
+                <button type="button" class="chip active" data-rec="all">Semua</button>
+                <button type="button" class="chip" data-rec="Dekat support">Dekat support</button>
+                <button type="button" class="chip" data-rec="Tunggu pullback">Tunggu pullback</button>
+                <button type="button" class="chip" data-rec="Swing">Swing</button>
+              </div>
+              <div id="recStatus" class="muted small"></div>
+              <div id="recList" class="list"></div>
+              <button type="button" id="recMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+              <div class="muted small">Bukan rekomendasi investasi. Selalu cek fundamental, berita, dan batas risikomu sendiri.</div>
+            </section>
+
+            <!-- Fundamental -->
+
+            <!-- Orderbook -->
+            <section id="sec-ob" class="block panel only-stock">
+              <div class="row between">
+                <div class="blk-title">Orderbook</div>
+                <div class="live-ctl"><select class="liveInt" aria-label="Interval refresh" title="Interval refresh otomatis"><option value="0">Tanpa jeda</option><option value="1000">1 dtk</option><option value="2000" selected>2 dtk</option><option value="3000">3 dtk</option><option value="5000">5 dtk</option></select><button type="button" id="obAuto" class="chip" title="Refresh otomatis saat bursa buka. Klik untuk menjeda.">● Live 2s</button></div>
+              </div>
+              <div id="obMsg"></div>
+              <div id="obView"></div>
+            </section>
+
+            <!-- Ringkasan teknikal -->
+            <section id="sec-tech" class="block panel">
+              <div class="blk-title">Ringkasan teknikal <span class="tip" tabindex="0" data-tip="Indikator dihitung dari candle harian. MA: harga di atas rata-rata = Bullish. MACD: di atas garis sinyal = Bullish. CCI, RSI, StochRSI, Fisher: menandai jenuh beli/jual, bukan sinyal beli atau jual sendirian. Tren volume = volume rata-rata 20 hari dibanding 20 hari sebelumnya.">ⓘ</span></div>
+              <div id="techBox"></div>
+            </section>
+          </aside>
+        </div>
+
+    <!-- Target & Broker: toolbar selebar panel (judul kiri, rentang cepat + tanggal di tengah, tombol Hitung di kanan) -->
+        <section id="sec-target" class="block panel only-stock">
+          <div class="tgt-bar">
+            <div class="tgt-head">
+              <div class="blk-title">Target &amp; Broker</div>
+              <div class="tgt-sub">Modal bandar, target harga, dan sinyal broker pada rentang tanggal yang dipilih.</div>
+            </div>
+            <div class="tgt-presets" id="tgtPresets" role="group" aria-label="Rentang cepat">
+              <button type="button" class="chip" data-days="0">Hari ini</button>
+              <button type="button" class="chip" data-days="3">3 hari</button>
+              <button type="button" class="chip" data-days="7">1 minggu</button>
+              <button type="button" class="chip" data-days="30">1 bulan</button>
+              <button type="button" class="chip" data-days="90">3 bulan</button>
+            </div>
+            <div class="tgt-range">
+              <label><span>Dari</span><input id="fromDate" type="date" /></label>
+              <span class="tgt-arrow" aria-hidden="true">→</span>
+              <label><span>Sampai</span><input id="toDate" type="date" /></label>
+            </div>
+            <button type="button" id="recalc" class="ghost tgt-go" title="Hitung ulang target dengan rentang tanggal ini">↻ Hitung</button>
+          </div>
+          <div id="result"></div>
+          <div class="tgt-empty">
+            <div><b>Modal bandar</b><span>Broker net beli terbesar beserta harga rata-ratanya.</span></div>
+            <div><b>Target realistis &amp; max</b><span>Dihitung dari modal bandar, volume bandar, dan antrean bid/offer.</span></div>
+            <div><b>Sinyal broker</b><span>Akumulasi/distribusi 5 broker teratas dan seluruh broker.</span></div>
+          </div>
+        </section>
+
+        <!-- Bubble Tape: tiap gelembung = satu order agresif (HAKA/HAKI), besar = nilai rupiah (lib/bubble.js; data sama dengan Running Trade) -->
+        <section id="sec-bb" class="block panel only-stock rt-wide">
+          <div id="bbBox" hidden>
+            <div class="bb-head" id="bbHead"></div>
+            <div class="card bb-card" style="margin-top:var(--gap-s)">
+              <div class="row between bb-top">
+                <div class="rt-top-l">
+                  <div class="bb-title">Bubble Tape <span class="tip" tabindex="0" data-tip="Tiap gelembung = satu order agresif (transaksi berurutan sisi sama pada detik yang sama digabung). HAKA (isi hijau) = beli yang menyambar antrean jual, HAKI (garis merah) = jual yang menghantam antrean beli. Besar gelembung = nilai rupiah. Cara membaca jejak smart money: (1) gelembung besar yang berulang di sisi yang sama, (2) harga di atas VWAP HAKA = pembeli agresif untung, di bawah VWAP HAKI = penjual menguasai, (3) bandingkan dengan kartu CVD di bawah: CVD naik bersama harga = sehat; harga naik tapi CVD turun = waspada distribusi, (4) POC (pita kuning) = harga paling ramai, sering jadi support/resisten. Penyaring arus, bukan sinyal beli/jual.">ⓘ</span></div>
+                  <div class="muted small">Tiap gelembung satu order agresif · besar = nilai rupiah</div>
+                </div>
+                <div class="chips bb-ctl">
+                  <span class="chips" id="bbRange">
+                    <button type="button" class="chip active" data-bb-range="0" data-tip="Seluruh transaksi yang terbaca hari ini.">Hari ini</button>
+                    <button type="button" class="chip" data-bb-range="60" data-tip="60 menit bursa terakhir dari data terbaru (jeda siang tidak dihitung). Fase, skor, VWAP dan POC ikut dihitung ulang untuk jendela ini.">60 menit</button>
+                  </span>
+                  <button type="button" class="chip active" id="bbLine" data-tip="Garis yang mengikuti naik turun harga: rata-rata harga tertimbang nilai per 3 menit (1 menit pada tampilan 60 menit).">Garis harga</button>
+                  <button type="button" class="chip" id="bbBreathe" data-tip="Gelembung transaksi besar (minimal Rp100 juta, 24 teratas) berdenyut; 8 terbesar juga memancarkan cincin.">Napas</button>
+                  <button type="button" class="chip" id="bbBig" data-tip="Tampilkan hanya order bernilai minimal Rp100 juta (setelah digabung). Matikan untuk melihat semua order.">≥ Rp100 jt</button>
+                  <button type="button" class="chip bb-play" id="bbPlay" data-tip="Putar ulang sesi dari awal sampai data terbaru: gelembung muncul berurutan seperti pita transaksi. Klik lagi untuk berhenti.">▶ Putar ulang sesi</button>
+                </div>
+              </div>
+              <div id="bbLegend" class="bb-legend"></div>
+              <div class="bb-wrap">
+                <div id="bbChart"></div>
+                <div id="bbTip" class="bb-tip" hidden></div>
+              </div>
+              <ul id="bbIns" class="bb-ins"></ul>
+              <div id="bbNote" class="bb-note"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Running trade: lebar penuh, di bawah grid utama (kolom kiri tidak lagi kosong) -->
+        <section id="sec-rt" class="block panel only-stock rt-wide">
+          <div class="row between rt-top">
+            <div class="rt-top-l">
+              <div class="blk-title">Running Trade <span class="tip" tabindex="0" data-tip="Data transaksi per saham dari Stockbit (1 request tiap refresh, 80 transaksi terbaru). Total dan grafik dihitung dari transaksi yang terbaca sejak Stracker mulai memantau saham ini hari ini (disimpan lokal, jadi tidak hilang saat halaman ditutup). Kalau halaman baru dibuka siang hari, bagian pagi bisa kosong. Hanya papan reguler yang masuk hitungan.">ⓘ</span></div>
+              <div id="rtStat" class="muted small"></div>
+            </div>
+            <div class="live-ctl"><select class="liveInt" aria-label="Interval refresh" title="Interval refresh otomatis"><option value="0">Tanpa jeda</option><option value="1000">1 dtk</option><option value="2000" selected>2 dtk</option><option value="3000">3 dtk</option><option value="5000">5 dtk</option></select><button type="button" id="rtAuto" class="chip" data-tip="Refresh otomatis saat bursa buka dan halaman terlihat. Klik untuk menjeda.">● Live 2s</button></div>
+          </div>
+          <div id="rtMsg"></div>
+          <div class="rt-grid">
+            <div class="rt-left">
+              <div id="rtCvd"></div>
+              <div id="rtRatio"></div>
+            </div>
+            <div id="rtTape" class="card rtcard rt-tapecard" hidden>
+              <div class="rt-tapein">
+                <div class="rt-h">
+                  <div class="rt-t"><span>Transaksi terbaru<span class="tip" tabindex="0" data-tip="HAKA = transaksi di sisi beli (hijau), HAKI = sisi jual (merah). Baris tebal = minimal 500 lot atau Rp100 jt. Papan selain reguler (mis. NG) diberi tanda kecil dan tidak ikut total. Transaksi baru berkedip sebentar.">ⓘ</span></span></div>
+                </div>
+                <div class="rt-filters">
+                  <div class="chips" id="rtSide">
+                    <button type="button" class="chip active" data-rt-side="all">Semua</button>
+                    <button type="button" class="chip" data-rt-side="buy" data-tip="Hanya transaksi sisi beli (HAKA)">HAKA</button>
+                    <button type="button" class="chip" data-rt-side="sell" data-tip="Hanya transaksi sisi jual (HAKI)">HAKI</button>
+                  </div>
+                  <div class="chips" id="rtLot">
+                    <button type="button" class="chip active" data-rt-lot="0">Semua lot</button>
+                    <button type="button" class="chip" data-rt-lot="100">≥ 100</button>
+                    <button type="button" class="chip" data-rt-lot="500">≥ 500</button>
+                    <button type="button" class="chip" data-rt-lot="1000">≥ 1.000</button>
+                  </div>
+                </div>
+                <div id="rtView"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footprint: lot beli/jual per level harga (memakai data running trade yang sama) -->
+        <section id="sec-fp" class="block panel only-stock">
+          <div class="row between rt-top">
+            <div class="rt-top-l">
+              <div class="blk-title">Footprint <span class="tip" tabindex="0" data-tip="Rincian lot beli (HAKA, hijau) dan jual (HAKI, merah) di setiap level harga per kolom waktu. Kotak kuning = harga paling ramai di kolom itu. Memakai running trade yang sama dengan panel di atas, jadi tidak ada request tambahan. Klik ⓘ pada tiap kartu untuk penjelasannya.">ⓘ</span></div>
+              <div id="fpStat" class="muted small"></div>
+            </div>
+            <button type="button" id="fpAuto" class="chip" data-tip="Satu pengaturan dengan Running Trade: refresh otomatis saat bursa buka supaya footprint terisi real time. Klik untuk menjeda.">● Live 2s</button>
+          </div>
+          <div class="fp-ctl">
+            <div class="chips" id="fpMode">
+              <button type="button" class="chip" data-fp-mode="lot" data-tip="Lot jual × lot beli di setiap harga">Lot</button>
+              <button type="button" class="chip active" data-fp-mode="delta" data-tip="Lot beli − lot jual di setiap harga">Delta</button>
+              <button type="button" class="chip" data-fp-mode="vol" data-tip="Total lot (beli + jual) di setiap harga">Volume</button>
+            </div>
+            <div class="chips"><button type="button" class="chip active" data-fp-est="1" data-tip="Isi menit yang belum terbaca (sebelum Stracker mulai membaca) dengan estimasi dari candle 1 menit, supaya semua harga yang dilewati tampil. Sel estimasi tampil pudar dan bertanda ≈. Matikan untuk melihat data asli saja.">≈ Estimasi</button></div>
+            <div class="chips" id="fpTf">
+              <button type="button" class="chip" data-fp-tf="5">5 mnt</button>
+              <button type="button" class="chip" data-fp-tf="15">15 mnt</button>
+              <button type="button" class="chip" data-fp-tf="30">30 mnt</button>
+              <button type="button" class="chip active" data-fp-tf="60">60 mnt</button>
+            </div>
+          </div>
+          <div id="fpMsg"></div>
+          <div id="fpSum" class="fp-sum"></div>
+          <div id="fpGrid" class="fp-scroll"></div>
+        </section>
+
+        <div class="an-wide">
+          <!-- Pola musiman -->
+          <section id="sec-season" class="block panel">
+            <div class="row between">
+              <div class="blk-title">Pola musiman <span class="muted sub" id="seaInfo"></span><span class="tip" tabindex="0" data-tip="Return bulanan = penutupan akhir bulan dibanding akhir bulan sebelumnya. AVG = rata-rata return bulan itu di semua tahun. WIN = persentase tahun yang bulan itu naik. Pola masa lalu tidak menjamin masa depan; bulan berjalan belum final.">ⓘ</span></div>
+              <div class="seg-legend small" id="seaLegend"></div>
+            </div>
+            <div id="seaMsg"></div>
+            <div id="seaBox" class="hscroll"></div>
+          </section>
+
+          <!-- Broker flow -->
+          
+        </div>
+
+        <div class="bro-row only-stock">
+          <section id="sec-sankey" class="block panel">
+            <div class="row between">
+              <div class="blk-title">Aliran broker <span class="muted sub" id="skInfo"></span></div>
+              <div class="chips" id="skMode"><button type="button" class="chip active" data-mode="val">Nilai</button><button type="button" class="chip" data-mode="lot">Volume</button></div>
+            </div>
+            <div class="chips" id="skRange"><button type="button" class="chip active" data-n="5">5 hari</button><button type="button" class="chip" data-n="10">10 hari</button><button type="button" class="chip" data-n="20">20 hari</button></div>
+            <div class="row between small"><span class="pos">Pembeli</span><b id="skTotal"></b><span class="neg">Penjual</span></div>
+            <div id="skBox"></div>
+            <div class="muted small">Pasangan pembeli–penjual adalah perkiraan proporsional. Klik broker untuk menyorot.</div>
+          </section>
+          <section id="sec-bf" class="block panel only-stock">
+            <div class="row between">
+              <div class="blk-title">Broker flow <span class="muted sub" id="bfInfo"></span><span class="tip" tabindex="0" data-tip="Akumulasi bersih (beli − jual) per broker dari hari ke hari, dijumlahkan, dibanding harga (garis putus-putus). Sumbernya broker summary harian Stockbit yang hanya memuat broker net beli/jual terbesar, jadi ini perkiraan. Zona ideal = harga sekarang 0–5% di atas harga rata-rata broker net beli terbesar.">ⓘ</span></div>
+              <span class="muted small">pilih maks. 5 broker</span>
+            </div>
+            <div id="bfMsg"></div>
+            <div id="bfChips" class="chips"></div>
+            <div id="bfLegend" class="legend small"></div>
+            <div id="bfChart"></div>
+            <div id="bfSum"></div>
+          </section>
+        </div>
+
+        <!-- Laporan keuangan -->
+        <!-- Tampilan Fundamental: dimuat hanya saat dibuka -->
+        <div id="fundView" class="fund-view only-stock">
+            <section id="sec-fund" class="block panel only-stock">
+              <div class="blk-title">Fundamental</div>
+              <div id="fundBox"></div>
+            </section>
+        <section id="sec-fin" class="block panel only-stock">
+          <div class="blk-title">Laporan keuangan <span class="muted sub" id="finInfo"></span><span class="tip" tabindex="0" data-tip="Angka per kuartal (bukan kumulatif) dalam miliar rupiah (B; juta/M untuk emiten kecil), negatif dalam kurung, EPS dalam rupiah, laba bersih = milik pemilik entitas induk. Blok hijau = tumbuh dibanding kuartal yang sama tahun lalu, merah = turun. Margin bersih = laba bersih ÷ pendapatan.">ⓘ</span></div>
+          <div id="finMsg"></div>
+          <div id="finBox" class="hscroll"></div>
+          <div id="finAnalysis"></div>
+        </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- WATCHLIST -->
+    <section id="tab-watchlist" class="pane">
+      <div class="toolbar card">
+        <div class="row grow">
+          <select id="wlGroup"></select>
+          <button id="wlReload" class="ghost" title="Muat ulang">↻</button>
+        </div>
+        <form id="wlAddForm" class="row" autocomplete="off">
+          <input id="wlAddSymbol" type="text" placeholder="Tambah saham, mis. BBCA" maxlength="6" spellcheck="false" />
+          <button type="submit" class="primary add">+ Tambah</button>
+        </form>
+      </div>
+      <div id="wlMsg"></div>
+      <div id="wlList" class="list cols"></div>
+      <button type="button" id="wlMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="tab-history" class="pane">
+      <div class="toolbar card">
+        <span class="muted small">Disimpan lokal di browser (maks. 100)</span>
+        <button id="histClear" class="ghost">Hapus semua</button>
+      </div>
+      <div id="histList" class="list cols"></div>
+      <button type="button" id="histMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+    </section>
+  </main>
+
+  <script src="lib/vendor/lightweight-charts.standalone.production.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

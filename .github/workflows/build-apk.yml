@@ -62,12 +62,27 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "Stracker-$VER.apk"
           echo "apk=Stracker-$VER.apk" >> "$GITHUB_OUTPUT"
 
+      # Artifact hanya cadangan (1 hari) dan tidak boleh menggagalkan build kalau kuota penyimpanan penuh.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: ${{ steps.name.outputs.apk }}
           path: ${{ steps.name.outputs.apk }}
+          retention-days: 1
 
-      - name: Lampirkan ke GitHub Release (hanya tag v*)
+      # Jalur utama: GitHub Release (tidak memakai kuota artifact).
+      # Push ke main -> rilis "latest" (pre-release) yang APK-nya diganti tiap build.
+      - name: Rilis latest (push ke main)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Build terbaru
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          files: ${{ steps.name.outputs.apk }}
+
+      - name: Rilis versi (push tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:

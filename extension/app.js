@@ -1424,6 +1424,7 @@ function renderPasar() {
 
   renderRadar(mkv.ph, mkv.minVal, mkv.code);
   renderMkTb();
+  renderMkPress(ph);
 
   // HAKA/HAKI besar: 10 baris teratas, sisanya lewat tombol
   const big = bigTrades(t, { side: mkv.bigSide, minValue: mkv.bigMin, winMin: 15 }).filter((r) => mkMatch(r.code));
@@ -1438,6 +1439,33 @@ function renderPasar() {
       : `<div class="muted small">Belum ada transaksi di atas ambang ini.</div>`);
 
   renderMkDetail();
+}
+
+/* Ringkasan tekanan: total HAKA vs HAKI seluruh saham yang terbaca (jendela 15 menit, papan reguler) + jalan pintas ke fase */
+function renderMkPress(ph) {
+  const el = $('#mkPress');
+  if (!ph || !ph.items.length) { el.innerHTML = '<div class="muted small mk-pr-empty">Menunggu transaksi…</div>'; return; }
+  let buy = 0, sell = 0;
+  for (const x of ph.items) { buy += x.buy || 0; sell += x.sell || 0; }
+  const tot = buy + sell, pct = tot ? (buy / tot) * 100 : 50, net = buy - sell, c = ph.counts;
+  const lead = !tot ? 'Belum ada arus' : Math.abs(pct - 50) < 3 ? 'Seimbang' : pct > 50 ? 'Pembeli unggul' : 'Penjual unggul';
+  const go = (k, label, col) => `<button type="button" class="mk-prc" data-mk-goph="${k}"><i style="background:${col}"></i>${label}<b>${nfId(c[k])}</b></button>`;
+  el.innerHTML = `<div class="mk-pr-top">
+      <div><span class="mk-pr-l">HAKA</span><b class="pos">${esc(rpId(buy))}</b></div>
+      <div class="mk-pr-mid"><b class="${sgnCls(net)}">${esc(rpSigned(net))}</b><span class="muted">${lead} · 15 menit</span></div>
+      <div class="mk-pr-r"><span class="mk-pr-l">HAKI</span><b class="neg">${esc(rpId(sell))}</b></div>
+    </div>
+    <div class="mk-pr-bar" role="img" aria-label="Porsi HAKA ${pct.toFixed(0)} persen"><i style="width:${pct.toFixed(1)}%"></i></div>
+    <div class="mk-pr-chips">${go('incar', 'Incar', 'var(--good)')}${go('awasi', 'Awasi', '#e8b04a')}${go('hindari', 'Hindari', '#f08a3c')}</div>`;
+}
+
+function mkSetView(v) {
+  mkv.view = v;
+  const f = document.querySelector('.mk-flow'); if (f) f.dataset.view = v;
+  document.querySelectorAll('#mkViews [data-mk-view]').forEach((b) => {
+    const on = b.dataset.mkView === v;
+    b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
 }
 
 function renderMkDay() {
@@ -1668,7 +1696,10 @@ $('#mkAuto').addEventListener('click', () => {
 });
 $('#tab-pasar').addEventListener('click', (e) => {
   const g = (s) => e.target.closest(s);
+  let el0;
   if (g('[data-mk-close]')) return closeMkDetail();
+  if ((el0 = g('[data-mk-view]'))) return mkSetView(el0.dataset.mkView);
+  if ((el0 = g('[data-mk-goph]'))) { mkv.phTab = el0.dataset.mkGoph; mkv.phAll = false; mkSetView('phase'); return renderPasar(); }
   if (g('[data-mk-open]')) { const c = mkv.dcode; closeMkDetail(); return openSymbol(c); }
   if (g('[data-mk-brk]')) return loadMkBroker(mkv.dcode);
   let el;
@@ -2899,7 +2930,7 @@ chrome.storage.local.get('hotSub').then(({ hotSub }) => showHotSub(hotSub, false
 async function initHotTab() {
   hideBanner(); await markSeen(); await renderHot(); renderPins(); startPinPoll();
   const { hotLast } = await chrome.storage.local.get('hotLast');
-  if (!hotLast || Date.now() - hotLast.at > 40000) listTick();       // data basi: segarkan begitu tab dibuka
+  if (!hotLast || Date.now() - hotLast.at > 40000) listTick({ force: true });       // data basi: segarkan begitu tab dibuka
 }
 
 const BANNER_ICON = { vol: '📈', dump: '🔻', surge: '💥', whaleIn: '🐋', whaleDist: '📤', swap: '🔄', level: '🔔', supBounce: '↗', supNear: '🎯', supBreak: '⛔', flowIn: '🟢', flowOut: '🔴' };
@@ -3270,11 +3301,16 @@ chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.qg
    Kalau Pantau ON, alarm di background.js yang scan (dan hasilnya otomatis muncul di sini lewat storage.onChanged).
    Kalau OFF, panel sendiri menyegarkan daftar (tanpa alert/notifikasi) selama tab Hot terbuka dan bursa buka. */
 const LIST_MS = 30000;
-async function listTick() {
-  if (document.hidden || activeTab() !== 'hot' || !isMarketOpen()) return;
+async function listTick({ force = false } = {}) {
+  if (document.hidden || activeTab() !== 'hot') return;
+  if (!force && !isMarketOpen()) return;          // pembukaan tab (force) tetap memuat data terakhir walau bursa tutup
   try {
     const { hotLast } = await chrome.storage.local.get('hotLast');
-    if (!hotLast || Date.now() - hotLast.at > 45000) await scanOnce({ manual: true, quiet: true });   // alarm background sudah scan tiap ±30 dtk; ini hanya menutup data basi
+    if (!hotLast || Date.now() - hotLast.at > 45000) {   // alarm background sudah scan tiap ±30 dtk; ini hanya menutup data basi
+      if (!hotLast) $('#hotStatus').innerHTML = '<div class="muted">Memuat data saham…</div>';
+      await scanOnce({ manual: true, quiet: true });
+      await renderHot();
+    }
   } catch { /* status error ditulis scanOnce ke hotStatus */ }
 }
 setInterval(listTick, LIST_MS);

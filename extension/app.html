@@ -30,12 +30,12 @@
   <circle cx="86" cy="44" r="7" fill="#9AA8FF"/>
 </svg></div>
       <nav class="tabs" id="mainTabs" aria-label="Menu utama">
-        <span class="nv-ind" id="navInd" aria-hidden="true"><i class="nv-tile"></i><i class="nv-notch"></i></span>
-        <button type="button" class="tab active" data-tab="pasar" title="Pasar" aria-label="Pasar"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><span class="nv-lb">Pasar</span></button>
-        <button type="button" class="tab" data-tab="hot" title="Hot" aria-label="Hot"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 3c.6 3.2 4.8 5.2 4.8 9.6A4.8 4.8 0 0 1 12 17.4a4.8 4.8 0 0 1-4.8-4.8c0-1.9.9-3.1 1.9-4 .1 1.9 1 2.9 2.2 2.9C11 8.4 10.6 5.8 12 3Z"/><path pathLength="1" d="M9 21h6"/></svg><span id="hotCount" class="count" hidden></span></span><span class="nv-lb">Hot</span></button>
-        <button type="button" class="tab" data-tab="screener" title="Screener" aria-label="Screener"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 5h16l-6 7.2V19l-4 2v-8.8L4 5Z"/></svg></span><span class="nv-lb">Screener</span></button>
-        <button type="button" class="tab" data-tab="analisis" title="Analisis" aria-label="Analisis"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 4v16h16"/><path pathLength="1" d="m8 15 3.2-4.2 3 2.2L19 7"/></svg></span><span class="nv-lb">Analisis</span></button>
-        <button type="button" class="tab" data-tab="watchlist" title="Watchlist" aria-label="Watchlist"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg></span><span class="nv-lb">Watchlist</span></button>
+        <span class="nv-ind" id="navInd" aria-hidden="true"><i class="nv-bar"></i></span>
+        <button type="button" class="tab active" data-tab="pasar" title="Pasar" aria-label="Pasar"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span></button>
+        <button type="button" class="tab" data-tab="hot" title="Hot" aria-label="Hot"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 3c.6 3.2 4.8 5.2 4.8 9.6A4.8 4.8 0 0 1 12 17.4a4.8 4.8 0 0 1-4.8-4.8c0-1.9.9-3.1 1.9-4 .1 1.9 1 2.9 2.2 2.9C11 8.4 10.6 5.8 12 3Z"/><path pathLength="1" d="M9 21h6"/></svg><span id="hotCount" class="count" hidden></span></span></button>
+        <button type="button" class="tab" data-tab="screener" title="Screener" aria-label="Screener"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 5h16l-6 7.2V19l-4 2v-8.8L4 5Z"/></svg></span></button>
+        <button type="button" class="tab" data-tab="analisis" title="Analisis" aria-label="Analisis"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 4v16h16"/><path pathLength="1" d="m8 15 3.2-4.2 3 2.2L19 7"/></svg></span></button>
+        <button type="button" class="tab" data-tab="watchlist" title="Watchlist" aria-label="Watchlist"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg></span></button>
       </nav>
       <div id="tokenStatus" class="token" title="Status token Stockbit"><span class="dot"></span><span id="tokenText">…</span></div>
     </div>
@@ -48,8 +48,17 @@
     <section id="tab-hot" class="pane">
       <div id="hotStatus" class="hotstatus muted small"></div>
 
-      <div class="chips hsubnav" id="hotSub"><button type="button" class="chip active" data-hsub="radar">Peluang</button><button type="button" class="chip" data-hsub="flow">Arus dana</button><button type="button" class="chip" data-hsub="alert">Alert</button><button type="button" class="chip" data-hsub="set">Pengaturan</button></div>
+      <div class="chips hsubnav" id="hotSub"><button type="button" class="chip active" data-hsub="radar">Peluang</button><button type="button" class="chip" data-hsub="alert">Alert</button><button type="button" class="chip" data-hsub="set">Pengaturan</button></div>
 <div class="hsub active" data-hsub="radar">
+<div class="block" data-feat="now" data-label="🔥 Sedang ramai">
+        <div class="sectitle">Sedang ramai <span class="muted" id="hotNowInfo"></span></div>
+        <div class="chips" id="hotSort">
+          <button type="button" class="chip active" data-sort="score" title="Gabungan lonjakan cepat, volume beli, tekanan bid, dan kenaikan harian">Paling kuat</button>
+          <button type="button" class="chip" data-sort="pct">% Hari ini</button>
+        </div>
+        <div id="hotNow" class="list"></div>
+        <button type="button" id="hotMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+      </div>
 <div class="block" data-feat="sup" data-label="🧲 Dekat support">
         <div class="row between suphead">
           <div class="sectitle">Dekat support <span class="muted" id="supInfo"></span></div>
@@ -67,32 +76,22 @@
         <details class="hdet help"><summary>ⓘ Cara membaca</summary><div id="supNote" class="small muted"></div></details>
       </div>
 </div>
-<div class="hsub" data-hsub="flow">
-<div class="block" data-feat="flow" data-label="🔁 Beruntun">
-        <div class="sectitle">Akumulasi & distribusi <span class="muted" id="flowInfo"></span></div>
-        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div class="small muted" id="flowRule"></div><div class="small muted" id="flowNote"></div></details>
-        <div class="chips" id="flowTabs">
-          <button type="button" class="chip active" data-flow="all">Semua</button>
-          <button type="button" class="chip" data-flow="acc" title="HAKA dominan: indikasi akumulasi">Akumulasi</button>
-          <button type="button" class="chip" data-flow="dist" title="HAKI dominan: indikasi distribusi">Distribusi</button>
-        </div>
-        <div id="flowList" class="tbl"></div>
-        <button type="button" id="flowMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
-      </div>
-<div class="block" data-feat="big" data-label="⚡ Transaksi besar">
-        <div class="sectitle">Transaksi besar <span class="muted" id="bigInfo"></span></div>
-        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div class="small muted" id="bigNote"></div><div class="small muted" id="brkNote"></div></details>
-        <div class="row between">
-          <div class="chips" id="bigTabs">
-            <button type="button" class="chip active" data-big="haka" title="Beli agresif besar (perkiraan dari candle naik)">HAKA besar</button>
-            <button type="button" class="chip" data-big="haki" title="Jual agresif besar (perkiraan dari candle turun)">HAKI besar</button>
-          </div>
-          <span class="small" id="bigSum"></span>
-        </div>
-        <div id="bigList" class="tbl"></div>
-      </div>
-</div>
 <div class="hsub" data-hsub="alert">
+<div class="block">
+        <div class="sectitle">Evaluasi alert <span class="muted" id="evalInfo"></span></div>
+        <div class="chips" id="evalH">
+          <button type="button" class="chip" data-h="5">+5 mnt</button>
+          <button type="button" class="chip active" data-h="15">+15 mnt</button>
+          <button type="button" class="chip" data-h="30">+30 mnt</button>
+        </div>
+        <div class="chips" id="evalF">
+          <button type="button" class="chip active" data-f="0" title="Alert yang dikirim ke kamu">Lolos filter</button>
+          <button type="button" class="chip" data-f="1" title="Alert yang ditahan filter likuiditas & kualitas (tetap dilacak untuk perbandingan)">Disaring</button>
+        </div>
+        <div id="evalBox"></div>
+        <div id="evalNote" class="muted small"></div>
+        <button type="button" id="evalReset" class="ghost wide-btn" hidden>Reset evaluasi</button>
+      </div>
 <div class="block">
         <div class="sectitle">Riwayat alert <span class="muted" id="hotAlertsInfo"></span></div>
         <div id="hotAlerts" class="list"></div>
@@ -228,6 +227,31 @@
 </div>
 <!-- Fitur yang disembunyikan; elemennya dipertahankan karena masih dirujuk app.js -->
 <div hidden>
+
+<div class="block" data-feat="flow" data-label="🔁 Beruntun">
+        <div class="sectitle">Akumulasi & distribusi <span class="muted" id="flowInfo"></span></div>
+        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div class="small muted" id="flowRule"></div><div class="small muted" id="flowNote"></div></details>
+        <div class="chips" id="flowTabs">
+          <button type="button" class="chip active" data-flow="all">Semua</button>
+          <button type="button" class="chip" data-flow="acc" title="HAKA dominan: indikasi akumulasi">Akumulasi</button>
+          <button type="button" class="chip" data-flow="dist" title="HAKI dominan: indikasi distribusi">Distribusi</button>
+        </div>
+        <div id="flowList" class="tbl"></div>
+        <button type="button" id="flowMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+      </div>
+<div class="block" data-feat="big" data-label="⚡ Transaksi besar">
+        <div class="sectitle">Transaksi besar <span class="muted" id="bigInfo"></span></div>
+        <details class="hdet help"><summary>ⓘ Cara membaca</summary><div class="small muted" id="bigNote"></div><div class="small muted" id="brkNote"></div></details>
+        <div class="row between">
+          <div class="chips" id="bigTabs">
+            <button type="button" class="chip active" data-big="haka" title="Beli agresif besar (perkiraan dari candle naik)">HAKA besar</button>
+            <button type="button" class="chip" data-big="haki" title="Jual agresif besar (perkiraan dari candle turun)">HAKI besar</button>
+          </div>
+          <span class="small" id="bigSum"></span>
+        </div>
+        <div id="bigList" class="tbl"></div>
+      </div>
+
 <div class="block" data-feat="sw" data-label="👁 Pantauan">
         <div class="sectitle">👁 Pantauan support <span class="muted" id="swInfo"></span></div>
         <details class="hdet help"><summary>ⓘ Cara membaca</summary><div id="swNote" class="small muted"></div></details>
@@ -247,15 +271,6 @@
         <div id="mktList" class="list"></div>
         <button type="button" id="mktMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
       </div>
-<div class="block" data-feat="now" data-label="🔥 Sedang ramai">
-        <div class="sectitle">Sedang ramai <span class="muted" id="hotNowInfo"></span></div>
-        <div class="chips" id="hotSort">
-          <button type="button" class="chip active" data-sort="score" title="Gabungan lonjakan cepat, volume beli, tekanan bid, dan kenaikan harian">Paling kuat</button>
-          <button type="button" class="chip" data-sort="pct">% Hari ini</button>
-        </div>
-        <div id="hotNow" class="list"></div>
-        <button type="button" id="hotMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
-      </div>
 <div class="block" data-feat="tb" data-label="📚 TradeBook">
         <div class="sectitle">📚 TradeBook Scanner <span class="muted" id="tbInfo"></span></div>
         <details class="hdet help"><summary>ⓘ Cara membaca</summary><div class="small muted" id="tbRule"></div><div class="small muted" id="tbNote"></div></details>
@@ -271,21 +286,6 @@
         <div id="pinMsg"></div>
         <div id="pinList" class="list"></div>
       </div>
-<div class="block">
-        <div class="sectitle">🧪 Evaluasi alert <span class="muted" id="evalInfo"></span></div>
-        <div class="chips" id="evalH">
-          <button type="button" class="chip" data-h="5">+5 mnt</button>
-          <button type="button" class="chip active" data-h="15">+15 mnt</button>
-          <button type="button" class="chip" data-h="30">+30 mnt</button>
-        </div>
-        <div class="chips" id="evalF">
-          <button type="button" class="chip active" data-f="0" title="Alert yang dikirim ke kamu">Lolos filter</button>
-          <button type="button" class="chip" data-f="1" title="Alert yang ditahan filter likuiditas & kualitas (tetap dilacak untuk perbandingan)">Disaring</button>
-        </div>
-        <div id="evalBox"></div>
-        <div id="evalNote" class="muted small"></div>
-        <button type="button" id="evalReset" class="ghost wide-btn" hidden>Reset evaluasi</button>
-      </div>
 </div>
 </section>
 
@@ -299,23 +299,22 @@
         <div class="mk-minrow"><span class="mk-lbl">Nilai min.</span><div class="chips" id="mkVal"><button type="button" class="chip active" data-mk-val="0">Semua</button><button type="button" class="chip" data-mk-val="100000000">≥ Rp100 jt</button><button type="button" class="chip" data-mk-val="1000000000">≥ Rp1 M</button></div></div>
       </div>
       <div id="mkTop" class="mk-topstrip"></div>
-      <section class="mk-flow">
-        <div class="mk-sech">Order flow <span class="tip" tabindex="0" data-tip="Satu layar untuk memantau arus transaksi seluruh saham: TradeBook Scanner (momentum pembeli per slot waktu), Peta fase (kelompok saham menurut arus HAKA/HAKI dan harga), HAKA/HAKI besar (uang masuk mendadak di atas nominal yang Anda tentukan), dan running trade live. Klik kode saham mana pun untuk cek kondisi akumulasinya.">ⓘ</span></div>
-        <div class="mk-grid3">
-          <div class="mk-c1">
-            <section class="card rtcard mk-k-radar"><div class="mk-radarbox"><div class="mk-radar"><i class="mk-sweep"></i><svg id="mkRadar" viewBox="-130 -130 260 260" role="img" aria-label="Radar fase saham"></svg></div><div id="mkLegend" class="mk-legend"></div></div></section>
-            <section class="card rtcard mk-k-phase">
-              <div class="rt-h"><div class="rt-t"><span>Peta fase sekarang<span class="tip" tabindex="0" data-tip="Setiap saham di feed dikelompokkan ke satu fase dari arus HAKA/HAKI dan pergerakan harga 15 menit terakhir (papan reguler). Skor 0–100 = kekuatan arus + besar nilai + (harga tenang untuk Akumulasi/Diserap, besar gerakan untuk Habis/Distribusi). Aturan buatan Stracker (heuristik), bukan sinyal beli/jual; angkanya bisa diubah di lib/phasemap.js. Cakupan mengikuti data yang terbaca.">ⓘ</span></span></div><span id="mkPhCalm" class="muted small"></span></div>
-              <div class="rt-b">
-                <div id="mkPhBar" class="mk-phbar"></div>
-                <div class="chips mk-phtabs" id="mkPhTabs"></div>
-                <div id="mkPhHint" class="muted small mk-hint"></div>
-                <div id="mkPh"></div>
-              </div>
-            </section>
-          </div>
-          <div class="mk-c2">
-            <section class="card rtcard mk-k-big">
+      <section class="mk-flow" data-view="big">
+        <div class="mk-fhead">
+          <div class="mk-sech">Order flow <span class="tip" tabindex="0" data-tip="Satu layar untuk memantau arus transaksi seluruh saham: TradeBook Scanner (momentum pembeli per slot waktu), Peta fase (kelompok saham menurut arus HAKA/HAKI dan harga), HAKA/HAKI besar (uang masuk mendadak di atas nominal yang Anda tentukan), dan running trade live. Klik kode saham mana pun untuk cek kondisi akumulasinya.">ⓘ</span></div>
+          <span id="mkPhCalm" class="muted small"></span>
+        </div>
+        <div id="mkPress" class="mk-press"><div class="muted small mk-pr-empty">Menunggu transaksi…</div></div>
+        <div class="mk-seg" id="mkViews" role="tablist" aria-label="Tampilan order flow">
+          <button type="button" class="active" role="tab" aria-selected="true" data-mk-view="big" title="Transaksi HAKA/HAKI besar">Besar</button>
+          <button type="button" role="tab" aria-selected="false" data-mk-view="phase" title="Peta fase saham">Fase</button>
+          <button type="button" role="tab" aria-selected="false" data-mk-view="tb">Momentum</button>
+          <button type="button" role="tab" aria-selected="false" data-mk-view="day" title="Akumulasi dan distribusi seharian">Seharian</button>
+          <button type="button" role="tab" aria-selected="false" data-mk-view="tape" class="mk-seg-tape" title="Transaksi terbaru">Tape</button>
+        </div>
+        <div class="mk-fbody">
+          <div class="mk-views">
+            <div class="rtcard mk-view" data-mkv="big">
               <div class="rt-h">
                 <div class="chips" id="mkBigSide"><button type="button" class="chip active" data-mk-big="buy">HAKA besar</button><button type="button" class="chip" data-mk-big="sell">HAKI besar</button></div>
                 <div class="mk-bigctl">
@@ -325,26 +324,35 @@
                 </div>
               </div>
               <div id="mkBig" class="rt-b"></div>
-            </section>
-            <section class="card rtcard mk-k-tb">
+            </div>
+            <div class="rtcard mk-view" data-mkv="phase"><div class="mk-phgrid"><div class="mk-phmain">
+              <div class="rt-h"><div class="rt-t"><span>Peta fase sekarang<span class="tip" tabindex="0" data-tip="Setiap saham di feed dikelompokkan ke satu fase dari arus HAKA/HAKI dan pergerakan harga 15 menit terakhir (papan reguler). Skor 0–100 = kekuatan arus + besar nilai + (harga tenang untuk Akumulasi/Diserap, besar gerakan untuk Habis/Distribusi). Aturan buatan Stracker (heuristik), bukan sinyal beli/jual; angkanya bisa diubah di lib/phasemap.js. Cakupan mengikuti data yang terbaca.">ⓘ</span></span></div></div>
+              <div class="rt-b">
+                <div id="mkPhBar" class="mk-phbar"></div>
+                <div class="chips mk-phtabs" id="mkPhTabs"></div>
+                <div id="mkPhHint" class="muted small mk-hint"></div>
+                <div id="mkPh"></div>
+              </div>
+            </div><div class="mk-phradar"><div class="mk-radarbox"><div class="mk-radar"><i class="mk-sweep"></i><svg id="mkRadar" viewBox="-130 -130 260 260" role="img" aria-label="Radar fase saham"></svg></div><div id="mkLegend" class="mk-legend"></div></div></div></div></div>
+            <div class="rtcard mk-view" data-mkv="tb">
               <div class="rt-h"><div class="rt-t"><span>TradeBook Scanner<span class="tip" tabindex="0" data-tip="Mencari momentum pembeli: tiap kotak = satu slot waktu (lebar slot diatur di Hot → Pengaturan, bawaan 10 menit). Hijau = porsi beli ≥ ambang. Beruntun = jumlah slot hijau berturut-turut sampai sekarang. 3–5× beruntun = zona entry bertahap; 6× atau lebih berarti sudah lama berjalan (rawan telat). Datanya dari saham yang discan Hot (±40), jadi scan Hot harus aktif. Penyaring, bukan prediksi.">ⓘ</span></span></div><span id="mkTbRule" class="muted small"></span></div>
               <div class="chips mk-tbf" id="mkTbF"><button type="button" class="chip active" data-mk-tb="all">Semua ≥ min</button><button type="button" class="chip" data-mk-tb="zone">3–5× (entry bertahap)</button></div>
               <div id="mkTb"></div>
-            </section>
-            <section class="card rtcard mk-k-day">
+            </div>
+            <div class="rtcard mk-view" data-mkv="day">
               <div class="rt-h"><div class="rt-t"><span>Akumulasi &amp; Distribusi Seharian<span class="tip" tabindex="0" data-tip="Total sejak pembukaan: porsi beli ≥ 60%, nilai ≥ Rp1 miliar, minimal 30 menit ada transaksi, harga −2% s.d. +5% dari harga buka. Distribusi: porsi beli ≤ 40% dan harga maksimal +1%. Saham yang tidak lagi memenuhi dihapus dari daftar. Butuh scan Hot aktif. Sebagian besar angka adalah perkiraan dari candle 1 menit.">ⓘ</span></span></div><span class="muted small">sejak buka · kolom Beli = porsi beli</span></div>
               <div class="chips mk-tbf"><button type="button" class="chip active" data-mk-day="acc">Akumulasi</button><button type="button" class="chip" data-mk-day="dist">Distribusi</button></div>
               <div id="mkDay"></div>
-            </section>
+            </div>
           </div>
-          <section class="card rtcard mk-tape">
+          <div class="rtcard mk-view mk-tape" data-mkv="tape">
             <div class="rt-h"><div class="rt-t"><span>Transaksi terbaru</span></div></div>
             <div class="rt-filters mk-filters">
               <div class="chips" id="mkSide"><button type="button" class="chip active" data-mk-side="all">Semua</button><button type="button" class="chip" data-mk-side="buy">HAKA</button><button type="button" class="chip" data-mk-side="sell">HAKI</button></div>
               <div class="chips" id="mkLot"><button type="button" class="chip active" data-mk-lot="0">Semua lot</button><button type="button" class="chip" data-mk-lot="100">≥ 100</button><button type="button" class="chip" data-mk-lot="500">≥ 500</button><button type="button" class="chip" data-mk-lot="1000">≥ 1.000</button></div>
             </div>
             <div id="mkTape" class="mk-list"></div>
-          </section>
+          </div>
         </div>
       </section>
       <aside id="mkDetail" class="mk-drawer" hidden aria-label="Cek kondisi akumulasi"></aside>

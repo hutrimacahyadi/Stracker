@@ -1,7 +1,6 @@
-/* Navbar pil melayang + bilah grup Analisis.
+/* Navbar ikon + penanda aktif.
    Murni presentasi: logika pindah tab tetap di app.js (showTab). Modul ini hanya
-   - menggeser indikator hijau (efek jelly: memanjang saat meluncur, lalu mengenyal di tujuan),
-   - memicu animasi ikon (digambar ulang) dan takik oranye,
+   - menggeser penanda (garis tipis + sapuan warna aksen) ke tab aktif; gerakannya dari transisi CSS,
    - mengarahkan animasi masuk panel (kanan/kiri sesuai urutan tab),
    - menyembunyikan navbar bawah saat keyboard HP terbuka. */
 
@@ -13,17 +12,15 @@ export function initNavbar(nav = document.getElementById('mainTabs')) {
   if (!nav || !ind) return () => {};
   const tabs = [...nav.querySelectorAll('.tab')];
   const page = document.querySelector('main.page');
-  let curX = null, curName = null, anim = null, popTimer = 0;
+  let curName = null;
 
-  const setX = (x) => ind.style.setProperty('--nv-x', `${x}px`);
-
-  function burst(btn) {
-    tabs.forEach((b) => b.classList.remove('pop'));
-    ind.classList.remove('land');
-    void nav.offsetWidth;                         // paksa reflow supaya animasi CSS mulai ulang
-    btn.classList.add('pop'); ind.classList.add('land');
-    clearTimeout(popTimer);
-    popTimer = setTimeout(() => { btn.classList.remove('pop'); ind.classList.remove('land'); }, 750);
+  // animate=false: pindah tanpa transisi (penempatan awal, jendela diubah ukurannya)
+  function place(btn, animate) {
+    if (!btn || !btn.offsetWidth) return;
+    if (!animate) ind.style.transition = 'none';
+    ind.style.setProperty('--nv-x', `${btn.offsetLeft}px`);
+    ind.style.setProperty('--nv-w', `${btn.offsetWidth}px`);
+    if (!animate) { void ind.offsetWidth; ind.style.transition = ''; }
   }
 
   function sync(name, { animate = true } = {}) {
@@ -36,25 +33,8 @@ export function initNavbar(nav = document.getElementById('mainTabs')) {
       b.classList.toggle('active', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    const changed = curName !== null && curName !== name;
+    place(btn, animate && curName !== null);
     curName = name;
-    const to = btn.offsetLeft;
-    if (curX === null || !changed || reduced() || !ind.animate) {
-      anim?.cancel(); setX(to); curX = to;
-      if (changed && !reduced()) burst(btn);
-      return;
-    }
-    if (!animate) { anim?.cancel(); setX(to); curX = to; return; }
-    const from = curX, dist = Math.abs(to - from);
-    curX = to; setX(to);                          // nilai akhir sudah terpasang; animasi hanya "perjalanannya"
-    anim?.cancel();
-    const sx = Math.min(1.75, 1 + dist / (btn.offsetWidth * 3.4)), sy = 1 / Math.sqrt(sx);
-    anim = ind.animate([
-      { transform: `translateX(${from}px) scale(1, 1)`, offset: 0 },
-      { transform: `translateX(${from + (to - from) * 0.5}px) scale(${sx}, ${sy})`, offset: 0.45 },
-      { transform: `translateX(${to}px) scale(1, 1)`, offset: 1 },
-    ], { duration: 400 + Math.min(180, dist * 0.5), easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
-    burst(btn);
   }
 
   nav.addEventListener('click', (e) => {
@@ -73,13 +53,13 @@ export function initNavbar(nav = document.getElementById('mainTabs')) {
   // Lebar/posisi berubah (jendela diubah, font selesai dimuat, pindah desktop <-> HP): tempatkan ulang tanpa animasi
   const replace = () => {
     const b = tabs.find((x) => x.classList.contains('active')) || tabs[0];
-    anim?.cancel(); curX = b.offsetLeft; setX(curX); curName = curName ?? b.dataset.tab;
+    place(b, false); curName = curName ?? b.dataset.tab;
   };
   new ResizeObserver(replace).observe(nav);
   document.fonts?.ready?.then(replace).catch(() => {});
 
   // Navbar bawah (HP) minggir saat keyboard terbuka supaya tidak menutupi kolom input
-  const phone = () => window.matchMedia('(max-width: 720px)').matches;
+  const phone = () => window.matchMedia('(max-width: 767px)').matches;
   document.addEventListener('focusin', (e) => { if (phone() && isField(e.target)) nav.classList.add('nv-away'); });
   document.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) nav.classList.remove('nv-away'); }, 140));
 

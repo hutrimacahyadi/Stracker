@@ -1352,7 +1352,7 @@ function renderMkAuto() {
 const phDot = (p) => `<span class="dot" style="background:${PHASES[p].color}"></span>${PHASES[p].label}`;
 
 function renderPasar() {
-  renderTop($('#tab-pasar .mk-flow'));
+  renderTop($('#mkTop'));   // gainer/loser/dana asing muncul tepat di bawah strip teraktif, sebelum order flow
   const t = mkv.t, ph = mkv.ph;
   $('#mkMsg').innerHTML = mkv.err ? `<div class="err">${esc(mkv.err)}</div>`
     : mkv.note ? `<div class="info">${esc(mkv.note)}</div>`
@@ -1360,9 +1360,9 @@ function renderPasar() {
 
   // strip saham teraktif (jumlah transaksi 15 menit terakhir)
   const topN = ph ? [...ph.items].filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 6) : [];
-  $('#mkTop').innerHTML = topN.map((x) => `<div class="mk-topc" data-mk-sym="${esc(x.code)}"><div class="r1"><b>${esc(x.code)}</b><b>${nfId(x.last)}</b></div>
+  $('#mkTop').innerHTML = !topN.length ? '' : '<div class="mk-sech">Paling ramai <span class="muted">15 menit terakhir</span></div><div class="mk-topscroll">' + topN.map((x) => `<div class="mk-topc" data-mk-sym="${esc(x.code)}"><div class="r1"><b>${esc(x.code)}</b><b>${nfId(x.last)}</b></div>
     <div class="r1"><span class="${sgnCls(x.chg)}">${x.chg > 0 ? '+' : x.chg < 0 ? '−' : ''}${idDec(Math.abs(x.chg), 2)}%</span><span class="muted">${nfId(x.n)} trx</span></div>
-    <div class="rbar"><i style="width:${(x.share * 100).toFixed(0)}%"></i></div><div class="r1"><span class="muted">Net</span><b class="${sgnCls(x.net)}">${esc(rpSigned(x.net))}</b></div></div>`).join('');
+    <div class="rbar"><i style="width:${(x.share * 100).toFixed(0)}%"></i></div><div class="r1"><span class="muted">Net</span><b class="${sgnCls(x.net)}">${esc(rpSigned(x.net))}</b></div></div>`).join('') + '</div>';
 
   // tape
   const rows = filterMarket(t.rows, { side: mkv.side, minLot: mkv.minLot, code: mkv.code }).slice(0, MK_SHOW);

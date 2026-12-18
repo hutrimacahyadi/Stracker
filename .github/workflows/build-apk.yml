@@ -21,7 +21,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      # Runner ubuntu-latest sudah membawa Android SDK (ANDROID_HOME). Cukup terima lisensi supaya AGP
+      # bisa mengunduh platform/build-tools yang kurang. (setup-android@v3 gagal: paket "tools" sudah tidak ada.)
+      - name: Terima lisensi Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list_installed | head -20
 
       - uses: gradle/actions/setup-gradle@v4
         with:

@@ -20,9 +20,9 @@ export const rtHm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}.${Str
 // Geometri grafik mengikuti lebar kartu (1 unit SVG = 1 px), jadi teks tetap terbaca di layar lebar maupun sempit.
 export function cvdGeom(width) {
   const W = Math.max(280, Math.floor(width || 372));
-  const lineH = Math.round(Math.min(230, Math.max(150, W * 0.26)));
-  const g = { W, x0: 4, x1: W - 70, y0: 14, y1: 14 + lineH, bh: 52 };
-  g.by0 = g.y1 + 14; g.by1 = g.by0 + g.bh; g.ly = g.by1 + 15; g.H = g.ly + 6;
+  const lineH = Math.round(Math.min(170, Math.max(110, W * 0.2)));
+  const g = { W, x0: 4, x1: W - 70, y0: 14, y1: 14 + lineH, bh: 40 };
+  g.by0 = g.y1 + 12; g.by1 = g.by0 + g.bh; g.ly = g.by1 + 15; g.H = g.ly + 6;
   return g;
 }
 

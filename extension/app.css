@@ -118,7 +118,7 @@ details[open] > summary { margin-bottom: var(--gap-s); }
 .chip.active { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .legend { margin: 0; min-height: 18px; font-variant-numeric: tabular-nums; }
 .legend b { color: var(--text); }
-#chartBox { width: 100%; height: clamp(380px, 56vh, 640px); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
+#chartBox { width: 100%; height: clamp(300px, 46vh, 460px); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
 
 /* orderbook */
 .ob-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--gap-m); margin-bottom: var(--gap-m); }
@@ -436,12 +436,7 @@ input.sw:checked::after { transform: translateX(14px); }
 .topbar-in { display: flex; align-items: center; gap: 24px; max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter); min-height: var(--head); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .3px; font-size: 16px; }
 .logo-svg { display: block; width: 34px; height: 34px; flex: none; filter: drop-shadow(0 1px 3px rgba(10, 15, 30, .35)); }
-.tabs { display: flex; flex: 1; gap: 4px; align-self: stretch; overflow-x: auto; scrollbar-width: none; }
-.tabs::-webkit-scrollbar { display: none; }
-.tab { flex: none; display: flex; align-items: center; background: none; border: 0; border-bottom: 2px solid transparent; padding: 0 14px; margin-bottom: -1px;
-  color: var(--muted); cursor: pointer; white-space: nowrap; font: inherit; font-weight: 600; border-radius: 0; }
-.tab:hover { color: var(--text); }
-.tab.active { color: var(--text); border-bottom-color: var(--accent); }
+/* navbar: lihat blok "Navbar pil melayang" di akhir file */
 .token { flex: none; }
 
 .page { max-width: var(--page); margin: 0 auto; padding: var(--gutter); }
@@ -669,7 +664,7 @@ table.cmp .r { text-align: right; }
 .draw-tools.off .chip[data-draw]:not([data-draw="cursor"]), .draw-tools.off .chip[data-draw-act] { opacity: .4; pointer-events: none; }
 #chartStage { display: flex; flex-direction: column; gap: var(--gap-s); }
 /* Mode lebar: chart selebar halaman (dua kolom digabung) dan lebih tinggi; kartu lain tetap di bawahnya */
-body.chart-wide #chartBox { height: clamp(520px, 78vh, 920px); }
+body.chart-wide #chartBox { height: clamp(400px, 64vh, 640px); }
 @media (min-width: 1100px) {
   /* Kolom dilebur supaya tiap kartu bisa ditempatkan di area grid: chart & sinyal selebar halaman, sisanya 2 kolom seimbang */
   body.chart-wide .an-main,
@@ -708,7 +703,7 @@ body.chart-wide #chartBox { height: clamp(520px, 78vh, 920px); }
 .fp-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bad); margin-bottom: 6px; }
 .fp-bar .b { background: var(--good); } .fp-bar .s { flex: 1; }
 .fp-two { display: flex; justify-content: space-between; gap: var(--gap-s); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
-.fp-scroll { overflow: auto; max-height: 640px; border: 1px solid var(--border); border-radius: 10px; overscroll-behavior: contain; }
+.fp-scroll { overflow: auto; max-height: 440px; border: 1px solid var(--border); border-radius: 10px; overscroll-behavior: contain; }
 .fp-scroll:empty { display: none; }
 .fp-tbl { display: flex; min-width: max-content; }
 .fp-px { position: sticky; left: 0; z-index: 4; flex: none; width: 64px; background: var(--bg); border-right: 1px solid var(--border); }
@@ -765,8 +760,8 @@ body.chart-wide #chartBox { height: clamp(520px, 78vh, 920px); }
 .tv .draw-sep { width: auto; height: 1px; align-self: stretch; margin: 4px 2px; }
 .tv #chartStage { flex: 1; min-width: 0; gap: 0; }
 .tv .legend { padding: 8px 10px; color: var(--muted); }
-.tv #chartBox { border: 0; border-radius: 0; height: 480px; }
-body.chart-wide .tv #chartBox { height: 680px; }
+.tv #chartBox { border: 0; border-radius: 0; height: clamp(300px, 44vh, 420px); }
+body.chart-wide .tv #chartBox { height: clamp(420px, 66vh, 620px); }
 .tv-foot { display: flex; justify-content: space-between; gap: 12px; padding: 4px 10px; }
 .tv-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--border); }
 .tv-sum:empty { display: none; }
@@ -785,7 +780,7 @@ body.chart-wide .tv #chartBox { height: 680px; }
 
 /* ---------- Analisa: aliran broker + broker flow ---------- */
 .bro-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: var(--gap); align-items: start; margin: var(--gap) 0; }
-.sksvg { width: 100%; height: auto; display: block; }
+.sksvg { width: 100%; height: auto; max-height: 300px; display: block; }
 .sksvg text { fill: var(--text); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
 .sk-node { cursor: pointer; }
 .bfrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; }
@@ -1147,7 +1142,8 @@ body.chart-wide .tv #chartBox { height: 680px; }
 .an-view .chip { min-height: var(--ctl); padding: 8px 18px; font-size: 13px; font-weight: 700; }
 .fund-view { display: flex; flex-direction: column; gap: var(--gap); }
 .an-body:not(.view-fund) > .fund-view { display: none; }
-.an-body.view-fund > :not(#symHead):not(.an-view):not(.fund-view) { display: none !important; }
+.an-body.view-fund > :not(#symHead):not(.an-nav):not(.fund-view) { display: none !important; }
+.an-body.view-fund #anGrp { display: none; }
 
 .wa-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #25d366; border: 1px solid #25d366; color: #06301a; font-weight: 700; cursor: pointer; }
 .wa-btn:hover { filter: brightness(1.08); }
@@ -1566,4 +1562,156 @@ body:has(input:is([type="search"], [type="text"], [type="number"], [type="passwo
   .mk-grid3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(300px, .9fr); }
   .mk-c1 { grid-column: 1; } .mk-c2 { grid-column: 2; }
   .mk-tape { grid-column: 3; }
+}
+
+
+/* =====================================================================
+   v2.23 · Navbar pil melayang
+   Referensi: pil kaca terang/gelap dengan ikon garis, ubin hijau yang "muncul" sebagai penanda
+   tab aktif, dan takik oranye di tepi bawah. Di HP navbar melayang di bawah layar (jempol);
+   di desktop duduk di tengah topbar.
+   ===================================================================== */
+:root {
+  --nv-h: 50px; --nv-w: 56px; --nv-tile: 42px; --nv-pad: 4px; --nv-r: 15px; --nv-ico: 20px; --nv-iy: -7px; --nv-lift: -3px; --nv-fs: 9px;
+  --nv-bg: linear-gradient(180deg, rgba(255,255,255,.96), rgba(243,246,250,.92));
+  --nv-bd: rgba(255,255,255,.95);
+  --nv-sh: 0 1px 0 rgba(255,255,255,.9) inset, 0 12px 26px -14px rgba(20,30,60,.38), 0 2px 8px rgba(20,30,60,.08);
+  --nv-ink: #1b2236;
+  --nv-green1: #33c95a; --nv-green2: #15993a; --nv-orange: #f4561f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nv-bg: linear-gradient(135deg, rgba(42,52,66,.96), rgba(22,27,38,.96));
+    --nv-bd: rgba(255,255,255,.09);
+    --nv-sh: 0 1px 0 rgba(255,255,255,.07) inset, 0 14px 28px -14px rgba(0,0,0,.75), 0 2px 8px rgba(0,0,0,.35);
+    --nv-ink: #e8ecf5;
+  }
+}
+
+.topbar-in { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; }
+.token { justify-self: end; }
+
+.tabs {
+  position: relative; display: flex; align-items: center; flex: none; align-self: center; width: max-content;
+  height: var(--nv-h); padding: 0 var(--nv-pad); border-radius: calc(var(--nv-r) + 7px);
+  background: var(--nv-bg); border: 1px solid var(--nv-bd); box-shadow: var(--nv-sh);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  transition: translate .35s cubic-bezier(.3, 1.2, .4, 1), opacity .25s;
+}
+.tabs::after {            /* kilau kaca di tepi atas */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), transparent 42%); opacity: .6;
+}
+@media (prefers-color-scheme: dark) { .tabs::after { background: linear-gradient(180deg, rgba(255,255,255,.10), transparent 42%); opacity: 1; } }
+
+.tab {
+  position: relative; z-index: 1; flex: none; display: grid; place-items: center;
+  width: var(--nv-w); height: var(--nv-tile); padding: 0; margin: 0; border: 0; border-radius: var(--nv-r);
+  background: none; color: var(--nv-ink); cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent;
+  transition: color .25s;
+}
+.tab:hover:not(.active) .nv-ic { transform: translateY(-2px); }
+.tab:active .nv-ic { transform: scale(.84); }
+.tab.active { color: #fff; }
+.tab.active:active .nv-ic { transform: translateY(var(--nv-iy)) scale(.9); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.nv-ic { position: relative; display: block; width: var(--nv-ico); height: var(--nv-ico); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.tab.active .nv-ic { transform: translateY(var(--nv-iy)); }
+.nv-ic svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+
+.nv-lb {
+  position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-size: var(--nv-fs); line-height: 1.15;
+  font-weight: 800; letter-spacing: .2px; white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translateY(5px); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.4, .5, 1);
+}
+.tab.active .nv-lb { opacity: 1; transform: none; transition-delay: .1s; }
+
+/* indikator: satu ubin hijau yang meluncur antar tab (digerakkan navbar.js) */
+.nv-ind {
+  position: absolute; left: 0; top: 50%; z-index: 0; width: var(--nv-w); height: var(--nv-tile); margin-top: calc(var(--nv-tile) / -2);
+  transform: translateX(var(--nv-x, 4px)); pointer-events: none; will-change: transform;
+}
+.nv-tile {
+  position: absolute; inset: 0 2px; border-radius: var(--nv-r); transform: translateY(var(--nv-lift));
+  background: linear-gradient(150deg, var(--nv-green1), var(--nv-green2));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.14), 0 10px 18px -8px rgba(21,153,58,.75), 0 2px 4px rgba(21,153,58,.35);
+}
+.nv-tile::before { content: ""; position: absolute; inset: 1px 1px 52% 1px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,0)); }
+.nv-notch {
+  position: absolute; left: 50%; bottom: calc((var(--nv-tile) - var(--nv-h)) / 2 + 1px); width: 14px; height: 7px; margin-left: -7px;
+  border-radius: 14px 14px 0 0; background: var(--nv-orange); box-shadow: 0 0 10px rgba(244,86,31,.55);
+}
+.nv-ind.land .nv-tile { animation: nvTile .55s cubic-bezier(.3, 1.6, .5, 1); }
+.nv-ind.land .nv-notch { animation: nvNotch .55s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes nvTile { 0% { transform: translateY(var(--nv-lift)) scale(.9, 1.06); } 55% { transform: translateY(calc(var(--nv-lift) - 3px)) scale(1.05, .97); } 100% { transform: translateY(var(--nv-lift)) scale(1); } }
+@keyframes nvNotch { 0% { transform: translateY(8px) scale(.6); } 100% { transform: none; } }
+
+/* ikon aktif "digambar ulang" + memantul */
+.tab.pop .nv-ic { animation: nvBounce .55s cubic-bezier(.3, 1.6, .5, 1); }
+.tab.pop .nv-ic svg * { stroke-dasharray: 1 1; animation: nvDraw .6s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes nvDraw { 0% { stroke-dashoffset: 1; opacity: .15; } 15% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes nvBounce { 0% { transform: translateY(var(--nv-iy)) scale(.6) rotate(-8deg); } 60% { transform: translateY(var(--nv-iy)) scale(1.18) rotate(3deg); } 100% { transform: translateY(var(--nv-iy)) scale(1) rotate(0); } }
+
+/* lencana jumlah Hot: oranye, berdenyut pelan */
+.nv-ic .count { position: absolute; top: -7px; right: -10px; z-index: 2; margin: 0; min-width: 15px; padding: 0 4px; font-size: 9px; line-height: 15px;
+  background: var(--nv-orange); color: #fff; box-shadow: 0 0 0 2px var(--bg); }
+.tab.active .nv-ic .count { box-shadow: 0 0 0 2px var(--nv-green2); }
+.nv-ic .count:not([hidden]) { animation: nvPulse 2.4s ease-out infinite; }
+@keyframes nvPulse { 0% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 2px rgba(244,86,31,.55); } 70%, 100% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 9px rgba(244,86,31,0); } }
+
+/* transisi panel: masuk dari kanan/kiri sesuai arah perpindahan tab */
+@keyframes paneInR { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+@keyframes paneInL { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+.pane.active { animation: paneInR .36s cubic-bezier(.2, .8, .2, 1) backwards; }
+.page[data-dir="l"] .pane.active { animation-name: paneInL; }
+
+/* HP: navbar melayang di bawah layar */
+@media (max-width: 720px) {
+  :root { --nv-h: 60px; --nv-w: 64px; --nv-tile: 50px; --nv-pad: 5px; --nv-r: 18px; --nv-ico: 22px; --nv-iy: -8px; --nv-lift: -4px; --nv-fs: 9.5px; }
+  .topbar-in { grid-template-columns: 1fr auto; }
+  .tabs { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 40; translate: -50% 0; animation: nvRise .55s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+  .tabs.nv-away { translate: -50% 160%; opacity: 0; pointer-events: none; }
+  .page { padding-bottom: calc(var(--gutter) + 96px + env(safe-area-inset-bottom, 0px)); }
+}
+@keyframes nvRise { from { transform: translateY(140%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* =====================================================================
+   v2.23 · Analisis: satu grup per layar
+   Tujuh blok berat (chart, Target, Bubble Tape, Running Trade, Footprint, Broker, Musiman) dulu
+   ditumpuk berurutan. Sekarang bilah grup memilih satu; sisanya disembunyikan (tetap terpasang,
+   jadi data live tetap berjalan dan grafik digambar ulang saat grupnya dibuka).
+   ===================================================================== */
+.an-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-s) var(--gap-m); }
+.an-nav .an-view .chip { min-height: 34px; padding: 6px 14px; font-size: 12.5px; }
+
+.an-grp { position: relative; display: flex; gap: 2px; max-width: 100%; padding: 4px; overflow-x: auto; scrollbar-width: none;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.an-grp::-webkit-scrollbar { display: none; }
+.ag { position: relative; z-index: 1; flex: none; padding: 7px 14px; border: 0; border-radius: 9px; background: none; color: var(--muted);
+  font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: color .2s, transform .15s; }
+.ag:hover { color: var(--text); }
+.ag:active { transform: scale(.95); }
+.ag.active { color: var(--text); }
+.ag:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ag-ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: var(--w, 0); transform: translateX(var(--x, 0));
+  border-radius: 9px; background: var(--bg); box-shadow: 0 0 0 1px var(--border), 0 2px 6px -2px rgba(0,0,0,.28);
+  transition: transform .4s cubic-bezier(.3, 1.25, .45, 1), width .4s cubic-bezier(.3, 1.25, .45, 1); }
+
+.an-body[data-grp="ringkas"] > [data-grp]:not([data-grp="ringkas"]),
+.an-body[data-grp="target"]  > [data-grp]:not([data-grp="target"]),
+.an-body[data-grp="bubble"]  > [data-grp]:not([data-grp="bubble"]),
+.an-body[data-grp="rt"]      > [data-grp]:not([data-grp="rt"]),
+.an-body[data-grp="fp"]      > [data-grp]:not([data-grp="fp"]),
+.an-body[data-grp="broker"]  > [data-grp]:not([data-grp="broker"]),
+.an-body[data-grp="musiman"] > [data-grp]:not([data-grp="musiman"]) { display: none !important; }
+@keyframes grpIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.an-body > [data-grp] { animation: grpIn .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+/* Grup yang dibuka sendirian boleh lebih lega: Bubble Tape / Running Trade / Footprint memakai lebar penuh */
+.an-body[data-grp="rt"] .rt-grid { align-items: start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pane.active, .an-body > [data-grp], .tab.pop .nv-ic, .tab.pop .nv-ic svg *, .nv-ind.land .nv-tile, .nv-ind.land .nv-notch, .nv-ic .count, .tabs { animation: none !important; }
+  .nv-ic, .nv-lb, .tabs, .ag, .ag-ind { transition: none !important; }
 }

@@ -204,7 +204,7 @@ export function insights(a, lv, orders, list, poc = lv.poc) {
 // ---------- grafik (SVG sebagai string; kelas dipoles di app.css) ----------
 export function bbGeom(width) {
   const W = Math.max(320, Math.floor(width || 720));
-  const H = Math.round(Math.min(470, Math.max(290, W * 0.37)));
+  const H = Math.round(Math.min(360, Math.max(250, W * 0.3)));
   return { W, H, x0: 6, x1: W - 64, y0: 16, y1: H - 26, ly: H - 8 };
 }
 

@@ -36,6 +36,7 @@ import { getSearchHist, pushSearchHist, removeSearchHist, clearSearchHist } from
 import { HINTS as DRAW_HINTS } from './lib/draw.js';
 import { techSummary } from './lib/indicators.js';
 import { analyzeFinancials } from './lib/finanalysis.js';
+import { initNavbar, initGroupBar } from './lib/navbar.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,7 +46,9 @@ const HISTORY_MAX = 100;
 let current = null; // hasil analisis yang sedang tampil
 
 /* ---------- Tabs ---------- */
+const navSync = initNavbar();                 // navbar pil: indikator meluncur + animasi ikon (lib/navbar.js)
 function showTab(name) {
+  navSync(name);
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
   if (name !== 'hot') stopPinPoll();
@@ -182,10 +185,30 @@ function renderHead() {
 // logo gagal dimuat -> buang gambar, dua huruf kode di bawahnya tetap tampil
 $('#symHead').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 
+/* ---------- Grup Analisis: satu bagian per layar (Ringkasan, Target, Bubble Tape, Running Trade, Footprint, Broker, Musiman) ---------- */
+const GRP_STOCK_ONLY = new Set(['target', 'bubble', 'rt', 'fp', 'broker']);
+const grpBar = initGroupBar();
+let anGrp = 'ringkas';
+function syncGrp(idx, animate = true) {
+  const eff = idx && GRP_STOCK_ONLY.has(anGrp) ? 'ringkas' : anGrp;   // IHSG tidak punya bagian khusus saham
+  grpBar.set(eff, animate);
+}
+$('#anGrp').addEventListener('click', (e) => {
+  const b = e.target.closest('.ag'); if (!b || b.dataset.grp === anGrp) return;
+  anGrp = b.dataset.grp;
+  syncGrp(isIndex(viewSym));
+  // grup yang tadinya tersembunyi berukuran 0: gambar ulang sekarang supaya grafik pas dengan lebarnya
+  requestAnimationFrame(() => {
+    if (anGrp === 'bubble' || anGrp === 'rt' || anGrp === 'fp') renderTape();
+    window.dispatchEvent(new Event('resize'));
+  });
+});
+
 function setMode(sym) {
   const idx = isIndex(sym);
   $('#anBody').classList.toggle('is-index', idx);
   $('#idxBtn').classList.toggle('active', idx);
+  syncGrp(idx);
 }
 
 async function analyzeAll(symArg) {

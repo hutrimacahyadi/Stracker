@@ -30,11 +30,12 @@
   <circle cx="86" cy="44" r="7" fill="#9AA8FF"/>
 </svg></div>
       <nav class="tabs" id="mainTabs" aria-label="Menu utama">
-        <button type="button" class="tab active" data-tab="pasar"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><span class="tl">Pasar</span></button>
-        <button type="button" class="tab" data-tab="hot"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c.6 3.2 4.8 5.2 4.8 9.6A4.8 4.8 0 0 1 12 17.4a4.8 4.8 0 0 1-4.8-4.8c0-1.9.9-3.1 1.9-4 .1 1.9 1 2.9 2.2 2.9C11 8.4 10.6 5.8 12 3Z"/><path d="M9 21h6"/></svg><span id="hotCount" class="count" hidden></span></span><span class="tl">Hot</span></button>
-        <button type="button" class="tab" data-tab="screener"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16l-6 7.2V19l-4 2v-8.8L4 5Z"/></svg></span><span class="tl">Screener</span></button>
-        <button type="button" class="tab" data-tab="analisis"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16h16"/><path d="m8 15 3.2-4.2 3 2.2L19 7"/></svg></span><span class="tl">Analisis</span></button>
-        <button type="button" class="tab" data-tab="watchlist"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg></span><span class="tl">Watchlist</span></button>
+        <span class="nv-ind" id="navInd" aria-hidden="true"><i class="nv-tile"></i><i class="nv-notch"></i></span>
+        <button type="button" class="tab active" data-tab="pasar" title="Pasar" aria-label="Pasar"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><span class="nv-lb">Pasar</span></button>
+        <button type="button" class="tab" data-tab="hot" title="Hot" aria-label="Hot"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 3c.6 3.2 4.8 5.2 4.8 9.6A4.8 4.8 0 0 1 12 17.4a4.8 4.8 0 0 1-4.8-4.8c0-1.9.9-3.1 1.9-4 .1 1.9 1 2.9 2.2 2.9C11 8.4 10.6 5.8 12 3Z"/><path pathLength="1" d="M9 21h6"/></svg><span id="hotCount" class="count" hidden></span></span><span class="nv-lb">Hot</span></button>
+        <button type="button" class="tab" data-tab="screener" title="Screener" aria-label="Screener"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 5h16l-6 7.2V19l-4 2v-8.8L4 5Z"/></svg></span><span class="nv-lb">Screener</span></button>
+        <button type="button" class="tab" data-tab="analisis" title="Analisis" aria-label="Analisis"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 4v16h16"/><path pathLength="1" d="m8 15 3.2-4.2 3 2.2L19 7"/></svg></span><span class="nv-lb">Analisis</span></button>
+        <button type="button" class="tab" data-tab="watchlist" title="Watchlist" aria-label="Watchlist"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg></span><span class="nv-lb">Watchlist</span></button>
       </nav>
       <div id="tokenStatus" class="token" title="Status token Stockbit"><span class="dot"></span><span id="tokenText">…</span></div>
     </div>
@@ -396,14 +397,27 @@
       <div id="searchHist" class="search-hist"></div>
       <div id="msg"></div>
 
-      <div id="anBody" class="an-body is-index" hidden>
+      <div id="anBody" class="an-body is-index" data-grp="ringkas" hidden>
         <div id="symHead"></div>
-        <div id="anView" class="chips an-view only-stock" role="group" aria-label="Jenis analisis">
-          <button type="button" class="chip active" data-view="tek">📈 Teknikal</button>
-          <button type="button" class="chip" data-view="fund">🏢 Fundamental</button>
+        <div class="an-nav">
+          <div id="anView" class="chips an-view only-stock" role="group" aria-label="Jenis analisis">
+            <button type="button" class="chip active" data-view="tek">📈 Teknikal</button>
+            <button type="button" class="chip" data-view="fund">🏢 Fundamental</button>
+          </div>
+          <!-- Satu grup tampil sekali waktu (data-grp pada #anBody); grafik berat tidak lagi bertumpuk di satu halaman -->
+          <div id="anGrp" class="an-grp" role="tablist" aria-label="Bagian analisis">
+            <span class="ag-ind" aria-hidden="true"></span>
+            <button type="button" class="ag active" data-grp="ringkas" role="tab" aria-selected="true">Ringkasan</button>
+            <button type="button" class="ag only-stock" data-grp="target" role="tab" aria-selected="false">Target</button>
+            <button type="button" class="ag only-stock" data-grp="bubble" role="tab" aria-selected="false">Bubble Tape</button>
+            <button type="button" class="ag only-stock" data-grp="rt" role="tab" aria-selected="false">Running Trade</button>
+            <button type="button" class="ag only-stock" data-grp="fp" role="tab" aria-selected="false">Footprint</button>
+            <button type="button" class="ag only-stock" data-grp="broker" role="tab" aria-selected="false">Broker</button>
+            <button type="button" class="ag" data-grp="musiman" role="tab" aria-selected="false">Musiman</button>
+          </div>
         </div>
 
-        <div class="an-grid">
+        <div class="an-grid" data-grp="ringkas">
           <div class="an-main">
             <!-- Chart -->
             <section id="sec-chart" class="block panel">
@@ -499,7 +513,7 @@
         </div>
 
     <!-- Target & Broker: toolbar selebar panel (judul kiri, rentang cepat + tanggal di tengah, tombol Hitung di kanan) -->
-        <section id="sec-target" class="block panel only-stock">
+        <section id="sec-target" class="block panel only-stock" data-grp="target">
           <div class="tgt-bar">
             <div class="tgt-head">
               <div class="blk-title">Target &amp; Broker</div>
@@ -528,7 +542,7 @@
         </section>
 
         <!-- Bubble Tape: tiap gelembung = satu order agresif (HAKA/HAKI), besar = nilai rupiah (lib/bubble.js; data sama dengan Running Trade) -->
-        <section id="sec-bb" class="block panel only-stock rt-wide">
+        <section id="sec-bb" class="block panel only-stock rt-wide" data-grp="bubble">
           <div id="bbBox" hidden>
             <div class="bb-head" id="bbHead"></div>
             <div class="card bb-card" style="margin-top:var(--gap-s)">
@@ -560,7 +574,7 @@
         </section>
 
         <!-- Running trade: lebar penuh, di bawah grid utama (kolom kiri tidak lagi kosong) -->
-        <section id="sec-rt" class="block panel only-stock rt-wide">
+        <section id="sec-rt" class="block panel only-stock rt-wide" data-grp="rt">
           <div class="row between rt-top">
             <div class="rt-top-l">
               <div class="blk-title">Running Trade <span class="tip" tabindex="0" data-tip="Data transaksi per saham dari Stockbit (1 request tiap refresh, 80 transaksi terbaru). Total dan grafik dihitung dari transaksi yang terbaca sejak Stracker mulai memantau saham ini hari ini (disimpan lokal, jadi tidak hilang saat halaman ditutup). Kalau halaman baru dibuka siang hari, bagian pagi bisa kosong. Hanya papan reguler yang masuk hitungan.">ⓘ</span></div>
@@ -599,7 +613,7 @@
         </section>
 
         <!-- Footprint: lot beli/jual per level harga (memakai data running trade yang sama) -->
-        <section id="sec-fp" class="block panel only-stock">
+        <section id="sec-fp" class="block panel only-stock" data-grp="fp">
           <div class="row between rt-top">
             <div class="rt-top-l">
               <div class="blk-title">Footprint <span class="tip" tabindex="0" data-tip="Rincian lot beli (HAKA, hijau) dan jual (HAKI, merah) di setiap level harga per kolom waktu. Kotak kuning = harga paling ramai di kolom itu. Memakai running trade yang sama dengan panel di atas, jadi tidak ada request tambahan. Klik ⓘ pada tiap kartu untuk penjelasannya.">ⓘ</span></div>
@@ -626,7 +640,7 @@
           <div id="fpGrid" class="fp-scroll"></div>
         </section>
 
-        <div class="an-wide">
+        <div class="an-wide" data-grp="musiman">
           <!-- Pola musiman -->
           <section id="sec-season" class="block panel">
             <div class="row between">
@@ -641,7 +655,7 @@
           
         </div>
 
-        <div class="bro-row only-stock">
+        <div class="bro-row only-stock" data-grp="broker">
           <section id="sec-sankey" class="block panel">
             <div class="row between">
               <div class="blk-title">Aliran broker <span class="muted sub" id="skInfo"></span></div>

@@ -48,16 +48,16 @@ let current = null; // hasil analisis yang sedang tampil
 
 /* ---------- Tabs ---------- */
 const navSync = initNavbar();                 // navbar pil: indikator meluncur + animasi ikon (lib/navbar.js)
-function showTab(name) {
+function showTab(name, { keep = false } = {}) {   // keep: pemanggil sendiri yang memuat simbol, jangan buka IHSG otomatis
   const changed = activeTab() !== name;
   navSync(name);
   if (changed) window.scrollTo(0, 0);        // tinggi tiap tab beda; tanpa ini posisi gulir terjepit dan layar terasa melompat
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
   if (name !== 'hot') stopPinPoll();
-  if (name === 'analisis') { if (!viewSym) openIndex(); else { ensureChart(); liveWake(300); } }   // live jalan lagi saat tab Analisis dibuka
+  if (name === 'analisis') { if (!viewSym) { if (!keep) openIndex(); } else { ensureChart(); liveWake(300); } }   // live jalan lagi saat tab Analisis dibuka
   if (name === 'pasar') { refreshPasarIndex(); mkWake(0); }
-  if (name === 'watchlist') loadWatchlist();
+  if (name !== 'analisis') closeSearchHist();
   if (name === 'hot') initHotTab();
   if (name === 'screener') initScreener();
   if (name === 'history') renderHistory();
@@ -291,20 +291,41 @@ async function renderSearchHist() {
   if (!h.length) { box.innerHTML = ''; return; }
   box.innerHTML = `<span class="muted small">Terakhir dicari</span>`
     + h.map((x) => `<span class="chip hist-chip${x.sym === viewSym ? ' active' : ''}"><button type="button" class="hist-go" data-hist="${esc(x.sym)}" title="Analisa ${esc(x.sym)} lagi">${esc(x.sym)}</button><button type="button" class="hist-x" data-hist-del="${esc(x.sym)}" title="Hapus dari riwayat" aria-label="Hapus ${esc(x.sym)}">×</button></span>`).join('')
-    + `<button type="button" class="ghost hist-clear" id="histClear">Hapus semua</button>`;
+    + `<button type="button" class="ghost hist-clear" id="shClear">Hapus semua</button>`;
 }
 $('#searchHist').addEventListener('click', async (e) => {
   const go = e.target.closest('[data-hist]'), del = e.target.closest('[data-hist-del]');
   if (go) { openSymbol(go.dataset.hist); return; }
   if (del) { await removeSearchHist(del.dataset.histDel); renderSearchHist(); return; }
-  if (e.target.closest('#histClear')) { await clearSearchHist(); renderSearchHist(); }
+  if (e.target.closest('#shClear')) { await clearSearchHist(); renderSearchHist(); }
 });
 renderSearchHist();
 
-function openSymbol(sym) { $('#emiten').value = sym; showTab('analisis'); analyzeAll(sym); }
+function openSymbol(sym) { $('#emiten').value = sym; closeWl(); closeSearchHist(); showTab('analisis', { keep: true }); analyzeAll(sym); }
 
-$('#form').addEventListener('submit', (e) => { e.preventDefault(); analyzeAll(); });
-$('#idxBtn').addEventListener('click', () => { $('#emiten').value = ''; openIndex(); });
+/* ---------- Pencarian di header (dari tab mana pun) ---------- */
+function closeSearchHist() { $('#hdSearch').classList.remove('open'); }
+$('#emiten').addEventListener('focus', () => $('#hdSearch').classList.add('open'));
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#hdSearch')) closeSearchHist(); });
+$('#searchHist').addEventListener('pointerdown', (e) => e.preventDefault());   // jaga fokus input supaya klik riwayat tidak hilang
+
+/* ---------- Watchlist: tombol bintang di header ---------- */
+function closeWl() { const p = $('#wlPanel'); if (p.hidden) return; p.hidden = true; $('#wlBtn').setAttribute('aria-expanded', 'false'); $('#wlBtn').classList.remove('on'); }
+function openWl() { $('#wlPanel').hidden = false; $('#wlBtn').setAttribute('aria-expanded', 'true'); $('#wlBtn').classList.add('on'); loadWatchlist(); }
+$('#wlBtn').addEventListener('click', () => ($('#wlPanel').hidden ? openWl() : closeWl()));
+$('#wlClose').addEventListener('click', closeWl);
+document.addEventListener('pointerdown', (e) => { if (!$('#wlPanel').hidden && !e.target.closest('#wlPanel, #wlBtn')) closeWl(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeWl(); closeSearchHist(); } });
+$('#goHotSet').addEventListener('click', () => { showTab('hot'); showHotSub('set'); });
+
+$('#form').addEventListener('submit', (e) => {
+  e.preventDefault(); closeSearchHist(); $('#emiten').blur();
+  showTab('analisis', { keep: true }); analyzeAll();   // kolom kosong = IHSG (lihat analyzeAll)
+});
+$('#idxBtn').addEventListener('click', () => {
+  $('#emiten').value = ''; closeSearchHist();
+  showTab('analisis', { keep: true }); openIndex();
+});
 $('#recalc').addEventListener('click', () => runAnalysis());
 
 // Rentang cepat Target & Broker: isi tanggal, lalu hitung langsung bila kode saham sudah diisi

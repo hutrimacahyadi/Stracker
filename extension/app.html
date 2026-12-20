@@ -10,6 +10,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-in">
+      <div class="hd-left">
       <div class="brand"><svg class="logo-svg" role="img" aria-label="Stracker" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
     <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1">
@@ -29,17 +30,46 @@
         fill="none" stroke="url(#lgMk)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="86" cy="44" r="7" fill="#9AA8FF"/>
 </svg></div>
+      <div class="hd-search" id="hdSearch">
+        <form id="form" class="hd-form" autocomplete="off" role="search">
+          <button type="button" id="idxBtn" class="chip idx-btn active" title="Tampilkan IHSG dan rekomendasi saham">IHSG</button>
+          <input id="emiten" type="text" placeholder="Cari saham, mis. BBCA" maxlength="6" spellcheck="false" enterkeyhint="search" aria-label="Kode saham" />
+          <button id="go" type="submit" class="hd-go" title="Analisa" aria-label="Analisa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+        </form>
+        <div id="searchHist" class="search-hist hd-hist"></div>
+      </div>
+    </div>
       <nav class="tabs" id="mainTabs" aria-label="Menu utama">
         <span class="nv-ind" id="navInd" aria-hidden="true"><i class="nv-bar"></i></span>
         <button type="button" class="tab active" data-tab="pasar" aria-label="Pasar"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span></button>
         <button type="button" class="tab" data-tab="hot" aria-label="Hot"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 3c.6 3.2 4.8 5.2 4.8 9.6A4.8 4.8 0 0 1 12 17.4a4.8 4.8 0 0 1-4.8-4.8c0-1.9.9-3.1 1.9-4 .1 1.9 1 2.9 2.2 2.9C11 8.4 10.6 5.8 12 3Z"/><path pathLength="1" d="M9 21h6"/></svg><span id="hotCount" class="count" hidden></span></span></button>
-        <button type="button" class="tab" data-tab="screener" aria-label="Screener"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 5h16l-6 7.2V19l-4 2v-8.8L4 5Z"/></svg></span></button>
         <button type="button" class="tab" data-tab="analisis" aria-label="Analisis"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 4v16h16"/><path pathLength="1" d="m8 15 3.2-4.2 3 2.2L19 7"/></svg></span></button>
-        <button type="button" class="tab" data-tab="watchlist" aria-label="Watchlist"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg></span></button>
+        <button type="button" class="tab" data-tab="screener" aria-label="Screener"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 5h16l-6 7.2V19l-4 2v-8.8L4 5Z"/></svg></span></button>
+        <button type="button" class="tab" data-tab="settings" aria-label="Pengaturan"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle pathLength="1" cx="12" cy="12" r="3"/><path pathLength="1" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></span></button>
       </nav>
-      <div id="tokenStatus" class="token" title="Status token Stockbit"><span class="dot"></span><span id="tokenText">…</span></div>
+      <div class="hd-right">
+        <button type="button" id="wlBtn" class="hd-ic" aria-label="Watchlist" aria-haspopup="dialog" aria-expanded="false" aria-controls="wlPanel" title="Watchlist"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg></button>
+      </div>
     </div>
   </header>
+
+  <!-- WATCHLIST: panel dari tombol bintang di header -->
+  <div id="wlPanel" class="wl-panel" role="dialog" aria-label="Watchlist" hidden>
+    <div class="wl-head"><b>Watchlist</b><button type="button" id="wlClose" class="ghost" aria-label="Tutup">✕</button></div>
+      <div class="toolbar card">
+        <div class="row grow">
+          <select id="wlGroup"></select>
+          <button id="wlReload" class="ghost" title="Muat ulang">↻</button>
+        </div>
+        <form id="wlAddForm" class="row" autocomplete="off">
+          <input id="wlAddSymbol" type="text" placeholder="Tambah saham, mis. BBCA" maxlength="6" spellcheck="false" />
+          <button type="submit" class="primary add">+ Tambah</button>
+        </form>
+      </div>
+      <div id="wlMsg"></div>
+      <div id="wlList" class="list cols"></div>
+      <button type="button" id="wlMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+  </div>
 
   <div id="hotBanner" class="banner" hidden></div>
 
@@ -397,12 +427,6 @@
     </section>
 
     <section id="tab-analisis" class="pane">
-      <form id="form" class="searchbar card" autocomplete="off">
-        <button type="button" id="idxBtn" class="chip idx-btn active" title="Tampilkan IHSG dan rekomendasi saham">🏛 IHSG</button>
-        <input id="emiten" type="text" placeholder="Cari kode saham, mis. BBCA" maxlength="6" spellcheck="false" />
-        <button id="go" type="submit" class="primary add">Analisa</button>
-      </form>
-      <div id="searchHist" class="search-hist"></div>
       <div id="msg"></div>
 
       <div id="anBody" class="an-body is-index" data-grp="ringkas" hidden>
@@ -704,21 +728,16 @@
       </div>
     </section>
 
-    <!-- WATCHLIST -->
-    <section id="tab-watchlist" class="pane">
-      <div class="toolbar card">
-        <div class="row grow">
-          <select id="wlGroup"></select>
-          <button id="wlReload" class="ghost" title="Muat ulang">↻</button>
-        </div>
-        <form id="wlAddForm" class="row" autocomplete="off">
-          <input id="wlAddSymbol" type="text" placeholder="Tambah saham, mis. BBCA" maxlength="6" spellcheck="false" />
-          <button type="submit" class="primary add">+ Tambah</button>
-        </form>
+    <!-- PENGATURAN -->
+    <section id="tab-settings" class="pane">
+      <div class="card setcard">
+        <header class="sethd"><span class="st">Token Stockbit</span><span class="sh">Sesi yang dipakai semua data pasar. Ketuk status untuk login atau kelola akun.</span></header>
+        <div class="setbody"><div id="tokenStatus" class="token" role="button" tabindex="0" title="Status token Stockbit"><span class="dot"></span><span id="tokenText">…</span></div></div>
       </div>
-      <div id="wlMsg"></div>
-      <div id="wlList" class="list cols"></div>
-      <button type="button" id="wlMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
+      <div class="card setcard">
+        <header class="sethd"><span class="st">Pengaturan Hot</span><span class="sh">Ambang alert, filter, dan notifikasi ada di tab Hot → Pengaturan.</span></header>
+        <div class="setbody"><button type="button" id="goHotSet" class="ghost">Buka pengaturan Hot</button></div>
+      </div>
     </section>
 
     <!-- HISTORY -->

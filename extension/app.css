@@ -1745,3 +1745,57 @@ body { overflow-x: clip; }
 @media (min-width: 520px) { .ta2-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 @media (max-width: 380px) { .ta2-hzs { grid-template-columns: 1fr; } .ta2-lv { grid-template-columns: 28px auto 1fr; } .ta2-lv .n { display: none; } }
+
+
+/* =====================================================================
+   Pasar v3: kartu IHSG + market movers (search & filter nilai dihapus)
+   ===================================================================== */
+.mi { display: flex; flex-direction: column; gap: var(--gap-s); padding: 14px 14px 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); min-width: 0; }
+.mi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mi-id { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; }
+.mi-flag { flex: none; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, #e53935 50%, #fff 50%); box-shadow: 0 0 0 1px var(--border); }
+.mi-st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.mi-st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.mi-st.on::before { background: var(--good); }
+.mi-px b { display: block; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.mi-chg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 26px; }
+.mi-chg.pos { color: var(--good); } .mi-chg.neg { color: var(--bad); }
+.mi-chg .pos { color: var(--good); } .mi-chg .neg { color: var(--bad); }
+.mi-chg .muted { font-weight: 400; font-size: 12px; color: var(--muted); }
+.mi-pill { padding: 2px 9px; border-radius: 8px; background: color-mix(in srgb, currentColor 14%, transparent); }
+.mi-chart { margin-top: 2px; touch-action: pan-y; }
+.mi-svg { display: block; width: 100%; height: auto; overflow: visible; user-select: none; -webkit-user-select: none; }
+.mi-line { fill: none; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.mi-grid { stroke: var(--border); stroke-width: 1; opacity: .55; }
+.mi-brk { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; }
+.mi-prev { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.mi-chip { fill: color-mix(in srgb, var(--muted) 25%, var(--card)); }
+.mi-chipt { font-size: 9.5px; font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; }
+.mi-ax { font-size: 9.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.mi-cx { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+.mi-nochart { padding: 18px 0; }
+.mi-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; padding-top: 6px; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.mi-stats > div { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; font-size: 13px; }
+.mi-stats > div:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.mi-stats span { color: var(--muted); } .mi-stats b { font-weight: 700; }
+.mi-go { align-self: stretch; height: 38px; border-radius: 10px; font-size: 13px; }
+@media (min-width: 768px) { .mi { padding: 18px 20px 14px; } .mi-px b { font-size: 38px; } .mi-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mi-stats > div:nth-child(n+3) { border-top: 0; } .mi-stats > div:nth-child(n+4) { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); } }
+
+.mm { display: flex; flex-direction: column; gap: var(--gap-s); padding: 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); min-width: 0; }
+.mm-tabs { background: var(--bg); }
+.mm-list { display: flex; flex-direction: column; gap: 3px; font-variant-numeric: tabular-nums; }
+.mm-row { --c: var(--muted); position: relative; display: grid; grid-template-columns: 22px minmax(52px, 1fr) auto auto; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; overflow: hidden; cursor: pointer; font-size: 13px; }
+.mm-row.up { --c: var(--good); } .mm-row.dn { --c: var(--bad); }
+.mm-row > i { position: absolute; inset: 0 auto 0 0; background: var(--c); opacity: .13; border-radius: 8px; pointer-events: none; }
+.mm-row > * { position: relative; }
+.mm-row .rk { font-size: 11px; color: var(--muted); text-align: center; }
+.mm-row .px { color: var(--muted); font-size: 12px; }
+.mm-row .val { min-width: 64px; text-align: right; font-weight: 700; color: var(--c); }
+.mm-row .val small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); }
+.mm-row:hover { outline: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.mm-empty { padding: 14px 4px; }
+
+@keyframes tkUp { from { color: var(--good); } to { color: inherit; } }
+@keyframes tkDn { from { color: var(--bad); } to { color: inherit; } }
+.mi-px b.tk-up { animation: tkUp .9s ease-out; } .mi-px b.tk-dn { animation: tkDn .9s ease-out; }
+@media (prefers-reduced-motion: reduce) { .mi-px b.tk-up, .mi-px b.tk-dn { animation: none; } }

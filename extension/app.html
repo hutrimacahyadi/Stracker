@@ -293,11 +293,15 @@
     <!-- PASAR: running trade seluruh saham -->
     <section id="tab-pasar" class="pane active">
       <div id="mkMsg"></div>
-      <div class="mk-bar">
-        <label class="mk-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="mkCode" type="search" placeholder="Sorot kode, mis. INDF" aria-label="Sorot kode saham" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" /></label>
-        <button type="button" id="mkAuto" class="chip" data-tip="Refresh otomatis saat bursa buka dan tab Pasar aktif. Klik untuk menjeda.">● Live</button>
-        <div class="mk-minrow"><span class="mk-lbl">Nilai min.</span><div class="chips" id="mkVal"><button type="button" class="chip active" data-mk-val="0">Semua</button><button type="button" class="chip" data-mk-val="100000000">≥ Rp100 jt</button><button type="button" class="chip" data-mk-val="1000000000">≥ Rp1 M</button></div></div>
-      </div>
+      <!-- IHSG: kartu awal (harga, chart intraday, OHLC); diisi lib/pasarindex.js -->
+      <section class="mi" id="mkIdx" aria-label="IHSG">
+        <div class="mi-top">
+          <div class="mi-id"><span class="mi-flag" aria-hidden="true"></span><b>IHSG</b><span class="mi-st" id="miStatus"></span></div>
+          <button type="button" id="mkAuto" class="chip" data-tip="Refresh otomatis saat bursa buka dan tab Pasar aktif. Klik untuk menjeda.">● Live</button>
+        </div>
+        <div id="miBody"><div class="muted small"><span class="spin"></span>Memuat IHSG…</div></div>
+        <button type="button" class="ghost mi-go" data-mi-go>Buka analisis IHSG ›</button>
+      </section>
       <div id="mkTop" class="mk-topstrip"></div>
       <section class="mk-flow" data-view="big">
         <div class="mk-fhead">

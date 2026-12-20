@@ -1,30 +1,59 @@
-// Empat daftar di tab Pasar: Top Gainer, Top Loser dan Net Foreign Buy/Sell (rekap harian market mover Stockbit).
+// Market movers di halaman awal Pasar: satu kartu, lima tab (Gainer, Loser, Asing Beli, Asing Jual, Ramai).
+// Gainer/Loser/Asing dari rekap harian market mover Stockbit (disegarkan tiap 15 dtk); Ramai dari peta fase (jumlah transaksi 15 menit terakhir).
 import { fetchMarketMovers } from './stockbit.js';
 
-const N = 5;
-let day = null, seen = 0, at = 0, lastDraw = 0, gainer = [], loser = [], beli = [], jual = [], err = '';
-const num = (v, d = 0) => v.toLocaleString('id-ID', { maximumFractionDigits: d });
+const N = 10;
+const TABS = [['gainer', 'Gainer'], ['loser', 'Loser'], ['nfbuy', 'Asing Beli'], ['nfsell', 'Asing Jual'], ['ramai', 'Ramai']];
+const st = { tab: 'gainer', at: 0, lastDraw: 0, err: '', bound: false, ramai: [], data: { gainer: [], loser: [], nfbuy: [], nfsell: [] } };
+const num = (v, d = 0) => Number(v).toLocaleString('id-ID', { maximumFractionDigits: d });
 const rp = (v) => (Math.abs(v) >= 1e9 ? `${num(v / 1e9, 1)} M` : `${num(v / 1e6, 1)} Jt`);
-export function renderTop(anchor) {
-  if (Date.now() - at > 15000) {         // keempat daftar cukup tiap 15 detik
-    at = Date.now();
-    Promise.all(['gainer', 'loser', 'nfbuy', 'nfsell'].map((k) => fetchMarketMovers(k).catch((e) => { err = e.message; return []; })))
-      .then(([g, l, b, j]) => { gainer = g; loser = l; beli = b; jual = j; if (g.length && l.length && b.length && j.length) err = ''; });
+const clean = (s) => String(s).replace(/[<>&"']/g, '');
+
+function rows() {
+  if (st.tab === 'ramai') {
+    return st.ramai.slice(0, N).map((x) => ({ sym: x.code, price: x.last, val: x.n, text: `${num(x.n)} trx`, sub: `${x.chg > 0 ? '+' : x.chg < 0 ? '−' : ''}${num(Math.abs(x.chg), 2)}%`, cls: x.chg > 0 ? 'up' : x.chg < 0 ? 'dn' : '' }));
   }
-  if (Date.now() - lastDraw < 1000) return;
-  lastDraw = Date.now();
-  let box = document.querySelector('#mkTop4');
-  if (!box) {
-    anchor.insertAdjacentHTML('afterend', '<div id="mkTop4"></div>');
-    box = document.querySelector('#mkTop4');
+  const list = (st.data[st.tab] || []).slice(0, N);
+  if (st.tab === 'gainer' || st.tab === 'loser') {
+    return list.map((x) => ({ sym: x.symbol, price: x.price, val: Math.abs(x.pct ?? 0), text: x.pct == null ? '-' : `${x.pct > 0 ? '+' : ''}${num(x.pct, 2)}%`, cls: st.tab === 'gainer' ? 'up' : 'dn' }));
   }
-  // Panjang bar dibandingkan dengan nilai terbesar di pasangan yang sama
-  const pair = (judul, a, b, ambil, teks) => {
-    const max = Math.max(1e-9, ...[...a[1], ...b[1]].slice(0).map((x) => Math.abs(ambil(x) ?? 0)));
-    const kolom = ([nama, list], kls) => `<div><div class="mv-h ${kls}">${nama}</div>${list.slice(0, N).map((x) => `<div class="mv-row ${kls}" data-mk-sym="${x.symbol}"><i style="width:${(Math.abs(ambil(x) ?? 0) / max * 100).toFixed(0)}%"></i><b>${x.symbol}</b><span class="muted">${num(x.price)}</span><span>${ambil(x) === null ? '-' : teks(ambil(x))}</span></div>`).join('') || '<div class="small muted">Belum ada data.</div>'}</div>`;
-    return `<section class="mv"><h3>${judul}</h3><div class="mv-pair">${kolom(a, 'up')}${kolom(b, 'dn')}</div></section>`;
-  };
-  box.innerHTML = pair('Pergerakan harga', ['Top Gainer', gainer.slice(0, N)], ['Top Loser', loser.slice(0, N)], (x) => x.pct, (v) => `${v > 0 ? '+' : ''}${num(v, 2)}%`)
-    + pair('Dana asing', ['Net Foreign Buy', beli.slice(0, N)], ['Net Foreign Sell', jual.slice(0, N)], (x) => x.foreign, (v) => rp(Math.abs(v)))
-    + (err ? `<div class="small muted">${err.replace(/[<>&]/g, '')}</div>` : '');
+  return list.map((x) => ({ sym: x.symbol, price: x.price, val: Math.abs(x.foreign ?? 0), text: x.foreign == null ? '-' : rp(Math.abs(x.foreign)), cls: st.tab === 'nfbuy' ? 'up' : 'dn' }));
+}
+
+function draw(host) {
+  st.lastDraw = Date.now();
+  const rs = rows(), max = Math.max(1e-9, ...rs.map((r) => r.val));
+  const html = `<section class="mm">
+    <div class="mm-h"><div class="mk-sech">Market movers</div></div>
+    <div class="mk-seg mm-tabs" role="tablist" aria-label="Jenis market movers">${TABS.map(([k, l]) => `<button type="button" role="tab" data-mm-tab="${k}" aria-selected="${k === st.tab}" class="${k === st.tab ? 'active' : ''}">${l}</button>`).join('')}</div>
+    <div class="mm-list">${rs.length ? rs.map((r, i) => `<div class="mm-row ${r.cls}" data-mk-sym="${clean(r.sym)}"><i style="width:${(r.val / max * 100).toFixed(0)}%"></i><span class="rk">${i + 1}</span><b>${clean(r.sym)}</b><span class="px">${num(r.price)}</span><span class="val">${r.text}${r.sub ? `<small>${r.sub}</small>` : ''}</span></div>`).join('')
+      : `<div class="muted small mm-empty">${st.tab === 'ramai' ? 'Menunggu transaksi…' : 'Belum ada data.'}</div>`}</div>
+    ${st.err && st.tab !== 'ramai' ? `<div class="small muted">${clean(st.err)}</div>` : ''}
+  </section>`;
+  if (host._h === html) return;
+  host._h = html; host.innerHTML = html;
+}
+
+export function renderTop(host, ramai = []) {
+  st.ramai = ramai;
+  if (!st.bound) {
+    st.bound = true;
+    host.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-mm-tab]');
+      if (!b) return;
+      e.stopPropagation();
+      st.tab = b.dataset.mmTab; draw(host);
+    });
+  }
+  if (Date.now() - st.at > 15000) {
+    st.at = Date.now();
+    Promise.all(['gainer', 'loser', 'nfbuy', 'nfsell'].map((k) => fetchMarketMovers(k).catch((e) => { st.err = e.message; return []; })))
+      .then(([gainer, loser, nfbuy, nfsell]) => {
+        st.data = { gainer, loser, nfbuy, nfsell };
+        if (gainer.length && loser.length && nfbuy.length && nfsell.length) st.err = '';
+        draw(host);
+      });
+  }
+  if (Date.now() - st.lastDraw < 1000 && host.firstChild) return;
+  draw(host);
 }

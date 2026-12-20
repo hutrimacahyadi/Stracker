@@ -27,6 +27,7 @@ import { monthlyReturns, seasonClass, BULAN } from './lib/season.js';
 import { scanQuarterGrowth, loadQuarterGrowth, getExtra, setExtra } from './lib/qgrowth.js';
 import { initScreeners } from './lib/screeners.js';
 import { renderTop } from './lib/pasartop.js';
+import { refreshPasarIndex } from './lib/pasarindex.js';
 import { renderRadar } from './lib/radar.js';
 import { getEmitenMeta, logoUrl } from './lib/emiten.js';
 import { mountLogin } from './lib/login.js';
@@ -55,7 +56,7 @@ function showTab(name) {
   document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
   if (name !== 'hot') stopPinPoll();
   if (name === 'analisis') { if (!viewSym) openIndex(); else { ensureChart(); liveWake(300); } }   // live jalan lagi saat tab Analisis dibuka
-  if (name === 'pasar') mkWake(0);
+  if (name === 'pasar') { refreshPasarIndex(); mkWake(0); }
   if (name === 'watchlist') loadWatchlist();
   if (name === 'hot') initHotTab();
   if (name === 'screener') initScreener();
@@ -1396,24 +1397,19 @@ const mkMatch = (code) => !mkv.code.trim() || code.includes(mkv.code.trim().toUp
 
 function renderMkAuto() {
   const b = $('#mkAuto');
-  const label = !mkv.on ? '⏸ Jeda' : mkv.state === 'error' ? '⚠ Coba lagi' : mkv.state === 'closed' ? 'Pasar tutup' : '● Live';
+  const label = !mkv.on ? '⏸ Jeda' : mkv.state === 'error' ? '⚠ Coba lagi' : mkv.state === 'closed' ? '○ Live' : '● Live';
   b.textContent = label; b.classList.toggle('active', mkv.on); b.classList.toggle('live', mkv.on && mkv.state === 'run');
 }
 
 const phDot = (p) => `<span class="dot" style="background:${PHASES[p].color}"></span>${PHASES[p].label}`;
 
 function renderPasar() {
-  renderTop($('#mkTop'));   // gainer/loser/dana asing muncul tepat di bawah strip teraktif, sebelum order flow
   const t = mkv.t, ph = mkv.ph;
+  refreshPasarIndex();                                  // kartu IHSG (dibatasi sendiri: 30 dtk buka / 5 mnt tutup)
+  renderTop($('#mkTop'), ph ? [...ph.items].filter((x) => x.n > 0).sort((a, b) => b.n - a.n) : []);   // market movers: Gainer, Loser, Asing, Ramai
   $('#mkMsg').innerHTML = mkv.err ? `<div class="err">${esc(mkv.err)}</div>`
     : mkv.note ? `<div class="info">${esc(mkv.note)}</div>`
     : t.sample ? `<div class="info">⚠ Sebagian transaksi terlewat karena feed terlalu ramai; angka HAKA/HAKI adalah batas bawah.</div>`: '';
-
-  // strip saham teraktif (jumlah transaksi 15 menit terakhir)
-  const topN = ph ? [...ph.items].filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 6) : [];
-  $('#mkTop').innerHTML = !topN.length ? '' : '<div class="mk-sech">Paling ramai <span class="muted">15 menit terakhir</span></div><div class="mk-topscroll">' + topN.map((x) => `<div class="mk-topc" data-mk-sym="${esc(x.code)}"><div class="r1"><b>${esc(x.code)}</b><b>${nfId(x.last)}</b></div>
-    <div class="r1"><span class="${sgnCls(x.chg)}">${x.chg > 0 ? '+' : x.chg < 0 ? '−' : ''}${idDec(Math.abs(x.chg), 2)}%</span><span class="muted">${nfId(x.n)} trx</span></div>
-    <div class="rbar"><i style="width:${(x.share * 100).toFixed(0)}%"></i></div><div class="r1"><span class="muted">Net</span><b class="${sgnCls(x.net)}">${esc(rpSigned(x.net))}</b></div></div>`).join('') + '</div>';
 
   // tape
   const rows = filterMarket(t.rows, { side: mkv.side, minLot: mkv.minLot, code: mkv.code }).slice(0, MK_SHOW);
@@ -1715,6 +1711,7 @@ async function mkStep() {
   mkSchedule(mkv.fails ? Math.max(1000, liveCfg.ms) * 2 ** Math.min(mkv.fails, 4) : Math.max(50, liveCfg.ms));
 }
 function mkSchedule(delay) { if (mkv.busy) return; clearTimeout(mkv.timer); mkv.timer = null; if (!mkv.on || mkv.state === 'error') return; mkv.timer = setTimeout(mkStep, delay); }
+if (document.querySelector('.tab.active')?.dataset.tab === 'pasar') refreshPasarIndex(true);   // tab Pasar terbuka saat start: kartu IHSG langsung dimuat
 function mkWake(delay = 0) { if (!mkv.on || mkv.state === 'error') return; mkLoadHot().then(renderPasar); mkSchedule(delay); }
 
 const mkSet = (sel, attr, val) => document.querySelectorAll(sel).forEach((b) => b.classList.toggle('active', b.getAttribute(attr) === String(val)));
@@ -1730,6 +1727,7 @@ $('#tab-pasar').addEventListener('click', (e) => {
   if ((el0 = g('[data-mk-goph]'))) { mkv.phTab = el0.dataset.mkGoph; mkv.phAll = false; mkSetView('phase'); return renderPasar(); }
   if (g('[data-mk-open]')) { const c = mkv.dcode; closeMkDetail(); return openSymbol(c); }
   if (g('[data-mk-brk]')) return loadMkBroker(mkv.dcode);
+  if (g('[data-mi-go]')) { $('#idxBtn').click(); return showTab('analisis'); }
   let el;
   if ((el = g('[data-mk-sym]'))) return openMkDetail(el.dataset.mkSym);
   if ((el = g('[data-mk-side]'))) { mkv.side = el.dataset.mkSide; mkSet('[data-mk-side]', 'data-mk-side', mkv.side); return renderPasar(); }
@@ -1748,7 +1746,6 @@ $('#tab-pasar').addEventListener('click', (e) => {
     if (mkv.alertOn) { try { Notification?.requestPermission?.(); } catch { /* abaikan */ } }
   }
 });
-$('#mkCode').addEventListener('input', (e) => { mkv.code = e.target.value; renderPasar(); });
 $('#mkBigMin').addEventListener('input', (e) => { const v = Number(e.target.value); if (v > 0) { mkv.bigMin = v * 1e6; mkv.alertTn = mkv.t.maxTn; renderPasar(); } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mkv.dcode) closeMkDetail(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && activeTab() === 'pasar') mkWake(300); });

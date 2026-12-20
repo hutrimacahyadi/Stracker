@@ -14,7 +14,7 @@ import { analyzeTechnical } from './lib/analysis.js';
 import { tradePlan, pressure, surge, dumpSignals, confluence } from './lib/momentum.js';
 import { classifySupport, sortSupportGraded, setupGrade, supLine } from './lib/support.js';
 import { fetchTape, fetchTapeBack } from './lib/runtrade.js';
-import { newMarket, mergeMarket, fetchMarketTape, fetchMarketHistory, bigTrades, filterMarket } from './lib/markettape.js';
+import { newMarket, mergeMarket, fetchMarketTape, fetchMarketHistory, bigTrades } from './lib/markettape.js';
 import { buildPhases, listFor, PHASES, CFG as PH_CFG } from './lib/phasemap.js';
 import { cvdChart, rpId, rpSigned, rtHm, idDec } from './lib/rtview.js';
 import { newFp, mergeFootprint, buildEstimate, buildColumns, priceLadder, gridFor, summarize, fmtLot, fmtDelta, restoreFp, loadFpEntry, saveFpEntry } from './lib/footprint.js';
@@ -316,7 +316,6 @@ $('#wlBtn').addEventListener('click', () => ($('#wlPanel').hidden ? openWl() : c
 $('#wlClose').addEventListener('click', closeWl);
 document.addEventListener('pointerdown', (e) => { if (!$('#wlPanel').hidden && !e.target.closest('#wlPanel, #wlBtn')) closeWl(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeWl(); closeSearchHist(); } });
-$('#goHotSet').addEventListener('click', () => { showTab('hot'); showHotSub('set'); });
 
 $('#form').addEventListener('submit', (e) => {
   e.preventDefault(); closeSearchHist(); $('#emiten').blur();
@@ -1391,7 +1390,7 @@ renderLive();
    Loop setTimeout seperti Live di Analisis: jalan hanya saat tab Pasar aktif, halaman terlihat, dan bursa buka.
    Mode 'all' = feed pasar tanpa filter saham; kalau ditolak / tanpa kode saham -> mode 'list' (watchlist + hasil scan Hot).
    TradeBook Scanner memakai hasil scan Hot (hotLast); klik kode membuka panel "Cek akumulasi" (data tape + TradeBook + broker summary). */
-const mkv = { t: newMarket(), mode: 'all', busy: false, timer: null, fails: 0, state: 'idle', on: true, side: 'all', minLot: 0, code: '', bigSide: 'buy', bigMin: 20e6, bigAll: false, phTab: 'awasi', phAll: false, ph: null, phPrev: {}, listN: 0, err: '', note: '', minVal: 0, tbMode: 'all', tbAll: false, daySide: 'acc', hot: { items: [], cfg: null, at: 0 }, dcode: null, dBroker: null, alertOn: false, alertTn: 0 };
+const mkv = { t: newMarket(), mode: 'all', busy: false, timer: null, fails: 0, state: 'idle', on: true, code: '', bigSide: 'buy', bigMin: 20e6, bigAll: false, phTab: 'awasi', phAll: false, ph: null, phPrev: {}, listN: 0, err: '', note: '', minVal: 0, tbMode: 'all', tbAll: false, daySide: 'acc', hot: { items: [], cfg: null, at: 0 }, dcode: null, dBroker: null, alertOn: false, alertTn: 0 };
 const MK_SHOW = 150, MK_TB_SHOW = 12;
 const PH_HINT = {
   log: 'Terkumpul = semua saham yang pernah masuk Incar/Awasi hari ini. Hanya tercatat selama tab Pasar terbuka.',
@@ -1433,14 +1432,6 @@ function renderPasar() {
     : mkv.note ? `<div class="info">${esc(mkv.note)}</div>`
     : t.sample ? `<div class="info">⚠ Sebagian transaksi terlewat karena feed terlalu ramai; angka HAKA/HAKI adalah batas bawah.</div>`: '';
 
-  // tape
-  const rows = filterMarket(t.rows, { side: mkv.side, minLot: mkv.minLot, code: mkv.code }).slice(0, MK_SHOW);
-  $('#mkTape').innerHTML = rows.length ? rows.map((r) => {
-    const w = Math.min(100, Math.sqrt(r.value / 50e6) * 100).toFixed(0);
-    return `<div class="mk-row ${r.side || ''}${r.board !== 'RG' ? ' nrg' : ''}${r.fresh ? ' fresh' : ''}" title="${r.board !== 'RG' ? 'Papan ' + esc(r.board) + ' (tidak ikut hitungan HAKA/HAKI)' : ''}">
-      <i class="bar" style="width:${w}%"></i><span class="t">${esc(r.time)}</span><b class="c" data-mk-sym="${esc(r.code)}">${esc(r.code)}</b><span class="sd">${r.side === 'buy' ? 'B' : r.side === 'sell' ? 'S' : '·'}</span><span class="l">${nfId(r.lot)}</span><span class="v">${esc(rpId(r.value).replace('Rp ', ''))}</span></div>`;
-  }).join('') : `<div class="muted small" style="padding:16px">${t.total ? 'Tidak ada transaksi yang cocok dengan filter.' : 'Data sesi terakhir belum tersedia.'}</div>`;
-  alirkan('mk', $('#mkTape').querySelectorAll(':scope > *'), rows);
 
   // peta fase
   if (ph) {
@@ -1474,13 +1465,9 @@ function renderPasar() {
 
   // HAKA/HAKI besar: 10 baris teratas, sisanya lewat tombol
   const big = bigTrades(t, { side: mkv.bigSide, minValue: mkv.bigMin, winMin: 15 }).filter((r) => mkMatch(r.code));
-  const sum = big.reduce((s, r) => s + r.value, 0);
   const cnt = new Map(); for (const r of big) cnt.set(r.code, (cnt.get(r.code) || 0) + 1);
   const phOf = new Map((ph?.items || []).map((x) => [x.code, x.phase]));
   const bshown = mkv.bigAll ? big.slice(0, 200) : big.slice(0, 10);
-  const sumEl = $('#mkBigSum');
-  sumEl.className = `mk-bigsum ${mkv.bigSide === 'buy' ? 'pos' : 'neg'}`;
-  sumEl.textContent = `${big.length}× · ${rpId(sum)}`;
   $('#mkBig').innerHTML = big.length
     ? `<div class="${mkv.bigAll ? 'mk-bigscroll' : ''}">`
       + bshown.map((r) => {
@@ -1743,8 +1730,6 @@ $('#tab-pasar').addEventListener('click', (e) => {
   if (g('[data-mk-brk]')) return loadMkBroker(mkv.dcode);
   let el;
   if ((el = g('[data-mk-sym]'))) return openMkDetail(el.dataset.mkSym);
-  if ((el = g('[data-mk-side]'))) { mkv.side = el.dataset.mkSide; mkSet('[data-mk-side]', 'data-mk-side', mkv.side); return renderPasar(); }
-  if ((el = g('[data-mk-lot]'))) { mkv.minLot = Number(el.dataset.mkLot); mkSet('[data-mk-lot]', 'data-mk-lot', mkv.minLot); return renderPasar(); }
   if ((el = g('[data-mk-val]'))) { mkv.minVal = Number(el.dataset.mkVal); mkSet('[data-mk-val]', 'data-mk-val', mkv.minVal); return renderPasar(); }
   if ((el = g('[data-mk-tb]'))) { mkv.tbMode = el.dataset.mkTb; mkv.tbAll = false; mkSet('[data-mk-tb]', 'data-mk-tb', mkv.tbMode); return renderPasar(); }
   if ((el = g('[data-mk-day]'))) { mkv.daySide = el.dataset.mkDay; mkSet('[data-mk-day]', 'data-mk-day', mkv.daySide); return renderPasar(); }
@@ -2506,6 +2491,41 @@ const SUP_MAX = 150;                 // maks. saham per pencarian manual (watchl
 let supTab = 'all', supShown = HOT_STEP, supBusy = false, supCacheMem = null, supErr = '';
 const BIAS_TXT = { bull: ['pos', 'tren naik'], bear: ['neg', 'tren turun'], side: ['muted', 'tren sideways'] };
 
+/* ---------- Peluang: ringkasan angka + saklar Ramai / Support ---------- */
+let plView = 'now';
+const plStat = { now: null, sup: null };
+function renderPlSum() {
+  const el = $('#plSum'); if (!el) return;
+  const n = plStat.now, u = plStat.sup, v = (x) => (x == null ? '–' : x);
+  const tiles = [
+    ['now', '🔥', 'Ramai', n ? n.n : null, n ? `${n.strong} kuat` : 'menunggu scan', plView === 'now'],
+    ['sup:good', '✓', 'Menarik', u ? u.good : null, u ? `dari ${u.all} setup` : 'tekan Cari', plView === 'sup' && supTab === 'good'],
+    ['sup:bounce', '↗', 'Mantul', u ? u.bounce : null, 'baru naik dari support', plView === 'sup' && supTab === 'bounce'],
+    ['sup:near', '🎯', 'Mendekati', u ? u.near : null, 'tinggal sedikit lagi', plView === 'sup' && supTab === 'near'],
+  ];
+  el.innerHTML = tiles.map(([k, ic, l, val, sub, on]) => `<button type="button" class="pl-t${on ? ' active' : ''}" data-pl-tile="${k}"><span class="pl-l"><span class="pl-ic">${ic}</span>${l}</span><b>${v(val)}</b><em>${sub}</em></button>`).join('');
+}
+function applyPlView() {
+  const box = document.querySelector('.hsub[data-hsub="radar"]'); if (box) box.dataset.pl = plView;
+  document.querySelectorAll('#plSeg [data-pl-go]').forEach((b) => { const on = b.dataset.plGo === plView; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  renderPlSum();
+}
+function setPlView(view, tab) {
+  plView = view === 'sup' ? 'sup' : 'now';
+  if (tab) { supTab = tab; supShown = HOT_STEP; }
+  applyPlView();
+  chrome.storage.local.set({ hotPl: plView });
+  if (tab) renderHot();
+}
+const pkCell = (l, v, cls = '', sub = '') => `<div class="sp-c" data-l="${l}"><b class="${cls}">${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+// rencana trade selalu tampak di kartu (dulu tersembunyi di "Lihat detail")
+function pkPlan(q, cfg) {
+  const p = tradePlan(q, cfg); if (!p) return '';
+  const [cls, label] = VERDICT[p.verdict];
+  return `<div class="pk-plan"><div class="sp-nums">${pkCell('Entry', fmt(p.entry))}${pkCell('Stop', fmt(p.stop), 'neg', `−${p.stopTk} tick`)}${pkCell('Target', fmt(p.tp), 'pos', `+${p.tpTk} tick`)}${pkCell('R:R', p.rrNet.toFixed(1), p.rrNet >= 1.3 ? 'pos' : 'neg')}</div>`
+    + `<div class="pk-vd ${cls}"><b>${label}</b>${p.lots !== null && p.verdict !== 'skip' ? ` · ${fmt(p.lots)} lot` : ''}${p.reason ? ` · ${esc(p.reason)}` : ''}</div></div>`;
+}
+
 async function renderSupport(cfg, st) {
   const list = $('#supList'), more = $('#supMore'), info = $('#supInfo');
   document.querySelectorAll('#supTabs .chip').forEach((c) => c.classList.toggle('active', c.dataset.sup === supTab));
@@ -2525,6 +2545,7 @@ async function renderSupport(cfg, st) {
     .filter((r) => r && r.price >= cfg.minPrice).map((r) => ({ ...r, grade: setupGrade(r) })).sort(sortSupportGraded);
   const ng = all.filter((r) => r.grade.level === 'good').length;
   const nb = all.filter((r) => r.status === 'bounce').length, nn = all.length - nb;
+  plStat.sup = { all: all.length, good: ng, bounce: nb, near: nn }; renderPlSum();
   document.querySelectorAll('#supTabs .chip').forEach((c) => {
     c.textContent = c.dataset.sup === 'good' ? `✓ Menarik (${ng})` : c.dataset.sup === 'bounce' ? `↗ Mantul (${nb})` : c.dataset.sup === 'near' ? `🎯 Mendekati (${nn})` : `Semua (${all.length})`;
   });
@@ -2918,17 +2939,17 @@ async function renderHot() {
   const more = $('#hotMore');
   more.hidden = all.length <= hotShown;
   more.textContent = `Tampilkan ${Math.min(HOT_STEP, all.length - hotShown)} lagi`;
+  plStat.now = { n: all.length, strong: all.filter((q) => confluence(q, cfg)?.kind === 'naik').length }; renderPlSum();
   $('#hotNow').innerHTML = items.map((q) => {
-    const p = q.pct, hot = p !== null && p >= cfg.minPct, cd = condOf(q, cfg);
-    const extraTags = [hotTags(q), q.jump > 0 ? `<span class="pos">⚡ +${q.jump.toFixed(1)}% / ±3 mnt</span>` : '', q.vol && q.vol.x >= 2 ? `<span class="${q.vol.x >= cfg.volMult ? 'pos' : 'muted'}">📈 Vol ${q.vol.x.toFixed(1)}×</span>` : ''].filter(Boolean).join(' · ');
-    const plan = hotPlan(q, cfg);
-    return `<div class="item" data-s="${esc(q.symbol)}">
-      <div class="grow"><div class="a">${hot ? '🔥 ' : ''}${esc(q.symbol)}<span class="tag">${srcTag(q)}</span>${q.score != null || q.araLocked ? `<span class="score ${scoreCls(q.score)}" title="Kekuatan 0-100">${q.score ?? '–'}</span>` : ''}</div>
-        ${cd.c ? `<div class="b"><span class="${cd.cls}"><b>${cd.label}</b></span></div>` : ''}
-        ${detail(`${extraTags ? `<div class="small muted">${extraTags}</div>` : ''}${condRows(cd.c)}${plan ? `<div class="small hotplan">${plan}</div>` : ''}`)}</div>
-      <div class="rt"><div><b>${fmt(q.price)}</b></div>
-        <div class="${(p ?? 0) >= 0 ? 'pos' : 'neg'}"><b>${p === null ? 'n/a' : `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`}</b></div></div>
+    const p = q.pct, hot = p !== null && p >= cfg.minPct, cd = condOf(q, cfg), sc = q.score;
+    const why = [hotTags(q), q.jump > 0 ? `<span class="pos">⚡ +${q.jump.toFixed(1)}% / ±3 mnt</span>` : '', q.vol && q.vol.x >= 2 ? `<span class="${q.vol.x >= cfg.volMult ? 'pos' : 'muted'}">📈 Vol ${q.vol.x.toFixed(1)}×</span>` : ''].filter(Boolean).join(' · ');
+    return `<div class="item pk pk-${cd.cls}" data-s="${esc(q.symbol)}">
+      <div class="pk-ring ${scoreCls(sc)}" style="--v:${sc ?? 0}" title="Kekuatan 0-100"><b>${sc ?? '–'}</b></div>
+      <div class="pk-id"><div class="pk-top"><b class="a">${hot ? '🔥 ' : ''}${esc(q.symbol)}</b><span class="tag">${srcTag(q)}</span>${cd.c ? `<span class="pk-v ${cd.cls}">${cd.label}</span>` : ''}</div>${why ? `<div class="pk-why">${why}</div>` : ''}</div>
+      <div class="pk-px"><b>${fmt(q.price)}</b><span class="${(p ?? 0) >= 0 ? 'pos' : 'neg'}">${pctTxt(p)}</span></div>
       <button class="x pinbtn" data-pin="${esc(q.symbol)}" title="Pin ke pantauan cepat">📌</button>
+      ${pkPlan(q, cfg)}
+      ${cd.c ? detail(condRows(cd.c)) : ''}
     </div>`;
   }).join('') || `<div class="muted small">Belum ada data. Scan berjalan otomatis; tambahkan saham ke watchlist untuk ikut dipantau.</div>`;
 
@@ -3010,6 +3031,9 @@ $('#hotMktMax').addEventListener('change', (e) => setHotCfg({ mktMaxPct: numOr(e
 $('#swMore').addEventListener('click', () => { swShown += HOT_STEP; renderHot(); });
 $('#supScan').addEventListener('click', supScan);
 $('#supMore').addEventListener('click', () => { supShown += HOT_STEP; renderHot(); });
+$('#plSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-pl-go]'); if (b) setPlView(b.dataset.plGo); });
+$('#plSum').addEventListener('click', (e) => { const b = e.target.closest('[data-pl-tile]'); if (!b) return; const [v, t] = b.dataset.plTile.split(':'); setPlView(v, t); });
+chrome.storage.local.get('hotPl').then(({ hotPl }) => { plView = hotPl === 'sup' ? 'sup' : 'now'; applyPlView(); });
 $('#supTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-sup]'); if (!b) return; supTab = b.dataset.sup; supShown = HOT_STEP; renderHot(); });
 $('#hotSupNear').addEventListener('change', (e) => setHotCfg({ supNearPct: numOr(e.target.value, 0.5, 15, 3) }));
 $('#hotSupBounce').addEventListener('change', (e) => setHotCfg({ supBouncePct: numOr(e.target.value, 0.5, 20, 1.5) }));

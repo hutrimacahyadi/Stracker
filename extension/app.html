@@ -78,9 +78,11 @@
     <section id="tab-hot" class="pane">
       <div id="hotStatus" class="hotstatus muted small"></div>
 
-      <div class="chips hsubnav" id="hotSub"><button type="button" class="chip active" data-hsub="radar">Peluang</button><button type="button" class="chip" data-hsub="alert">Alert</button><button type="button" class="chip" data-hsub="set">Pengaturan</button></div>
-<div class="hsub active" data-hsub="radar">
-<div class="block" data-feat="now" data-label="🔥 Sedang ramai">
+      <div class="chips hsubnav" id="hotSub"><button type="button" class="chip active" data-hsub="radar">Peluang</button><button type="button" class="chip" data-hsub="alert">Alert</button></div>
+<div class="hsub active" data-hsub="radar" data-pl="now">
+<div class="pl-sum" id="plSum" role="group" aria-label="Ringkasan peluang"></div>
+<div class="mk-seg pl-seg" id="plSeg" role="tablist" aria-label="Jenis peluang"><button type="button" class="active" role="tab" aria-selected="true" data-pl-go="now">🔥 Sedang ramai</button><button type="button" role="tab" aria-selected="false" data-pl-go="sup">🧲 Dekat support</button></div>
+<div class="block pl-pane" data-pl-pane="now" data-feat="now" data-label="🔥 Sedang ramai">
         <div class="sectitle">Sedang ramai <span class="muted" id="hotNowInfo"></span></div>
         <div class="chips" id="hotSort">
           <button type="button" class="chip active" data-sort="score" title="Gabungan lonjakan cepat, volume beli, tekanan bid, dan kenaikan harian">Paling kuat</button>
@@ -89,7 +91,7 @@
         <div id="hotNow" class="list"></div>
         <button type="button" id="hotMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
       </div>
-<div class="block" data-feat="sup" data-label="🧲 Dekat support">
+<div class="block pl-pane" data-pl-pane="sup" data-feat="sup" data-label="🧲 Dekat support">
         <div class="row between suphead">
           <div class="sectitle">Dekat support <span class="muted" id="supInfo"></span></div>
           <button type="button" id="supScan" class="ghost">Cari sekarang</button>
@@ -127,133 +129,6 @@
         <div id="hotAlerts" class="list"></div>
         <button type="button" id="hotAlertsMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
       </div>
-</div>
-<div class="hsub" data-hsub="set">
-<div class="card setpage" id="hotSettings">
-      <div class="sethead"><div class="small muted">Perubahan tersimpan otomatis.</div><button type="button" id="hotCfgReset" class="ghost">Kembalikan default</button></div>
-      <div class="setcols">
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Sumber &amp; notifikasi</span><span class="sh">Saham mana yang dipantau dan kapan</span></header>
-        <div class="setbody">
-        <div class="setrows">
-          <label class="setrow"><span>Watchlist saya</span><input type="checkbox" class="sw" id="hotUseWl" /></label>
-          <label class="setrow"><span>Top gainer market</span><input type="checkbox" class="sw" id="hotUseMkt" /></label>
-          <label class="setrow"><span>Top loser market</span><input type="checkbox" class="sw" id="hotUseLoser" /></label>
-          <label class="setrow"><span>Hanya jam bursa (WIB)</span><input type="checkbox" class="sw" id="hotMktHours" /></label>
-          <label class="setrow"><span>Notifikasi Chrome</span><input type="checkbox" class="sw" id="hotNotify" /></label>
-        </div>
-        </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Ambang alert</span><span class="sh">Seberapa besar gerakan harga dianggap hot</span></header>
-        <div class="setbody">
-        <div class="setgrid">
-          <label class="field"><span>Naik harian ≥ (%)</span><input id="hotMinPct" type="number" min="0.5" max="50" step="0.5" /></label>
-          <label class="field"><span>Lonjakan ±3 mnt ≥ (%)</span><input id="hotJumpPct" type="number" min="0.2" max="20" step="0.1" /></label>
-        </div>
-        </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Alert tambahan</span><span class="sh">Whale, volume anomali, dan jual besar-besaran</span></header>
-        <div class="setbody">
-        <div class="setrows">
-          <label class="setrow"><span>Alert whale: masuk besar, pertukaran barang, distribusi</span><input type="checkbox" class="sw" id="hotUseWhale" /></label>
-        </div>
-        <div class="setgrid" id="hotWhaleCfg">
-          <label class="field"><span>Whale: nilai minimal (Rp juta)</span><input id="hotWhaleMin" type="number" min="50" max="100000" step="50" /></label>
-        </div>
-        <div class="setrows">
-          <label class="setrow"><span>Alert volume beli anomali &amp; transaksi melonjak</span><input type="checkbox" class="sw" id="hotUseVol" /></label>
-          <label class="setrow"><span>Alert jual besar-besaran</span><input type="checkbox" class="sw" id="hotUseDump" /></label>
-        </div>
-        <div class="setgrid" id="hotVolCfg">
-          <label class="field"><span>Volume ≥ (× rata-rata/mnt)</span><input id="hotVolMult" type="number" min="2" max="50" step="0.5" /></label>
-          <label class="field"><span>Nilai minimal (Rp juta)</span><input id="hotVolMin" type="number" min="10" max="100000" step="10" /></label>
-        </div>
-        </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Filter likuiditas &amp; kualitas</span><span class="sh">Buang saham sepi, bolong, atau susah ditradingkan</span></header>
-        <div class="setbody">
-        <div class="setrows">
-          <label class="setrow"><span>Saring alert yang sepi, bolong, atau susah ditradingkan</span><input type="checkbox" class="sw" id="hotUseLiq" /></label>
-        </div>
-        <div class="setgrid" id="hotLiqCfg">
-          <label class="field"><span>Nilai harian ≥ (Rp juta)</span><input id="hotLiqMin" type="number" min="0" max="1000000" step="100" /></label>
-          <label class="field"><span>Menit ada transaksi ≥ (%)</span><input id="hotLiqActive" type="number" min="0" max="100" step="5" /></label>
-          <label class="field"><span>Spread maksimal (tick)</span><input id="hotMaxSpread" type="number" min="1" max="20" step="1" /></label>
-          <label class="field"><span>Harga minimal (Rp)</span><input id="hotMinPrice" type="number" min="1" max="10000" step="10" /></label>
-        </div>
-        </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Top Gainer / Top Loser</span><span class="sh">Batas tampilan daftar pergerakan market</span></header>
-        <div class="setbody">
-        <div class="setgrid">
-          <label class="field"><span>Batas perubahan harian (±%, 0 = tanpa batas)</span><input id="hotMktMax" type="number" min="0" max="50" step="0.5" /></label>
-        </div>
-        </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Dekat support</span><span class="sh">Kriteria mantul, mendekati, dan jebol</span></header>
-        <div class="setbody">
-        <div class="setgrid">
-          <label class="field"><span>Mendekati: maks. di atas support (%)</span><input id="hotSupNear" type="number" min="0.5" max="15" step="0.5" /></label>
-          <label class="field"><span>Mantul: naik dari titik terendah ≥ (%)</span><input id="hotSupBounce" type="number" min="0.5" max="20" step="0.5" /></label>
-          <label class="field"><span>Cek sentuhan dalam (hari bursa)</span><input id="hotSupDays" type="number" min="1" max="12" step="1" /></label>
-          <label class="field"><span>Jebol: harga ≤ support − (%)</span><input id="hotSupBreak" type="number" min="0.2" max="10" step="0.2" /></label>
-        </div>
-        <div class="setrows">
-          <label class="setrow"><span>Cari otomatis di latar belakang + alert “Mantul”</span><input type="checkbox" class="sw" id="hotSupBg" /></label>
-          <label class="setrow"><span>Alert juga untuk “Mendekati” (bisa sering)</span><input type="checkbox" class="sw" id="hotSupAlertNear" /></label>
-          <label class="setrow"><span>Otomatis masukkan saham di area support ke Pantauan support</span><input type="checkbox" class="sw" id="hotSupWatch" /></label>
-          <label class="setrow"><span>Ikut periksa saham hasil scan Hot (top gainer/loser)</span><input type="checkbox" class="sw" id="hotSupMkt" /></label>
-        </div>
-        </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">TradeBook &amp; arus dana</span><span class="sh">Dominasi pembeli, transaksi besar, HAKA/HAKI</span></header>
-        <div class="setbody">
-        <div class="setsub">TradeBook Scanner</div>
-        <div class="setgrid">
-          <label class="field"><span>Slot beli dominan: porsi beli ≥ (%)</span><input id="hotTbBuy" type="number" min="50" max="95" step="1" /></label>
-          <label class="field"><span>Minimal slot hijau beruntun</span><input id="hotTbStreak" type="number" min="2" max="6" step="1" /></label>
-          <label class="field"><span>Lebar 1 slot (menit)</span><input id="hotTbSlot" type="number" min="1" max="15" step="1" /></label>
-          <label class="field"><span>Nilai beruntun minimal (Rp juta)</span><input id="hotTbMin" type="number" min="0" max="100000" step="10" /></label>
-        </div>
-        <div class="setsub">Transaksi besar</div>
-        <div class="setgrid">
-          <label class="field"><span>Transaksi besar: nilai/menit ≥ (Rp juta)</span><input id="hotTbBig" type="number" min="10" max="100000" step="10" /></label>
-          <label class="field"><span>Dalam (menit terakhir)</span><input id="hotTbBigMin" type="number" min="1" max="60" step="1" /></label>
-        </div>
-        <div class="setsub">HAKA / HAKI beruntun</div>
-        <div class="setgrid">
-          <label class="field"><span>HAKA/HAKI beruntun: jendela (menit)</span><input id="hotFlowMin" type="number" min="3" max="60" step="1" /></label>
-          <label class="field"><span>Akumulasi bila porsi HAKA ≥ (%)</span><input id="hotFlowPct" type="number" min="55" max="95" step="1" /></label>
-          <label class="field"><span>Minimal menit beruntun</span><input id="hotFlowRun" type="number" min="2" max="30" step="1" /></label>
-          <label class="field"><span>Nilai beruntun minimal (Rp juta)</span><input id="hotFlowVal" type="number" min="0" max="100000" step="50" /></label>
-        </div>
-        <div class="setrows">
-          <label class="setrow"><span>Aktifkan TradeBook Scanner &amp; transaksi besar</span><input type="checkbox" class="sw" id="hotTbOn" /></label>
-          <label class="setrow"><span>Pakai running trade asli (HAKA/HAKI per transaksi) untuk ±15 saham teratas</span><input type="checkbox" class="sw" id="hotRtOn" /></label>
-          <label class="setrow"><span>Alert saat HAKA/HAKI beruntun</span><input type="checkbox" class="sw" id="hotFlowAlert" /></label>
-        </div>
-        </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Rencana trade (scalping)</span><span class="sh">Stop, target, biaya, dan risiko per trade</span></header>
-        <div class="setbody">
-        <div class="setgrid">
-          <label class="field"><span>Stop (tick)</span><input id="hotStopTk" type="number" min="1" max="30" step="1" /></label>
-          <label class="field"><span>Target R:R (× stop)</span><input id="hotRR" type="number" min="1" max="5" step="0.1" /></label>
-          <label class="field"><span>Biaya beli+jual (%)</span><input id="hotFee" type="number" min="0" max="2" step="0.05" /></label>
-          <label class="field"><span>Risiko/trade (Rp, 0 = off)</span><input id="hotRisk" type="number" min="0" max="1000000000" step="10000" /></label>
-          <label class="field"><span>Fade: turun ≥ (tick)</span><input id="hotFadeTk" type="number" min="1" max="20" step="1" /></label>
-        </div>
-        </div>
-      </section>
-      </div>
-</div>
 </div>
 <!-- Fitur yang disembunyikan; elemennya dipertahankan karena masih dirujuk app.js -->
 <div hidden>
@@ -333,7 +208,7 @@
       <div id="mkTop" class="mk-topstrip"></div>
       <section class="mk-flow" data-view="big">
         <div class="mk-fhead">
-          <div class="mk-sech">Order flow <span class="tip" tabindex="0" data-tip="Satu layar untuk memantau arus transaksi seluruh saham: TradeBook Scanner (momentum pembeli per slot waktu), Peta fase (kelompok saham menurut arus HAKA/HAKI dan harga), HAKA/HAKI besar (uang masuk mendadak di atas nominal yang Anda tentukan), dan running trade live. Klik kode saham mana pun untuk cek kondisi akumulasinya.">ⓘ</span></div>
+          <div class="mk-sech">Order flow <span class="tip" tabindex="0" data-tip="Satu layar untuk memantau arus transaksi seluruh saham: TradeBook Scanner (momentum pembeli per slot waktu), Peta fase (kelompok saham menurut arus HAKA/HAKI dan harga), HAKA/HAKI besar (uang masuk mendadak di atas nominal yang Anda tentukan). Klik kode saham mana pun untuk cek kondisi akumulasinya.">ⓘ</span></div>
           <span id="mkPhCalm" class="muted small"></span>
         </div>
         <div id="mkPress" class="mk-press"><div class="muted small mk-pr-empty">Menunggu transaksi…</div></div>
@@ -342,7 +217,6 @@
           <button type="button" role="tab" aria-selected="false" data-mk-view="phase" title="Peta fase saham">Fase</button>
           <button type="button" role="tab" aria-selected="false" data-mk-view="tb">Momentum</button>
           <button type="button" role="tab" aria-selected="false" data-mk-view="day" title="Akumulasi dan distribusi seharian">Seharian</button>
-          <button type="button" role="tab" aria-selected="false" data-mk-view="tape" class="mk-seg-tape" title="Transaksi terbaru">Tape</button>
         </div>
         <div class="mk-fbody">
           <div class="mk-views">
@@ -351,7 +225,6 @@
                 <div class="mk-seg mk-bigseg" id="mkBigSide" role="group" aria-label="Sisi transaksi"><button type="button" class="active" data-mk-big="buy">HAKA</button><button type="button" data-mk-big="sell">HAKI</button></div>
                 <label class="mk-min" data-tip="Nominal minimum per transaksi (juta rupiah). Ketik angka sendiri atau pilih dari daftar."><span>≥ Rp</span><input id="mkBigMin" type="number" min="1" step="5" value="20" list="mkBigPre" /><span>jt</span></label>
                 <datalist id="mkBigPre"><option value="10"><option value="20"><option value="50"><option value="100"><option value="500"></datalist>
-                <span id="mkBigSum" class="mk-bigsum" title="Semua saham, 15 menit terakhir"></span>
               </div>
               <div id="mkBig" class="rt-b"></div>
             </div>
@@ -374,14 +247,6 @@
               <div class="chips mk-tbf"><button type="button" class="chip active" data-mk-day="acc">Akumulasi</button><button type="button" class="chip" data-mk-day="dist">Distribusi</button></div>
               <div id="mkDay"></div>
             </div>
-          </div>
-          <div class="rtcard mk-view mk-tape" data-mkv="tape">
-            <div class="rt-h"><div class="rt-t"><span>Transaksi terbaru</span></div></div>
-            <div class="rt-filters mk-filters">
-              <div class="chips" id="mkSide"><button type="button" class="chip active" data-mk-side="all">Semua</button><button type="button" class="chip" data-mk-side="buy">HAKA</button><button type="button" class="chip" data-mk-side="sell">HAKI</button></div>
-              <div class="chips" id="mkLot"><button type="button" class="chip active" data-mk-lot="0">Semua lot</button><button type="button" class="chip" data-mk-lot="100">≥ 100</button><button type="button" class="chip" data-mk-lot="500">≥ 500</button><button type="button" class="chip" data-mk-lot="1000">≥ 1.000</button></div>
-            </div>
-            <div id="mkTape" class="mk-list"></div>
           </div>
         </div>
       </section>
@@ -734,10 +599,131 @@
         <header class="sethd"><span class="st">Token Stockbit</span><span class="sh">Sesi yang dipakai semua data pasar. Ketuk status untuk login atau kelola akun.</span></header>
         <div class="setbody"><div id="tokenStatus" class="token" role="button" tabindex="0" title="Status token Stockbit"><span class="dot"></span><span id="tokenText">…</span></div></div>
       </div>
-      <div class="card setcard">
-        <header class="sethd"><span class="st">Pengaturan Hot</span><span class="sh">Ambang alert, filter, dan notifikasi ada di tab Hot → Pengaturan.</span></header>
-        <div class="setbody"><button type="button" id="goHotSet" class="ghost">Buka pengaturan Hot</button></div>
+<div class="card setpage" id="hotSettings">
+      <div class="sethead"><div class="sethtxt"><span class="st">Pengaturan Hot</span><span class="sh">Sumber, ambang alert, filter, dan notifikasi. Perubahan tersimpan otomatis.</span></div><button type="button" id="hotCfgReset" class="ghost">Kembalikan default</button></div>
+      <div class="setcols">
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Sumber &amp; notifikasi</span><span class="sh">Saham mana yang dipantau dan kapan</span></header>
+        <div class="setbody">
+        <div class="setrows">
+          <label class="setrow"><span>Watchlist saya</span><input type="checkbox" class="sw" id="hotUseWl" /></label>
+          <label class="setrow"><span>Top gainer market</span><input type="checkbox" class="sw" id="hotUseMkt" /></label>
+          <label class="setrow"><span>Top loser market</span><input type="checkbox" class="sw" id="hotUseLoser" /></label>
+          <label class="setrow"><span>Hanya jam bursa (WIB)</span><input type="checkbox" class="sw" id="hotMktHours" /></label>
+          <label class="setrow"><span>Notifikasi Chrome</span><input type="checkbox" class="sw" id="hotNotify" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Ambang alert</span><span class="sh">Seberapa besar gerakan harga dianggap hot</span></header>
+        <div class="setbody">
+        <div class="setgrid">
+          <label class="field"><span>Naik harian ≥ (%)</span><input id="hotMinPct" type="number" min="0.5" max="50" step="0.5" /></label>
+          <label class="field"><span>Lonjakan ±3 mnt ≥ (%)</span><input id="hotJumpPct" type="number" min="0.2" max="20" step="0.1" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Alert tambahan</span><span class="sh">Whale, volume anomali, dan jual besar-besaran</span></header>
+        <div class="setbody">
+        <div class="setrows">
+          <label class="setrow"><span>Alert whale: masuk besar, pertukaran barang, distribusi</span><input type="checkbox" class="sw" id="hotUseWhale" /></label>
+        </div>
+        <div class="setgrid" id="hotWhaleCfg">
+          <label class="field"><span>Whale: nilai minimal (Rp juta)</span><input id="hotWhaleMin" type="number" min="50" max="100000" step="50" /></label>
+        </div>
+        <div class="setrows">
+          <label class="setrow"><span>Alert volume beli anomali &amp; transaksi melonjak</span><input type="checkbox" class="sw" id="hotUseVol" /></label>
+          <label class="setrow"><span>Alert jual besar-besaran</span><input type="checkbox" class="sw" id="hotUseDump" /></label>
+        </div>
+        <div class="setgrid" id="hotVolCfg">
+          <label class="field"><span>Volume ≥ (× rata-rata/mnt)</span><input id="hotVolMult" type="number" min="2" max="50" step="0.5" /></label>
+          <label class="field"><span>Nilai minimal (Rp juta)</span><input id="hotVolMin" type="number" min="10" max="100000" step="10" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Filter likuiditas &amp; kualitas</span><span class="sh">Buang saham sepi, bolong, atau susah ditradingkan</span></header>
+        <div class="setbody">
+        <div class="setrows">
+          <label class="setrow"><span>Saring alert yang sepi, bolong, atau susah ditradingkan</span><input type="checkbox" class="sw" id="hotUseLiq" /></label>
+        </div>
+        <div class="setgrid" id="hotLiqCfg">
+          <label class="field"><span>Nilai harian ≥ (Rp juta)</span><input id="hotLiqMin" type="number" min="0" max="1000000" step="100" /></label>
+          <label class="field"><span>Menit ada transaksi ≥ (%)</span><input id="hotLiqActive" type="number" min="0" max="100" step="5" /></label>
+          <label class="field"><span>Spread maksimal (tick)</span><input id="hotMaxSpread" type="number" min="1" max="20" step="1" /></label>
+          <label class="field"><span>Harga minimal (Rp)</span><input id="hotMinPrice" type="number" min="1" max="10000" step="10" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Top Gainer / Top Loser</span><span class="sh">Batas tampilan daftar pergerakan market</span></header>
+        <div class="setbody">
+        <div class="setgrid">
+          <label class="field"><span>Batas perubahan harian (±%, 0 = tanpa batas)</span><input id="hotMktMax" type="number" min="0" max="50" step="0.5" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Dekat support</span><span class="sh">Kriteria mantul, mendekati, dan jebol</span></header>
+        <div class="setbody">
+        <div class="setgrid">
+          <label class="field"><span>Mendekati: maks. di atas support (%)</span><input id="hotSupNear" type="number" min="0.5" max="15" step="0.5" /></label>
+          <label class="field"><span>Mantul: naik dari titik terendah ≥ (%)</span><input id="hotSupBounce" type="number" min="0.5" max="20" step="0.5" /></label>
+          <label class="field"><span>Cek sentuhan dalam (hari bursa)</span><input id="hotSupDays" type="number" min="1" max="12" step="1" /></label>
+          <label class="field"><span>Jebol: harga ≤ support − (%)</span><input id="hotSupBreak" type="number" min="0.2" max="10" step="0.2" /></label>
+        </div>
+        <div class="setrows">
+          <label class="setrow"><span>Cari otomatis di latar belakang + alert “Mantul”</span><input type="checkbox" class="sw" id="hotSupBg" /></label>
+          <label class="setrow"><span>Alert juga untuk “Mendekati” (bisa sering)</span><input type="checkbox" class="sw" id="hotSupAlertNear" /></label>
+          <label class="setrow"><span>Otomatis masukkan saham di area support ke Pantauan support</span><input type="checkbox" class="sw" id="hotSupWatch" /></label>
+          <label class="setrow"><span>Ikut periksa saham hasil scan Hot (top gainer/loser)</span><input type="checkbox" class="sw" id="hotSupMkt" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">TradeBook &amp; arus dana</span><span class="sh">Dominasi pembeli, transaksi besar, HAKA/HAKI</span></header>
+        <div class="setbody">
+        <div class="setsub">TradeBook Scanner</div>
+        <div class="setgrid">
+          <label class="field"><span>Slot beli dominan: porsi beli ≥ (%)</span><input id="hotTbBuy" type="number" min="50" max="95" step="1" /></label>
+          <label class="field"><span>Minimal slot hijau beruntun</span><input id="hotTbStreak" type="number" min="2" max="6" step="1" /></label>
+          <label class="field"><span>Lebar 1 slot (menit)</span><input id="hotTbSlot" type="number" min="1" max="15" step="1" /></label>
+          <label class="field"><span>Nilai beruntun minimal (Rp juta)</span><input id="hotTbMin" type="number" min="0" max="100000" step="10" /></label>
+        </div>
+        <div class="setsub">Transaksi besar</div>
+        <div class="setgrid">
+          <label class="field"><span>Transaksi besar: nilai/menit ≥ (Rp juta)</span><input id="hotTbBig" type="number" min="10" max="100000" step="10" /></label>
+          <label class="field"><span>Dalam (menit terakhir)</span><input id="hotTbBigMin" type="number" min="1" max="60" step="1" /></label>
+        </div>
+        <div class="setsub">HAKA / HAKI beruntun</div>
+        <div class="setgrid">
+          <label class="field"><span>HAKA/HAKI beruntun: jendela (menit)</span><input id="hotFlowMin" type="number" min="3" max="60" step="1" /></label>
+          <label class="field"><span>Akumulasi bila porsi HAKA ≥ (%)</span><input id="hotFlowPct" type="number" min="55" max="95" step="1" /></label>
+          <label class="field"><span>Minimal menit beruntun</span><input id="hotFlowRun" type="number" min="2" max="30" step="1" /></label>
+          <label class="field"><span>Nilai beruntun minimal (Rp juta)</span><input id="hotFlowVal" type="number" min="0" max="100000" step="50" /></label>
+        </div>
+        <div class="setrows">
+          <label class="setrow"><span>Aktifkan TradeBook Scanner &amp; transaksi besar</span><input type="checkbox" class="sw" id="hotTbOn" /></label>
+          <label class="setrow"><span>Pakai running trade asli (HAKA/HAKI per transaksi) untuk ±15 saham teratas</span><input type="checkbox" class="sw" id="hotRtOn" /></label>
+          <label class="setrow"><span>Alert saat HAKA/HAKI beruntun</span><input type="checkbox" class="sw" id="hotFlowAlert" /></label>
+        </div>
+        </div>
+      </section>
+      <section class="setgrp">
+        <header class="sethd"><span class="st">Rencana trade (scalping)</span><span class="sh">Stop, target, biaya, dan risiko per trade</span></header>
+        <div class="setbody">
+        <div class="setgrid">
+          <label class="field"><span>Stop (tick)</span><input id="hotStopTk" type="number" min="1" max="30" step="1" /></label>
+          <label class="field"><span>Target R:R (× stop)</span><input id="hotRR" type="number" min="1" max="5" step="0.1" /></label>
+          <label class="field"><span>Biaya beli+jual (%)</span><input id="hotFee" type="number" min="0" max="2" step="0.05" /></label>
+          <label class="field"><span>Risiko/trade (Rp, 0 = off)</span><input id="hotRisk" type="number" min="0" max="1000000000" step="10000" /></label>
+          <label class="field"><span>Fade: turun ≥ (tick)</span><input id="hotFadeTk" type="number" min="1" max="20" step="1" /></label>
+        </div>
+        </div>
+      </section>
       </div>
+</div>
     </section>
 
     <!-- HISTORY -->

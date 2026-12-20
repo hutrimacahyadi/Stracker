@@ -292,9 +292,6 @@ details.card > .sectitle + :not(.sectitle) { margin-top: var(--gap-s); }
 .tbempty { padding: 10px 12px; }
 
 /* Sub-navigasi tab Hot: satu kategori tampil per kali */
-.hsubnav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-.hsubnav .chip { flex: none; white-space: nowrap; }
-.hsubnav .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .hsub { display: none; }
 .hsub.active { display: flex; flex-direction: column; gap: var(--gap); }
 .hsub > * { flex: none; min-width: 0; }
@@ -452,8 +449,6 @@ input.sw:checked::after { transform: translateX(14px); }
 .row.grow, .grow { flex: 1; min-width: 0; }
 
 /* ---- Hot ---- */
-.hsubnav { flex-wrap: wrap; overflow: visible; }
-.hsubnav .chip { padding: 7px 14px; font-size: 12px; }
 .hsub.active { display: block; column-width: 420px; column-gap: var(--gap); }   /* masonry: kartu mengisi kolom tanpa ruang kosong */
 .hsub > .block { break-inside: avoid; margin: 0 0 var(--gap); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: var(--pad); }
 .hsub > .block .tbl { background: var(--bg); }
@@ -766,9 +761,6 @@ body.chart-wide .tv #chartBox { height: clamp(420px, 66vh, 620px); }
 .tv-sum b { font-size: 14px; font-variant-numeric: tabular-nums; }
 
 /* ---------- Hot: ringkas ---------- */
-#hotSub { gap: 0; border-bottom: 1px solid var(--border); padding: 0; }
-#hotSub .chip { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 16px; font-size: 13px; font-weight: 600; }
-#hotSub .chip.active { background: none; color: var(--text); border-bottom-color: var(--accent); }
 .hsub.active { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: var(--gap); align-items: start; }
 .hsub > .block { margin: 0; }
 .adv > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
@@ -1266,10 +1258,6 @@ body.chart-wide .tv #chartBox { height: clamp(420px, 66vh, 620px); }
 .ti-lk-via .chip { padding: 2px 8px; font-size: 11px; }
 .ti-lk-via .chip b { color: var(--text); margin-left: 2px; }
 @media (max-width: 560px) { .ti-link { grid-template-columns: minmax(0, 1fr); } }
-.ti-seg { display: inline-flex; gap: 6px; align-self: flex-start; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); }
-.ti-seg .chip { border-color: transparent; background: transparent; padding: 4px 14px; font-weight: 700; }
-.ti-seg .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.ti-seg .chip b { margin-left: 4px; opacity: .75; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ti-av.ti-logo { position: relative; overflow: hidden; }
 .ti-av.ti-logo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; background: #fff; border-radius: inherit; }
 
@@ -1293,8 +1281,6 @@ body.chart-wide .tv #chartBox { height: clamp(420px, 66vh, 620px); }
 @media (max-width: 640px) {
   .net-wrap, .ti-linkbox { display: none; }
   .net-tree { display: flex; }
-  .ti-seg { align-self: stretch; }
-  .ti-seg .chip { flex: 1; justify-content: center; }
   .ti-board, .ti-net { padding: 10px; }
 }
 @media (max-width: 560px) {
@@ -1899,3 +1885,31 @@ body { overflow-x: clip; }
 
 /* Dekat support: judul + tombol rapi di satu baris */
 .pl-pane[data-pl-pane="sup"] .suphead { align-items: center; }
+
+
+/* =====================================================================
+   Tab seragam: semua grup pilihan mengikuti Market Movers (.mk-seg)
+   Pengecualian (tetap chip biasa): .nseg, tombol toggle tunggal, indikator chart (.tv), menu popup.
+   ===================================================================== */
+:root { --seg-bg: var(--card); }
+:is(.block, .card, .rtcard, .panel, .mm) { --seg-bg: var(--bg); }
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)),
+.ti-seg { display: flex; flex-wrap: nowrap; gap: 4px; width: auto; max-width: 100%; padding: 4px; overflow-x: auto; scrollbar-width: none;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--seg-bg); }
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child))::-webkit-scrollbar,
+.ti-seg::-webkit-scrollbar { display: none; }
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip,
+.ti-seg > .chip { flex: 1 0 auto; min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--muted);
+  font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: color .15s, background .15s; }
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip:hover,
+.ti-seg > .chip:hover { color: var(--text); }
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip.active,
+.ti-seg > .chip.active { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--border), 0 2px 6px -2px rgba(0, 0, 0, .25); }
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip:focus-visible,
+.ti-seg > .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ti-seg > .chip b { margin-left: 4px; opacity: .75; font-variant-numeric: tabular-nums; }
+/* jarak yang dulu datang dari padding grup chip */
+.chips.mk-tbf { margin: 10px 12px 0; padding: 4px; }
+.chips.mk-phtabs { margin-bottom: 8px; }
+.pl-seg { width: fit-content; }
+.chips:empty { display: none !important; }

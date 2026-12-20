@@ -48,7 +48,9 @@ let current = null; // hasil analisis yang sedang tampil
 /* ---------- Tabs ---------- */
 const navSync = initNavbar();                 // navbar pil: indikator meluncur + animasi ikon (lib/navbar.js)
 function showTab(name) {
+  const changed = activeTab() !== name;
   navSync(name);
+  if (changed) window.scrollTo(0, 0);        // tinggi tiap tab beda; tanpa ini posisi gulir terjepit dan layar terasa melompat
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
   if (name !== 'hot') stopPinPoll();
@@ -59,7 +61,7 @@ function showTab(name) {
   if (name === 'screener') initScreener();
   if (name === 'history') renderHistory();
 }
-const activeTab = () => document.querySelector('.tab.active')?.dataset.tab;
+function activeTab() { return document.querySelector('.tab.active')?.dataset.tab; }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
 /* ---------- Token status ---------- */
@@ -1005,65 +1007,91 @@ const TREND_CLS = { bull: 'pos', bear: 'neg', side: 'muted' };
 function renderTA(ta) {
   const box = $('#taBox');
   if (!ta || !ta.ok) { box.innerHTML = `<div class="muted small">${esc(ta?.reason || '')}</div>`; return; }
-  const a = ta.action, cls = TREND_CLS[ta.bias];
-  const hz = (name, t) => `<div class="cell"><span class="l">${name}</span><b class="${t ? t.cls : 'muted'}">${t ? t.dir : 'n/a'}</b></div>`;
-  const lv = (arr, kind) => arr.length
-    ? arr.map((l, i) => `<div class="ta-lv"><span class="${kind === 'S' ? 'pos' : 'neg'}">${kind}${i + 1}</span><b>${fmt(l.price)}</b><span class="muted small">${l.touches > 1 ? l.touches + 'x tersentuh' : esc(l.note || '1x · swing baru')}</span></div>`).join('')
+  const a = ta.action, cls = TREND_CLS[ta.bias], idx = isIndex(head.symbol), px = ta.price;
+  const dist = (v) => (px && v != null ? `${v >= px ? '+' : ''}${(((v - px) / px) * 100).toFixed(1)}%` : '');
+  const sign = (n) => (n > 0 ? '+' : '') + n;
+
+  // Horizon tren: tiga pil dengan titik warna
+  const hz = (name, t) => `<div class="ta2-hz ${t ? t.cls : 'muted'}"><i></i><span class="l">${name}</span><b>${t ? esc(t.dir) : 'n/a'}</b></div>`;
+
+  // Rencana transaksi sebagai tangga harga: Target 2 > Target 1 > harga sekarang > entry > stop
+  let plan = '';
+  if (a.entry && !idx) {
+    const rows = [
+      { k: 'tp', l: 'Target 2', v: fmt(a.tp2), d: dist(a.tp2) },
+      { k: 'tp', l: 'Target 1', v: fmt(a.tp1), d: dist(a.tp1) },
+      { k: 'now', l: 'Harga sekarang', v: fmt(px), d: '' },
+      { k: 'en', l: 'Area entry', v: `${fmt(a.entry[0])} – ${fmt(a.entry[1])}`, d: dist((a.entry[0] + a.entry[1]) / 2) },
+      { k: 'sl', l: 'Stop loss', v: fmt(a.stop), d: dist(a.stop) },
+    ];
+    const rr = a.rr !== null && a.rr !== undefined ? `1 : ${a.rr > 5 ? '5+' : a.rr.toFixed(1)}` : '-';
+    plan = `
+      <div class="ta2-sec-t">Rencana transaksi <span class="ta2-rr ${a.rr !== null && a.rr < 1.5 ? 'neg' : 'pos'}" title="Risk:reward ke Target 1">R:R ${rr}</span></div>
+      <div class="ta2-plan">${rows.map((r) => `<div class="ta2-pr ${r.k}"><span class="l">${r.l}</span><b>${r.v}</b><span class="d">${r.d}</span></div>`).join('')}</div>
+      ${a.rr !== null && a.rr < 1.5 ? '<div class="muted small">Risk:reward kurang menarik; sebaiknya tunggu entry lebih murah.</div>' : ''}`;
+  }
+
+  // Tangga S/R: resistance (atas) > harga > support (bawah)
+  const lvRow = (l, kind) => `<div class="ta2-lv ${kind === 'S' ? 'sup' : 'res'}"><span class="tg">${kind}${l.n}</span><b>${fmt(l.price)}</b><span class="d">${dist(l.price)}</span><span class="n">${l.touches > 1 ? l.touches + 'x tersentuh' : esc(l.note || 'swing baru')}</span></div>`;
+  const res = ta.levels.resistances.map((l, i) => ({ ...l, n: i + 1 })).reverse();
+  const sup = ta.levels.supports.map((l, i) => ({ ...l, n: i + 1 }));
+  const ladder = (res.length || sup.length)
+    ? `<div class="ta2-lad">${res.map((l) => lvRow(l, 'R')).join('')}<div class="ta2-now"><span>Harga</span><b>${fmt(px)}</b></div>${sup.map((l) => lvRow(l, 'S')).join('')}</div>`
     : '<div class="muted small">Tidak ada level terdeteksi</div>';
-  const idx = isIndex(head.symbol);
-  const plan = a.entry && !idx ? `
-    <div class="grid g2">
-      <div class="cell"><span class="l">Area entry</span><b>${fmt(a.entry[0])} – ${fmt(a.entry[1])}</b></div>
-      <div class="cell"><span class="l">Stop loss</span><b class="neg">${fmt(a.stop)}</b></div>
-      <div class="cell"><span class="l">Target 1</span><b class="pos">${fmt(a.tp1)}</b></div>
-      <div class="cell"><span class="l">Target 2</span><b class="pos">${fmt(a.tp2)}</b></div>
-    </div>
-    <div class="muted small">Risk:reward ke Target 1 ≈ <b>${a.rr !== null ? '1 : ' + (a.rr > 5 ? '5+' : a.rr.toFixed(1)) : '-'}</b>${a.rr !== null && a.rr < 1.5 ? ' (kurang menarik, sebaiknya tunggu entry lebih murah)' : ''}</div>` : '';
-  const pats = ta.patterns.length
-    ? ta.patterns.map((p) => `<div class="ta-pat" title="${esc(p.note)}"><span class="badge ${p.bias === 'bull' ? 'b-acc' : p.bias === 'bear' ? 'b-dist' : 'b-neutral'}">${esc(p.name)}</span><span class="ta-pt">${esc(p.short || p.note)}</span></div>`).join('')
-    : '<div class="muted small">Belum ada pola jelas.</div>';
-  const nPos = ta.signals.filter((x) => x.s > 0).length, nNeg = ta.signals.filter((x) => x.s < 0).length;
-  const sig = ta.signals.map((x) => `<span class="ta-c ${x.s > 0 ? 'pos' : x.s < 0 ? 'neg' : 'muted'}" title="${esc(x.text)}"><span class="ta-s">${x.s > 0 ? '▲' : x.s < 0 ? '▼' : '•'}</span>${esc(x.short || x.text)}</span>`).join('');
-  // slope garis: naik / turun / datar. Warna dari sudut pandang pelaku: support naik = bagus, resistance turun = lemah.
+
+  // Trendline + pola
   const slopeOf = (l) => (l.slopePct > 0.035 ? 1 : l.slopePct < -0.035 ? -1 : 0);
   const tl = (l, name) => {
     if (!l) return '';
     const d = slopeOf(l);
-    return `<div class="ta-tl"><span class="l">${name}</span><b class="${d > 0 ? 'pos' : d < 0 ? 'neg' : 'muted'}">${d > 0 ? '↗' : d < 0 ? '↘' : '→'}</b><b>${fmt(l.valueNow)}</b></div>`;
+    return `<div class="ta2-tl"><span class="l">${name}</span><b class="${d > 0 ? 'pos' : d < 0 ? 'neg' : 'muted'}">${d > 0 ? '↗' : d < 0 ? '↘' : '→'}</b><b>${fmt(l.valueNow)}</b></div>`;
   };
   const lines = [tl(ta.lines.upper, 'Resistance'), tl(ta.lines.lower, 'Support')].filter(Boolean);
+  const pats = ta.patterns.length
+    ? ta.patterns.map((p) => `<div class="ta-pat" title="${esc(p.note)}"><span class="badge ${p.bias === 'bull' ? 'b-acc' : p.bias === 'bear' ? 'b-dist' : 'b-neutral'}">${esc(p.name)}</span><span class="ta-pt">${esc(p.short || p.note)}</span></div>`).join('')
+    : '<div class="muted small">Belum ada pola jelas.</div>';
+
+  // Dasar sinyal
+  const nPos = ta.signals.filter((x) => x.s > 0).length, nNeg = ta.signals.filter((x) => x.s < 0).length;
+  const sig = ta.signals.map((x) => `<span class="ta-c ${x.s > 0 ? 'pos' : x.s < 0 ? 'neg' : 'muted'}" title="${esc(x.text)}"><span class="ta-s">${x.s > 0 ? '▲' : x.s < 0 ? '▼' : '•'}</span>${esc(x.short || x.text)}</span>`).join('');
+
+  // Zona (renderZones membawa judulnya sendiri; dibuang karena sudah ada di summary)
+  const zones = renderZones(ta.zones).replace(/<div class="sectitle">[^<]*<\/div>/, '');
+  const sec = (title, body, { open = true, meta = '' } = {}) => `
+    <details class="ta2-d"${open ? ' open' : ''}><summary><span>${title}</span>${meta}</summary><div class="ta2-db">${body}</div></details>`;
 
   box.innerHTML = `
-    <div class="card ta">
-      <div class="ta-head">
-        <div><div class="muted small">Arah trend</div><div class="ta-label ${cls}">${esc(ta.label)}</div></div>
-        <div class="ta-score ${cls}" title="Skor gabungan -100 s/d +100">${ta.score > 0 ? '+' : ''}${ta.score}</div>
+    <div class="card ta ta2">
+      <div class="ta2-hero ${cls}">
+        <div class="ta2-h1">
+          <div><div class="ta2-eyebrow">Arah trend</div><div class="ta2-label">${esc(ta.label)}</div></div>
+          <div class="ta2-score" title="Skor gabungan -100 s/d +100">${sign(ta.score)}</div>
+        </div>
+        <div class="ta2-meter" role="img" aria-label="Skor ${ta.score} dari rentang -100 sampai +100"><i style="left:${(ta.score + 100) / 2}%"></i></div>
+        <div class="ta2-act">
+          <div class="ta2-eyebrow">${idx ? 'Pembacaan teknikal indeks' : 'Aksi yang disarankan'}</div>
+          <div class="ta2-atitle">${esc(a.title)}</div>
+          <div class="ta2-anote">${esc(a.note)}</div>
+        </div>
       </div>
-      <div class="ta-meter"><i style="left:${(ta.score + 100) / 2}%"></i></div>
-      <button type="button" class="primary ta-btn" id="taShare">📤 Bagikan hasil analisa</button>
-      <button type="button" id="taWa" class="wa-btn ta-btn"><img src="icons/whatsapp.svg" alt="" width="18" height="18">Kirim ke WhatsApp</button>
-      <div class="grid g2"><button type="button" class="ghost ta-btn" data-ta-png="save">Unduh PNG</button><button type="button" class="ghost ta-btn" data-ta-png="copy">Salin PNG</button></div>
-      <div id="taShareMsg" class="muted small"></div>
-      <div class="grid g3">${hz('Pendek (MA20)', ta.trends.short)}${hz('Menengah (MA50)', ta.trends.mid)}${hz('Panjang (MA200)', ta.trends.long)}</div>
 
-      <div class="ta-action ${cls}">
-        <div class="muted small">${idx ? 'Pembacaan teknikal indeks' : 'Aksi yang disarankan (teknikal)'}</div>
-        <div class="ta-atitle">${esc(a.title)}</div>
-        <div class="small">${esc(a.note)}</div>
-        ${plan}
-      </div>
-      ${renderZones(ta.zones)}
+      <div class="ta2-hzs">${hz('Pendek · MA20', ta.trends.short)}${hz('Menengah · MA50', ta.trends.mid)}${hz('Panjang · MA200', ta.trends.long)}</div>
+
       ${ta.warnings.length ? `<div class="ta-warn small">${ta.warnings.map((w) => '⚠ ' + esc(w)).join('<br>')}</div>` : ''}
+      ${plan}
 
-      <div class="sectitle">Support &amp; Resistance</div>
-      <div class="grid g2"><div>${lv(ta.levels.resistances, 'R')}</div><div>${lv(ta.levels.supports, 'S')}</div></div>
+      ${zones ? sec('Zona ambil untung &amp; zona beli', zones, { open: false }) : ''}
+      ${sec('Support &amp; resistance', ladder)}
+      ${sec('Trendline &amp; pola', `${lines.length ? `<div class="ta2-tls">${lines.join('')}</div>` : ''}${pats}`)}
+      ${sec('Dasar sinyal', `<div class="ta-chips">${sig}</div>`, { open: false, meta: `<span class="ta-cnt"><b class="pos">▲ ${nPos}</b><b class="neg">▼ ${nNeg}</b></span>` })}
 
-      <div class="sectitle">Trendline &amp; pattern</div>
-      ${lines.length ? `<div class="ta-tls">${lines.join('')}</div>` : ''}
-      ${pats}
-
-      <div class="sectitle ta-sech"><span>Dasar sinyal</span><span class="ta-cnt"><b class="pos">▲ ${nPos}</b><b class="neg">▼ ${nNeg}</b></span></div>
-      <div class="ta-chips">${sig}</div>
+      <div class="ta2-tools">
+        <button type="button" class="primary ta2-tool" id="taShare">📤 Bagikan</button>
+        <button type="button" id="taWa" class="wa-btn ta2-tool"><img src="icons/whatsapp.svg" alt="" width="16" height="16">WhatsApp</button>
+        <button type="button" class="ghost ta2-tool" data-ta-png="save">Unduh PNG</button>
+        <button type="button" class="ghost ta2-tool" data-ta-png="copy">Salin PNG</button>
+      </div>
+      <div id="taShareMsg" class="muted small"></div>
     </div>`;
 }
 

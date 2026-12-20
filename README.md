@@ -42,6 +42,7 @@ Sekali saja: pasang APK pertama yang sudah memuat OTA (2.24.1+), dan kalau belum
 | unduh `blob:` (simpan sesi, PNG chart) | disimpan ke folder **Download** |
 
 ### Onboarding & gerbang login (`extension/lib/onboarding.js`)
+- Tampilan **mobile-first**: satu kolom penuh layar (di layar lebar tetap kolom ponsel di tengah, bukan kartu lanskap), ilustrasi SVG besar, judul + teks pendek, titik langkah dan tombol panah di bawah. Bisa digeser kiri/kanan (atau panah keyboard).
 - Login **hanya** lewat layar onboarding. Selama sesi Stockbit belum valid, layar ini menutupi seluruh aplikasi (konten di belakangnya `inert`). Pengaturan hanya punya status sesi dan tombol **Sign out**.
 - Pengguna baru: 3 langkah (sambutan, fitur, login). Pengguna lama / sesi berakhir / baru Sign out: langsung ke langkah login.
 - Sesi dipantau tiap menit: token hampir habis diperbarui diam-diam (`login:renew`); kalau gagal, atau Stockbit menolak token (401), gerbang muncul lagi.

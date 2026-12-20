@@ -140,6 +140,10 @@
       if (!N) return { ok: false, error: 'Bukan di aplikasi Android.' };
       N.openLogin(); return { ok: true };
     }
+    if (msg?.type === 'session:clear') {   // Sign out: cookie sesi dihapus native (butuh APK >= 2.28.0)
+      try { N?.clearSession?.(); } catch { /* abaikan */ }
+      return { ok: true };
+    }
     if (msg?.type === 'login:renew') {
       if (!N) return { ok: false, error: 'Bukan di aplikasi Android.' };
       await ready;

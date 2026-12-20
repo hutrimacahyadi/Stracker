@@ -66,7 +66,9 @@ class LoginActivity : AppCompatActivity() {
 
         main = newWebView()
         host.addView(main, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        main.loadUrl(intent.getStringExtra("url") ?: Config.LOGIN_URL)
+        // "fresh" = habis Sign out: bersihkan cookie + localStorage Stockbit dulu supaya token lama tidak terbaca lagi.
+        if (intent.getBooleanExtra("fresh", false)) resetSession()
+        else main.loadUrl(intent.getStringExtra("url") ?: Config.LOGIN_URL)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -96,7 +98,7 @@ class LoginActivity : AppCompatActivity() {
             if (h == "stockbit.com" || h.endsWith(".stockbit.com")) {
                 val a = r.requestHeaders["Authorization"] ?: r.requestHeaders["authorization"]
                 val t = a?.let { bearer.find(it)?.groupValues?.get(1) }
-                if (t != null && Jwt.valid(t)) seenToken = t to (Jwt.exp(t) ?: 0L)
+                if (t != null && !resetPending && Jwt.valid(t)) seenToken = t to (Jwt.exp(t) ?: 0L)
             }
             return null
         }
@@ -149,6 +151,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun check() {
+        if (resetPending) return   // sedang membersihkan sesi lama; jangan anggap token lama sebagai login baru
         val url = main.url ?: return
         if (!Config.STOCKBIT_URL.containsMatchIn(url) || Config.LOGIN_PATH.containsMatchIn(url)) return
         main.evaluateJavascript(TokenJs.READ) { raw ->

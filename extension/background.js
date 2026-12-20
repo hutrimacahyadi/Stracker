@@ -144,8 +144,21 @@ async function renewSession(timeoutMs = 25000) {
   return { ok: changed || tokenOk(await get()), changed };
 }
 
+// Sign out: hapus semua cookie sesi Stockbit (termasuk sb_social_access_token yang HttpOnly).
+async function clearSession() {
+  const all = await chrome.cookies.getAll({ domain: 'stockbit.com' });
+  let removed = 0;
+  for (const c of all) {
+    const host = String(c.domain).replace(/^\./, '');
+    if (!/(^|\.)stockbit\.com$/.test(host)) continue;
+    try { await chrome.cookies.remove({ url: `https://${host}${c.path || '/'}`, name: c.name, storeId: c.storeId }); removed++; } catch { /* lewati */ }
+  }
+  return { ok: true, removed };
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg?.type === 'login:open') openLogin(msg.mode).then(reply, (e) => reply({ ok: false, error: String(e?.message || e) }));
+  else if (msg?.type === 'session:clear') clearSession().then(reply, (e) => reply({ ok: false, error: String(e?.message || e) }));
   else if (msg?.type === 'login:renew') renewSession().then(reply, (e) => reply({ ok: false, error: String(e?.message || e) }));
   else return false;
   return true;   // balasan async

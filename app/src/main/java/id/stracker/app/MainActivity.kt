@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import android.widget.Toast
+import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -31,6 +32,7 @@ class MainActivity : AppCompatActivity() {
 
     private val loginLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) {
+            prefs().edit().putBoolean("freshLogin", false).apply()
             val d = r.data
             val o = JSONObject().put("done", true).put("exp", d?.getLongExtra("exp", 0L) ?: 0L)
             d?.getStringExtra("token")?.let { o.put("token", it) }
@@ -131,7 +133,20 @@ class MainActivity : AppCompatActivity() {
         try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (e: Exception) { /* tidak ada browser */ }
     }
 
-    fun startLogin() { loginLauncher.launch(Intent(this, LoginActivity::class.java)) }
+    private fun prefs() = getSharedPreferences("stracker", MODE_PRIVATE)
+
+    /** Sign out: hapus semua cookie WebView. Login berikutnya dibuka "fresh" (localStorage Stockbit ikut dibersihkan). */
+    fun clearSession() {
+        val cm = CookieManager.getInstance()
+        cm.removeAllCookies(null)
+        cm.flush()
+        prefs().edit().putBoolean("freshLogin", true).apply()
+    }
+
+    fun startLogin() {
+        val fresh = prefs().getBoolean("freshLogin", false)
+        loginLauncher.launch(Intent(this, LoginActivity::class.java).putExtra("fresh", fresh))
+    }
 
     fun startRenew(id: String, before: String) {
         SessionRenewer(this, before) { res ->

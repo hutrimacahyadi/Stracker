@@ -30,7 +30,7 @@ import { renderTop } from './lib/pasartop.js';
 import { refreshPasarIndex } from './lib/pasarindex.js';
 import { renderRadar } from './lib/radar.js';
 import { getEmitenMeta, logoUrl } from './lib/emiten.js';
-import { mountLogin } from './lib/login.js';
+import { initOnboarding } from './lib/onboarding.js';
 import { fetchBrokerDays, fetchAvgBandar, buildFlow, flowSvg, zoneOf, FLOW_COLORS } from './lib/brokerflow.js';
 import { fetchFinancials, fetchBalance, deriveRatios, yoy, margins } from './lib/financials.js';
 import { getSearchHist, pushSearchHist, removeSearchHist, clearSearchHist } from './lib/searchhist.js';
@@ -81,7 +81,7 @@ async function refreshToken() {
   }
 }
 chrome.storage.onChanged.addListener((c) => { if (c.stockbitToken) refreshToken(); });
-mountLogin($('#tokenStatus'));   // klik status token = dialog login / kelola akun
+initOnboarding();   // gerbang login: layar onboarding sampai sesi valid; tombol Sign out di Pengaturan
 setInterval(refreshToken, 60000);
 
 /* ---------- Analisis (satu halaman: chart + orderbook + teknikal + target) ---------- */

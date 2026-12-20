@@ -16,7 +16,7 @@ SHIM = ROOT / 'android-shim'
 OUT = ROOT / 'ota-out'
 # Naikkan angka ini HANYA kalau perubahan butuh kode native baru (Kotlin/Bridge/shim). APK lama yang versinya lebih kecil
 # tidak akan mengambil OTA itu; pengguna harus memasang APK baru. Selama hanya UI/logika web yang berubah, biarkan.
-OTA_MIN_APK = 22401
+OTA_MIN_APK = 22800
 
 SKIP = {'background.js', 'content.js', 'manifest.json', 'rules.json', '_metadata', 'README.md', '.DS_Store', '_t.html'}
 

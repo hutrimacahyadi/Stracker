@@ -18,6 +18,8 @@ class Bridge(private val act: MainActivity) {
 
     @JavascriptInterface fun openLogin() = act.runOnUiThread { act.startLogin() }
 
+    @JavascriptInterface fun clearSession() = act.runOnUiThread { act.clearSession() }
+
     @JavascriptInterface fun renew(id: String, before: String) = act.runOnUiThread { act.startRenew(id, before) }
 
     @JavascriptInterface fun getCookies(filter: String): String {

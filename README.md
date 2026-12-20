@@ -41,6 +41,13 @@ Sekali saja: pasang APK pertama yang sudah memuat OTA (2.24.1+), dan kalau belum
 | `chrome.notifications` | notifikasi Android (izin diminta sekali) |
 | unduh `blob:` (simpan sesi, PNG chart) | disimpan ke folder **Download** |
 
+### Onboarding & gerbang login (`extension/lib/onboarding.js`)
+- Login **hanya** lewat layar onboarding. Selama sesi Stockbit belum valid, layar ini menutupi seluruh aplikasi (konten di belakangnya `inert`). Pengaturan hanya punya status sesi dan tombol **Sign out**.
+- Pengguna baru: 3 langkah (sambutan, fitur, login). Pengguna lama / sesi berakhir / baru Sign out: langsung ke langkah login.
+- Sesi dipantau tiap menit: token hampir habis diperbarui diam-diam (`login:renew`); kalau gagal, atau Stockbit menolak token (401), gerbang muncul lagi.
+- Sign out: token ditandai ditolak, lalu `session:clear` menghapus cookie sesi (Android: `Bridge.clearSession()`; Chrome: `background.js`). Login berikutnya di Android dibuka *fresh* (cookie + localStorage Stockbit dibersihkan) supaya akun lama tidak masuk lagi otomatis.
+- `lib/login.js` (dialog login lama + cadangan sesi) tidak dipakai lagi; sengaja tidak dihapus karena `tools/sync_web.py` masih menambalnya.
+
 ### Login Google di WebView (`LoginActivity.kt`)
 Mengikuti pola Omnidex-WebView yang dirujuk di resume:
 - **User-agent Chrome Mobile**: penanda `; wv` dan `Version/x.y` dibuang, header `X-Requested-With` dimatikan. Google menolak login (`disallowed_useragent`) kalau penanda WebView ada.
@@ -59,7 +66,8 @@ Sudah:
 
 ## Yang perlu kamu cek di HP
 1. Build di Actions hijau? Kalau merah, kirim log langkah **Build APK**.
-2. Buka aplikasi → klik pil token → **Login Stockbit** → coba "Masuk dengan Google". Layar login harus menutup sendiri setelah berhasil.
+2. Buka aplikasi → layar **onboarding** muncul → **Masuk dengan Stockbit** → coba "Masuk dengan Google". Layar login harus menutup sendiri setelah berhasil, lalu aplikasi dimuat ulang dan terbuka.
+   - Pengaturan → **Sign out** harus mengembalikan ke layar onboarding, dan login berikutnya harus meminta akun lagi (bukan masuk otomatis dengan akun lama).
 3. Kalau Google tetap menolak (`disallowed_useragent` / "browser tidak aman"): kebijakan Google bisa berubah. Cadangan: simpan sesi terenkripsi dari Stracker desktop, lalu **Pulihkan dari file** di HP.
 4. `LOGIN_URL = https://stockbit.com/login` hanyalah asumsi (juga di ekstensi). Ubah di `Config.kt` kalau salah.
 5. Cookie sesi hasil **Pulihkan dari file** belum teruji diterima Stockbit.

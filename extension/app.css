@@ -1297,9 +1297,7 @@ body.chart-wide .tv #chartBox { height: clamp(420px, 66vh, 620px); }
 }
 
 /* ---------- Login / akun Stockbit ---------- */
-.token { cursor: pointer; border-radius: 999px; padding: 4px 8px; transition: background .12s; }
-.token:hover, .token:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); outline: none; }
-.token.bad::after { content: "· Login"; color: var(--accent); font-weight: 700; }
+.token { border-radius: 999px; padding: 4px 8px; }
 .logindlg { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); padding: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); box-shadow: 0 18px 60px rgba(0, 0, 0, .35); }
 .logindlg::backdrop { background: rgba(0, 0, 0, .5); }
 .ld-head { display: flex; align-items: center; justify-content: space-between; padding: 14px var(--pad); border-bottom: 1px solid var(--border); font-size: 15px; }
@@ -1913,3 +1911,50 @@ body { overflow-x: clip; }
 .chips.mk-phtabs { margin-bottom: 8px; }
 .pl-seg { width: fit-content; }
 .chips:empty { display: none !important; }
+
+/* ---------- Onboarding & gerbang login ---------- */
+html.ob-lock, html.ob-lock body { overflow: hidden; }
+.onboard { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow-y: auto;
+  padding: max(var(--pad), env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right)) max(var(--pad), env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
+  background: radial-gradient(900px 480px at 50% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--bg); }
+.onboard[hidden] { display: none; }
+.ob-splash { display: flex; flex-direction: column; align-items: center; gap: var(--gap-m); text-align: center; }
+.ob-logo { width: 72px; height: 72px; border-radius: 20px; }
+.ob-card { width: min(440px, 100%); display: flex; flex-direction: column; gap: var(--gap-m); margin: auto; }
+.ob-head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+.ob-brand { width: 36px; height: 36px; border-radius: 10px; }
+.ob-skip { background: none; border: 0; color: var(--muted); padding: 8px 4px; font-weight: 600; }
+.ob-skip:hover { color: var(--text); }
+.ob-body { display: flex; flex-direction: column; gap: var(--gap-m); padding: var(--gap) 0 var(--gap-s); animation: obIn .28s ease both; }
+.ob-ico { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.ob-ico svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ob-ico.ob-ok { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.ob-title { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.ob-text { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.ob-feats, .ob-ck { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--gap-m); }
+.ob-feats li { display: flex; gap: 12px; align-items: flex-start; }
+.ob-fi { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--border); color: var(--accent); }
+.ob-fi svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ob-feats b { display: block; font-size: 14px; }
+.ob-feats small { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.ob-ck li { position: relative; padding-left: 26px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.ob-ck li::before { content: ""; position: absolute; left: 2px; top: 4px; width: 12px; height: 7px; border-left: 2px solid var(--good); border-bottom: 2px solid var(--good); transform: rotate(-45deg); }
+.ob-dots { display: flex; gap: 6px; justify-content: center; padding: var(--gap-s) 0; }
+.ob-dots i { width: 6px; height: 6px; border-radius: 999px; background: var(--border); transition: width .2s, background .2s; }
+.ob-dots i.on { width: 20px; background: var(--accent); }
+.ob-msg { min-height: 18px; text-align: center; color: var(--muted); }
+.ob-msg.neg { color: var(--bad); } .ob-msg.pos { color: var(--good); }
+.ob-act { display: flex; }
+button.primary.ob-go { width: 100%; min-height: 48px; border-radius: 12px; font-size: 15px; }
+@keyframes obIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ob-body { animation: none; } .ob-dots i { transition: none; } }
+@media (min-width: 600px) {
+  .ob-card { padding: 28px; border: 1px solid var(--border); border-radius: 20px; background: color-mix(in srgb, var(--card) 70%, var(--bg)); box-shadow: 0 18px 60px rgba(0, 0, 0, .18); }
+}
+
+/* Pengaturan: akun */
+.acc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-m); flex-wrap: wrap; width: 100%; }
+button.ghost.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); }
+button.ghost.danger:hover { border-color: var(--bad); }
+button.ghost.danger.armed { background: var(--bad); border-color: var(--bad); color: #fff; }

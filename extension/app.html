@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="app.css" />
 </head>
 <body>
+  <!-- Onboarding + gerbang login (lib/onboarding.js). Tampil sebagai splash sampai sesi Stockbit diperiksa. -->
+  <div id="onboard" class="onboard" role="dialog" aria-modal="true" aria-label="Stracker"><div class="ob-splash"><img class="ob-logo" src="icons/logo.svg" alt="Stracker" /><div class="muted small"><span class="spin"></span>Memeriksa sesi…</div></div></div>
   <header class="topbar">
     <div class="topbar-in">
       <div class="hd-left">
@@ -596,8 +598,14 @@
     <!-- PENGATURAN -->
     <section id="tab-settings" class="pane">
       <div class="card setcard">
-        <header class="sethd"><span class="st">Token Stockbit</span><span class="sh">Sesi yang dipakai semua data pasar. Ketuk status untuk login atau kelola akun.</span></header>
-        <div class="setbody"><div id="tokenStatus" class="token" role="button" tabindex="0" title="Status token Stockbit"><span class="dot"></span><span id="tokenText">…</span></div></div>
+        <header class="sethd"><span class="st">Akun Stockbit</span><span class="sh">Sesi yang dipakai semua data pasar.</span></header>
+        <div class="setbody">
+          <div class="acc-row">
+            <div id="tokenStatus" class="token"><span class="dot"></span><span id="tokenText">…</span></div>
+            <button type="button" id="signOutBtn" class="ghost danger">Sign out</button>
+          </div>
+          <div class="muted small">Sign out menghapus sesi Stockbit di perangkat ini dan kamu diminta login lagi. Watchlist dan pengaturan tetap tersimpan.</div>
+        </div>
       </div>
 <div class="card setpage" id="hotSettings">
       <div class="sethead"><div class="sethtxt"><span class="st">Pengaturan Hot</span><span class="sh">Sumber, ambang alert, filter, dan notifikasi. Perubahan tersimpan otomatis.</span></div><button type="button" id="hotCfgReset" class="ghost">Kembalikan default</button></div>

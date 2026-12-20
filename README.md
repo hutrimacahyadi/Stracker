@@ -19,6 +19,17 @@ Settings → Secrets and variables → Actions → isi `KEYSTORE_BASE64`, `KEYST
 ## Update isi aplikasi
 Ganti isi `extension/` dengan `stracker/` dari zip terbaru, commit, push. `tools/sync_web.py` menyalin ke `assets/www` dan menerapkan patch Android otomatis. Versi APK diambil dari `extension/manifest.json`. Kalau kode ekstensi berubah sampai teks yang di-patch hilang, build **gagal dengan pesan jelas**.
 
+## Update tanpa pasang ulang (OTA)
+Dua lapis, dipakai bersamaan:
+
+1. **Isi aplikasi (UI/logika web) = otomatis.** Tiap push ke `main`, workflow melampirkan `www.zip` + `www.json` ke rilis **latest**. Aplikasi mengecek `www.json` saat dibuka; kalau lebih baru, mengunduh, memeriksa SHA-256, lalu memakainya pada pembukaan berikutnya (muncul toast "Pembaruan siap"). Tidak ada instal ulang, data lokal aman.
+   - **Naikkan `version` di `extension/manifest.json` tiap update**, kalau tidak OTA dianggap tidak ada yang baru.
+   - Repo harus **publik** (aplikasi mengunduh tanpa login). Repo privat: OTA diam-diam nonaktif.
+   - Kalau perubahan menyentuh Kotlin/`Bridge`/`android-shim`, naikkan `OTA_MIN_APK` di `tools/sync_web.py` ke versionCode baru. APK lama akan melewati OTA itu dan butuh APK baru.
+2. **Perubahan native (Kotlin) = tetap APK**, tapi bisa menimpa versi lama tanpa uninstall **asalkan keystore tetap** (bagian "Tanda tangan" di atas). Tanpa keystore, tiap build memakai kunci acak dan harus uninstall.
+
+Sekali saja: pasang APK pertama yang sudah memuat OTA (2.24.1+), dan kalau belum, isi secret keystore dulu. Setelah itu update web tidak perlu pasang apa pun.
+
 ## Cara kerja
 | Di ekstensi | Di Android |
 |---|---|

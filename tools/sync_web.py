@@ -7,12 +7,16 @@ mengganti isi extension/ dengan stracker.zip terbaru lalu push; patch di bawah d
 Setiap patch memakai assert: kalau kode ekstensi berubah sehingga teks yang dicari hilang, build gagal
 dengan pesan jelas (bukan diam-diam menghasilkan APK yang rusak).
 """
-import json, pathlib, re, shutil, sys
+import hashlib, json, os, pathlib, re, shutil, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXT = ROOT / 'extension'
 WWW = ROOT / 'app/src/main/assets/www'
 SHIM = ROOT / 'android-shim'
+OUT = ROOT / 'ota-out'
+# Naikkan angka ini HANYA kalau perubahan butuh kode native baru (Kotlin/Bridge/shim). APK lama yang versinya lebih kecil
+# tidak akan mengambil OTA itu; pengguna harus memasang APK baru. Selama hanya UI/logika web yang berubah, biarkan.
+OTA_MIN_APK = 22401
 
 SKIP = {'background.js', 'content.js', 'manifest.json', 'rules.json', '_metadata', 'README.md', '.DS_Store', '_t.html'}
 
@@ -47,6 +51,21 @@ def main():
     # Tombol "Login lewat tab Chrome" tidak berarti di Android (satu-satunya jalur: WebView); disembunyikan, handler tetap ada.
     patch(login, 'id="ldTab" title=', 'id="ldTab" style="display:none" title=')
     patch(login, 'Login Google berjalan normal di popup Chrome.', 'Login Google berjalan di WebView dengan user-agent Chrome.')
+
+    vcode = a * 10000 + b * 100 + c
+    (WWW / 'www_version.txt').write_text(str(vcode))
+    # alamat OTA: rilis "latest" repo ini (di GitHub Actions GITHUB_REPOSITORY terisi otomatis; lokal kosong = OTA nonaktif)
+    repo = os.environ.get('GITHUB_REPOSITORY', '').strip()
+    (ROOT / 'app/src/main/assets/ota_base.txt').write_text(f'https://github.com/{repo}/releases/download/latest' if repo else '')
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    zp = OUT / 'www.zip'
+    with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(WWW.rglob('*')):
+            if p.is_file():
+                z.write(p, p.relative_to(WWW).as_posix())
+    (OUT / 'www.json').write_text(json.dumps({'version': vcode, 'minApk': OTA_MIN_APK, 'sha256': hashlib.sha256(zp.read_bytes()).hexdigest()}))
 
     n = sum(1 for p in WWW.rglob('*') if p.is_file())
     print(f'OK: Stracker {ver} -> {WWW.relative_to(ROOT)} ({n} file), versionCode={a * 10000 + b * 100 + c}')

@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
+import android.widget.Toast
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -45,6 +46,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        OtaUpdater.prune(this)
         assetServer = AssetServer(this)
         web = WebView(this)
         setContentView(web)
@@ -106,6 +108,9 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() { finish() }
         })
         web.loadUrl(Config.APP_URL)
+        OtaUpdater.check(this) { ver ->
+            runOnUiThread { Toast.makeText(this, "Pembaruan ($ver) siap. Tutup lalu buka lagi aplikasi.", Toast.LENGTH_LONG).show() }
+        }
         askNotificationOnce()
     }
 

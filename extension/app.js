@@ -2656,14 +2656,6 @@ function renderTradeBook(cfg, last) {
 $('#bigTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-big]'); if (!b) return; bigTab = b.dataset.big; renderHot(); });
 $('#tbMore').addEventListener('click', () => { tbShown += HOT_STEP; renderHot(); });
 for (const id of ['#bigList', '#tbList']) $(id).addEventListener('click', (e) => { const r = e.target.closest('[data-s]'); if (r) openSymbol(r.dataset.s); });
-$('#hotTbOn').addEventListener('change', (e) => setHotCfg({ tbOn: e.target.checked }));
-$('#hotRtOn').addEventListener('change', (e) => setHotCfg({ rtOn: e.target.checked }));
-$('#hotTbBuy').addEventListener('change', (e) => setHotCfg({ tbBuyPct: numOr(e.target.value, 50, 95, 55) }));
-$('#hotTbStreak').addEventListener('change', (e) => setHotCfg({ tbMinStreak: Math.round(numOr(e.target.value, 2, 6, 3)) }));
-$('#hotTbSlot').addEventListener('change', (e) => setHotCfg({ tbSlotMin: Math.round(numOr(e.target.value, 1, 15, 5)) }));
-$('#hotTbMin').addEventListener('change', (e) => setHotCfg({ tbMinValue: numOr(e.target.value, 0, 1e5, 50) }));
-$('#hotTbBig').addEventListener('change', (e) => setHotCfg({ tbBigValue: numOr(e.target.value, 10, 1e5, 100) }));
-$('#hotTbBigMin').addEventListener('change', (e) => setHotCfg({ tbBigMin: Math.round(numOr(e.target.value, 1, 60, 15)) }));
 
 /* ---------- HAKA/HAKI beruntun (akumulasi vs distribusi): running trade asli kalau ada, selain itu perkiraan candle ---------- */
 let flowTab = 'all', flowShown = HOT_STEP;
@@ -2696,11 +2688,6 @@ function renderFlow(cfg, last) {
 $('#flowTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-flow]'); if (!b) return; flowTab = b.dataset.flow; flowShown = HOT_STEP; renderHot(); });
 $('#flowMore').addEventListener('click', () => { flowShown += HOT_STEP; renderHot(); });
 $('#flowList').addEventListener('click', (e) => { const r = e.target.closest('[data-s]'); if (r) openSymbol(r.dataset.s); });
-$('#hotFlowMin').addEventListener('change', (e) => setHotCfg({ flowMin: Math.round(numOr(e.target.value, 3, 60, 15)) }));
-$('#hotFlowPct').addEventListener('change', (e) => setHotCfg({ flowBuyPct: numOr(e.target.value, 55, 95, 65) }));
-$('#hotFlowRun').addEventListener('change', (e) => setHotCfg({ flowMinRun: Math.round(numOr(e.target.value, 2, 30, 4)) }));
-$('#hotFlowVal').addEventListener('change', (e) => setHotCfg({ flowMinValue: numOr(e.target.value, 0, 1e5, 300) }));
-$('#hotFlowAlert').addEventListener('change', (e) => setHotCfg({ flowAlert: e.target.checked }));
 
 // Pantauan support: saham yang sudah masuk area support (otomatis) dan terus dipantau tiap scan; keluar sendiri kalau support jebol.
 let swShown = HOT_STEP;
@@ -2904,14 +2891,9 @@ async function renderHot() {
   setVal('#hotFadeTk', cfg.fadeTk);
   setVal('#hotStopTk', cfg.stopTk); setVal('#hotRR', cfg.rr); setVal('#hotFee', cfg.feePct); setVal('#hotRisk', cfg.riskRp);
   setVal('#hotVolMult', cfg.volMult); setVal('#hotVolMin', cfg.volMinValue);
-  setVal('#hotMktMax', cfg.mktMaxPct);
   setVal('#hotSupNear', cfg.supNearPct); setVal('#hotSupBounce', cfg.supBouncePct); setVal('#hotSupDays', cfg.supDays); $('#hotSupMkt').checked = cfg.supUseMarket; $('#hotSupBg').checked = cfg.supBg; $('#hotSupWatch').checked = cfg.supWatchAuto; setVal('#hotSupBreak', cfg.supBreakPct); $('#hotSupAlertNear').checked = cfg.supAlertNear;
-  $('#hotUseLiq').checked = cfg.useLiq; $('#hotLiqCfg').hidden = !cfg.useLiq;
-  setVal('#hotLiqMin', cfg.liqMinValue); setVal('#hotLiqActive', cfg.liqMinActive); setVal('#hotMaxSpread', cfg.maxSpreadTk); setVal('#hotMinPrice', cfg.minPrice);
   $('#hotUseWhale').checked = cfg.useWhale; $('#hotWhaleCfg').hidden = !cfg.useWhale; setVal('#hotWhaleMin', cfg.whaleMinValue);
   $('#hotUseVol').checked = cfg.useVol; $('#hotUseDump').checked = cfg.useDump; $('#hotVolCfg').hidden = !(cfg.useVol || cfg.useDump);
-  $('#hotUseWl').checked = cfg.useWatchlist; $('#hotUseMkt').checked = cfg.useMarket; $('#hotUseLoser').checked = cfg.useLoser;
-  $('#hotMktHours').checked = cfg.onlyMarketHours; $('#hotNotify').checked = cfg.notify;
 
   const s = st.hotStatus;
   const upd = s?.at ? new Date(s.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.') : null;
@@ -2924,8 +2906,6 @@ async function renderHot() {
 
   renderTradeBook(cfg, st.hotLast);
   renderFlow(cfg, st.hotLast);
-  setVal('#hotFlowMin', cfg.flowMin); setVal('#hotFlowPct', cfg.flowBuyPct); setVal('#hotFlowRun', cfg.flowMinRun); setVal('#hotFlowVal', cfg.flowMinValue); $('#hotFlowAlert').checked = cfg.flowAlert;
-  setVal('#hotTbBuy', cfg.tbBuyPct); setVal('#hotTbStreak', cfg.tbMinStreak); setVal('#hotTbSlot', cfg.tbSlotMin); setVal('#hotTbMin', cfg.tbMinValue); setVal('#hotTbBig', cfg.tbBigValue); setVal('#hotTbBigMin', cfg.tbBigMin); $('#hotTbOn').checked = cfg.tbOn; $('#hotRtOn').checked = cfg.rtOn;
   renderWatch(cfg, st);
   renderSupport(cfg, st).catch((e) => { $('#supList').innerHTML = `<div class="err">${esc(e.message || String(e))}</div>`; });
   renderMarket(cfg, st.hotLast);
@@ -3027,7 +3007,6 @@ $('#hotStopTk').addEventListener('change', (e) => setHotCfg({ stopTk: Math.round
 $('#hotRR').addEventListener('change', (e) => setHotCfg({ rr: numOr(e.target.value, 1, 5, 1.5) }));
 $('#hotFee').addEventListener('change', (e) => setHotCfg({ feePct: numOr(e.target.value, 0, 2, 0.4) }));
 $('#hotRisk').addEventListener('change', (e) => setHotCfg({ riskRp: numOr(e.target.value, 0, 1e9, 0) }));
-$('#hotMktMax').addEventListener('change', (e) => setHotCfg({ mktMaxPct: numOr(e.target.value, 0, 50, 0) }));
 $('#swMore').addEventListener('click', () => { swShown += HOT_STEP; renderHot(); });
 $('#supScan').addEventListener('click', supScan);
 $('#supMore').addEventListener('click', () => { supShown += HOT_STEP; renderHot(); });
@@ -3051,15 +3030,11 @@ $('#mktTabs').addEventListener('click', (e) => {
   mktTab = b.dataset.mkt; mktShown = HOT_STEP; renderHot();
 });
 $('#hotVolMult').addEventListener('change', (e) => setHotCfg({ volMult: numOr(e.target.value, 2, 50, 5) }));
-$('#hotLiqMin').addEventListener('change', (e) => setHotCfg({ liqMinValue: numOr(e.target.value, 0, 1000000, 1000) }));
-$('#hotLiqActive').addEventListener('change', (e) => setHotCfg({ liqMinActive: numOr(e.target.value, 0, 100, 50) }));
-$('#hotMaxSpread').addEventListener('change', (e) => setHotCfg({ maxSpreadTk: numOr(e.target.value, 1, 20, 4) }));
-$('#hotMinPrice').addEventListener('change', (e) => setHotCfg({ minPrice: numOr(e.target.value, 1, 10000, 50) }));
 $('#hotWhaleMin').addEventListener('change', (e) => setHotCfg({ whaleMinValue: numOr(e.target.value, 50, 100000, 500) }));
 $('#hotVolMin').addEventListener('change', (e) => setHotCfg({ volMinValue: numOr(e.target.value, 10, 100000, 100) }));
 $('#hotMinPct').addEventListener('change', (e) => setHotCfg({ minPct: numOr(e.target.value, 0.5, 50, 5) }));
 $('#hotJumpPct').addEventListener('change', (e) => setHotCfg({ jumpPct: numOr(e.target.value, 0.2, 20, 1.5) }));
-[['#hotUseLiq', 'useLiq'], ['#hotUseWhale', 'useWhale'], ['#hotUseVol', 'useVol'], ['#hotUseDump', 'useDump'], ['#hotUseLoser', 'useLoser'], ['#hotUseWl', 'useWatchlist'], ['#hotUseMkt', 'useMarket'], ['#hotMktHours', 'onlyMarketHours'], ['#hotNotify', 'notify']]
+[['#hotUseWhale', 'useWhale'], ['#hotUseVol', 'useVol'], ['#hotUseDump', 'useDump']]
   .forEach(([id, key]) => $(id).addEventListener('change', (e) => setHotCfg({ [key]: e.target.checked })));
 $('#tab-hot').addEventListener('click', async (e) => {
   const sw = e.target.closest('[data-swdel]');

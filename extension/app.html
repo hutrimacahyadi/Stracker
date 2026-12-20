@@ -297,10 +297,8 @@
       <section class="mi" id="mkIdx" aria-label="IHSG">
         <div class="mi-top">
           <div class="mi-id"><span class="mi-flag" aria-hidden="true"></span><b>IHSG</b><span class="mi-st" id="miStatus"></span></div>
-          <button type="button" id="mkAuto" class="chip" data-tip="Refresh otomatis saat bursa buka dan tab Pasar aktif. Klik untuk menjeda.">● Live</button>
         </div>
         <div id="miBody"><div class="muted small"><span class="spin"></span>Memuat IHSG…</div></div>
-        <button type="button" class="ghost mi-go" data-mi-go>Buka analisis IHSG ›</button>
       </section>
       <div id="mkTop" class="mk-topstrip"></div>
       <section class="mk-flow" data-view="big">
@@ -319,13 +317,11 @@
         <div class="mk-fbody">
           <div class="mk-views">
             <div class="rtcard mk-view" data-mkv="big">
-              <div class="rt-h">
-                <div class="chips" id="mkBigSide"><button type="button" class="chip active" data-mk-big="buy">HAKA besar</button><button type="button" class="chip" data-mk-big="sell">HAKI besar</button></div>
-                <div class="mk-bigctl">
-                  <label class="mk-min" data-tip="Nominal minimum per transaksi (juta rupiah). Ketik angka sendiri atau pilih dari daftar."><span>≥ Rp</span><input id="mkBigMin" type="number" min="1" step="5" value="20" list="mkBigPre" /><span>jt</span></label>
-                  <datalist id="mkBigPre"><option value="10"><option value="20"><option value="50"><option value="100"><option value="500"></datalist>
-                  <button type="button" id="mkBigAlert" class="chip" data-tip="Notifikasi desktop saat ada HAKA besar baru di atas nominal ini (hanya selama tab Pasar terbuka).">🔔 Alert</button>
-                </div>
+              <div class="mk-bighead">
+                <div class="mk-seg mk-bigseg" id="mkBigSide" role="group" aria-label="Sisi transaksi"><button type="button" class="active" data-mk-big="buy">HAKA</button><button type="button" data-mk-big="sell">HAKI</button></div>
+                <label class="mk-min" data-tip="Nominal minimum per transaksi (juta rupiah). Ketik angka sendiri atau pilih dari daftar."><span>≥ Rp</span><input id="mkBigMin" type="number" min="1" step="5" value="20" list="mkBigPre" /><span>jt</span></label>
+                <datalist id="mkBigPre"><option value="10"><option value="20"><option value="50"><option value="100"><option value="500"></datalist>
+                <span id="mkBigSum" class="mk-bigsum" title="Semua saham, 15 menit terakhir"></span>
               </div>
               <div id="mkBig" class="rt-b"></div>
             </div>

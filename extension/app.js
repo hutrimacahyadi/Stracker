@@ -1397,6 +1397,7 @@ const mkMatch = (code) => !mkv.code.trim() || code.includes(mkv.code.trim().toUp
 
 function renderMkAuto() {
   const b = $('#mkAuto');
+  if (!b) return;
   const label = !mkv.on ? '⏸ Jeda' : mkv.state === 'error' ? '⚠ Coba lagi' : mkv.state === 'closed' ? '○ Live' : '● Live';
   b.textContent = label; b.classList.toggle('active', mkv.on); b.classList.toggle('live', mkv.on && mkv.state === 'run');
 }
@@ -1456,11 +1457,17 @@ function renderPasar() {
   const cnt = new Map(); for (const r of big) cnt.set(r.code, (cnt.get(r.code) || 0) + 1);
   const phOf = new Map((ph?.items || []).map((x) => [x.code, x.phase]));
   const bshown = mkv.bigAll ? big.slice(0, 200) : big.slice(0, 10);
-  $('#mkBig').innerHTML = `<div class="mk-sum"><span class="muted">Semua saham · 15 menit terakhir</span><span class="${mkv.bigSide === 'buy' ? 'pos' : 'neg'}">${big.length}× · ${esc(rpId(sum))}</span></div>`
-    + (big.length ? `<div class="mk-big h"><span>Waktu</span><span>Kode</span><span>Fase</span><span>Lot</span><span>Nilai</span></div><div class="${mkv.bigAll ? 'mk-bigscroll' : ''}">`
-      + bshown.map((r) => { const p = phOf.get(r.code); return `<div class="mk-big${r.fresh ? ' fresh' : ''}"><span class="t">${esc(r.time)}</span><span><b class="c" data-mk-sym="${esc(r.code)}">${esc(r.code)}</b>${cnt.get(r.code) > 1 ? ` <em class="mk-x">${cnt.get(r.code)}×</em>` : ''}${r.fresh ? ' <em class="mk-new">baru</em>' : ''}</span><span class="ph">${p ? phDot(p) : ''}</span><span>${nfId(r.lot)}</span><b class="${r.side === 'buy' ? 'pos' : 'neg'}">${esc(rpId(r.value))}</b></div>`; }).join('') + '</div>'
+  const sumEl = $('#mkBigSum');
+  sumEl.className = `mk-bigsum ${mkv.bigSide === 'buy' ? 'pos' : 'neg'}`;
+  sumEl.textContent = `${big.length}× · ${rpId(sum)}`;
+  $('#mkBig').innerHTML = big.length
+    ? `<div class="${mkv.bigAll ? 'mk-bigscroll' : ''}">`
+      + bshown.map((r) => {
+        const p = phOf.get(r.code), x = cnt.get(r.code);
+        return `<div class="mk-big${r.fresh ? ' fresh' : ''}"><span class="t">${esc(r.time)}</span><span class="cd">${p ? `<i class="pd" style="background:${PHASES[p].color}" title="${esc(PHASES[p].label)}"></i>` : ''}<b class="c" data-mk-sym="${esc(r.code)}">${esc(r.code)}</b>${x > 1 ? `<em class="mk-x">${x}×</em>` : ''}${r.fresh ? '<em class="mk-new">baru</em>' : ''}</span><span class="lt">${nfId(r.lot)}</span><b class="${r.side === 'buy' ? 'pos' : 'neg'}">${esc(rpId(r.value))}</b></div>`;
+      }).join('') + '</div>'
       + (big.length > 10 ? `<button type="button" class="chip mk-more" data-mk-bigall>${mkv.bigAll ? 'Ringkas' : `Tampilkan ${big.length - 10} lainnya`}</button>` : '')
-      : `<div class="muted small">Belum ada transaksi di atas ambang ini.</div>`);
+    : '<div class="muted small">Belum ada transaksi di atas ambang ini.</div>';
 
   renderMkDetail();
 }
@@ -1613,19 +1620,6 @@ function renderMkDetail() {
     </div>`;
 }
 
-/* ----- alert HAKA besar ----- */
-function mkAlertCheck() {
-  if (!mkv.alertOn) return;
-  const t = mkv.t, base = mkv.alertTn;
-  const hits = t.rows.filter((r) => r.tn > base && r.board === 'RG' && r.side === 'buy' && r.value >= mkv.bigMin).slice(0, 3);
-  mkv.alertTn = t.maxTn;
-  for (const r of hits) {
-    try {
-      chrome.notifications.create(`mk-${r.tn}`, { type: 'basic', iconUrl: 'icons/icon128.png', priority: 1, title: `🟢 HAKA besar ${r.code}`, message: `${nfId(r.lot)} lot @ ${nfId(r.price)} · ${rpId(r.value)} · ${r.time} WIB` });
-    } catch { /* izin notifikasi tidak ada */ }
-  }
-}
-
 // Terkumpul: saham yang pernah masuk Incar/Awasi hari ini (disimpan, direset tiap hari)
 const wibToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 async function mkSaveLog() {
@@ -1695,7 +1689,6 @@ async function mkStep() {
     await mkSimpan(!buka);
     mkv.ph = buildPhases(mkv.t, mkv.phPrev, Date.now()); mkv.phPrev = mkv.ph.prev;
     await mkSaveLog();
-    if (buka) mkAlertCheck();
     mkv.err = ''; mkv.fails = 0; ok = true;
   } catch (e) {
     if (e instanceof TokenError) { mkv.err = e.message; refreshToken(); }
@@ -1707,7 +1700,11 @@ async function mkStep() {
   } finally { mkv.busy = false; }
   if (ok && mkv.mode === 'all') mkv.note = '';
   renderPasar();
-  if (mkv.fails >= 5) { mkv.state = 'error'; renderMkAuto(); return; }
+  if (mkv.fails >= 5) {
+    mkv.state = 'error'; renderMkAuto();
+    setTimeout(() => { if (mkv.state === 'error') { mkv.fails = 0; mkv.state = 'idle'; mkSchedule(0); } }, 30000);   // tanpa tombol Live: coba lagi sendiri
+    return;
+  }
   mkSchedule(mkv.fails ? Math.max(1000, liveCfg.ms) * 2 ** Math.min(mkv.fails, 4) : Math.max(50, liveCfg.ms));
 }
 function mkSchedule(delay) { if (mkv.busy) return; clearTimeout(mkv.timer); mkv.timer = null; if (!mkv.on || mkv.state === 'error') return; mkv.timer = setTimeout(mkStep, delay); }
@@ -1715,10 +1712,6 @@ if (document.querySelector('.tab.active')?.dataset.tab === 'pasar') refreshPasar
 function mkWake(delay = 0) { if (!mkv.on || mkv.state === 'error') return; mkLoadHot().then(renderPasar); mkSchedule(delay); }
 
 const mkSet = (sel, attr, val) => document.querySelectorAll(sel).forEach((b) => b.classList.toggle('active', b.getAttribute(attr) === String(val)));
-$('#mkAuto').addEventListener('click', () => {
-  if (mkv.state === 'error') { mkv.on = true; mkv.fails = 0; mkv.state = 'idle'; } else mkv.on = !mkv.on;
-  clearTimeout(mkv.timer); mkv.timer = null; renderMkAuto(); if (mkv.on) mkSchedule(0);
-});
 $('#tab-pasar').addEventListener('click', (e) => {
   const g = (s) => e.target.closest(s);
   let el0;
@@ -1727,7 +1720,6 @@ $('#tab-pasar').addEventListener('click', (e) => {
   if ((el0 = g('[data-mk-goph]'))) { mkv.phTab = el0.dataset.mkGoph; mkv.phAll = false; mkSetView('phase'); return renderPasar(); }
   if (g('[data-mk-open]')) { const c = mkv.dcode; closeMkDetail(); return openSymbol(c); }
   if (g('[data-mk-brk]')) return loadMkBroker(mkv.dcode);
-  if (g('[data-mi-go]')) { $('#idxBtn').click(); return showTab('analisis'); }
   let el;
   if ((el = g('[data-mk-sym]'))) return openMkDetail(el.dataset.mkSym);
   if ((el = g('[data-mk-side]'))) { mkv.side = el.dataset.mkSide; mkSet('[data-mk-side]', 'data-mk-side', mkv.side); return renderPasar(); }
@@ -1740,13 +1732,8 @@ $('#tab-pasar').addEventListener('click', (e) => {
   if (g('[data-mk-tball]')) { mkv.tbAll = !mkv.tbAll; return renderPasar(); }
   if (g('[data-mk-bigall]')) { mkv.bigAll = !mkv.bigAll; return renderPasar(); }
   if ((el = g('[data-mk-big]'))) { mkv.bigSide = el.dataset.mkBig; mkv.bigAll = false; mkSet('[data-mk-big]', 'data-mk-big', mkv.bigSide); return renderPasar(); }
-  if (g('#mkBigAlert')) {
-    mkv.alertOn = !mkv.alertOn; mkv.alertTn = mkv.t.maxTn;
-    $('#mkBigAlert').classList.toggle('active', mkv.alertOn);
-    if (mkv.alertOn) { try { Notification?.requestPermission?.(); } catch { /* abaikan */ } }
-  }
 });
-$('#mkBigMin').addEventListener('input', (e) => { const v = Number(e.target.value); if (v > 0) { mkv.bigMin = v * 1e6; mkv.alertTn = mkv.t.maxTn; renderPasar(); } });
+$('#mkBigMin').addEventListener('input', (e) => { const v = Number(e.target.value); if (v > 0) { mkv.bigMin = v * 1e6; renderPasar(); } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mkv.dcode) closeMkDetail(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && activeTab() === 'pasar') mkWake(300); });
 chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.hotLast && activeTab() === 'pasar') mkLoadHot().then(renderPasar); });

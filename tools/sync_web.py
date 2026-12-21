@@ -33,7 +33,11 @@ def main():
     man = json.loads((EXT / 'manifest.json').read_text(encoding='utf-8'))
     ver = man['version']
     a, b, c = (int(x) for x in ver.split('.')[:3])
-    (ROOT / 'app/version.properties').write_text(f'versionName={ver}\nversionCode={a * 10000 + b * 100 + c}\n')
+    # Di GitHub Actions angka terakhir = nomor build, jadi versi naik sendiri. a.b tetap diatur di manifest.json.
+    c = int(os.environ.get('GITHUB_RUN_NUMBER') or c)
+    ver = f'{a}.{b}.{c}'
+    vcode = a * 10_000_000 + b * 100_000 + c
+    (ROOT / 'app/version.properties').write_text(f'versionName={ver}\nversionCode={vcode}\n')
 
     if WWW.exists():
         shutil.rmtree(WWW)
@@ -52,7 +56,6 @@ def main():
     patch(login, 'id="ldTab" title=', 'id="ldTab" style="display:none" title=')
     patch(login, 'Login Google berjalan normal di popup Chrome.', 'Login Google berjalan di WebView dengan user-agent Chrome.')
 
-    vcode = a * 10000 + b * 100 + c
     (WWW / 'www_version.txt').write_text(str(vcode))
     # alamat OTA: rilis "latest" repo ini (di GitHub Actions GITHUB_REPOSITORY terisi otomatis; lokal kosong = OTA nonaktif)
     repo = os.environ.get('GITHUB_REPOSITORY', '').strip()
@@ -68,7 +71,7 @@ def main():
     (OUT / 'www.json').write_text(json.dumps({'version': vcode, 'minApk': OTA_MIN_APK, 'sha256': hashlib.sha256(zp.read_bytes()).hexdigest()}))
 
     n = sum(1 for p in WWW.rglob('*') if p.is_file())
-    print(f'OK: Stracker {ver} -> {WWW.relative_to(ROOT)} ({n} file), versionCode={a * 10000 + b * 100 + c}')
+    print(f'OK: Stracker {ver} -> {WWW.relative_to(ROOT)} ({n} file), versionCode={vcode}')
 
 
 main()

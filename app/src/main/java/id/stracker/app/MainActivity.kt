@@ -170,4 +170,8 @@ class MainActivity : AppCompatActivity() {
         web.destroy()
         super.onDestroy()
     }
+
+    fun sendUpdateStatus(json: String) {
+        web.evaluateJavascript("window.dispatchEvent(new CustomEvent('st-update',{detail:$json}))", null)
+    }
 }

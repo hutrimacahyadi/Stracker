@@ -55,32 +55,50 @@ object OtaUpdater {
 
     /** Cek di thread latar. onReady(versi) dipanggil dari thread latar setelah pembaruan siap dipakai pada pembukaan berikutnya. */
     fun check(ctx: Context, onReady: (Int) -> Unit) {
-        val base = baseUrl(ctx) ?: return          // repo belum dikonfigurasi: OTA nonaktif
         Thread {
             try {
-                val meta = JSONObject(httpText("$base/www.json"))
-                val ver = meta.getInt("version")
-                if (ver <= maxOf(bundledVersion(ctx), activeVersion(ctx))) return@Thread
-                val apk = PackageInfoCompat.getLongVersionCode(ctx.packageManager.getPackageInfo(ctx.packageName, 0))
-                if (meta.optLong("minApk", 0L) > apk) return@Thread   // butuh cangkang native yang lebih baru: harus pasang APK
-
-                val zip = File(ctx.cacheDir, "www-$ver.zip")
-                download("$base/www.zip", zip)
-                if (sha256(zip) != meta.getString("sha256").lowercase()) { zip.delete(); return@Thread }
-
-                val r = root(ctx)
-                val tmp = File(r, "tmp-$ver").also { it.deleteRecursively(); it.mkdirs() }
-                unzip(zip, tmp); zip.delete()
-                if (!File(tmp, "app.html").exists()) { tmp.deleteRecursively(); return@Thread }
-
-                val dest = File(r, "v$ver").also { it.deleteRecursively() }
-                if (!tmp.renameTo(dest)) { tmp.deleteRecursively(); return@Thread }
-                val mark = File(r, "current.txt.new").also { it.writeText("v$ver") }
-                if (mark.renameTo(currentFile(ctx))) onReady(ver) else mark.delete()
+                val r = sync(ctx)
+                if (r.optBoolean("fresh")) onReady(r.getInt("latest"))
             } catch (e: Exception) {
                 // offline / GitHub tidak terjangkau / berkas rusak: diam saja, dicoba lagi saat aplikasi dibuka berikutnya
             }
         }.start()
+    }
+
+    /** Untuk tombol "Cek pembaruan": selalu memberi jawaban. state = ok | apk | off | error. */
+    fun query(ctx: Context, done: (JSONObject) -> Unit) {
+        Thread {
+            done(try { sync(ctx) } catch (e: Exception) { JSONObject().put("state", "error") })
+        }.start()
+    }
+
+    private fun releasePage(base: String) = base.replace("/releases/download/", "/releases/tag/")
+
+    /** Baca www.json lalu unduh bila lebih baru. Synchronized: cek otomatis dan tombol tidak boleh mengunduh bersamaan. */
+    @Synchronized
+    private fun sync(ctx: Context): JSONObject {
+        val base = baseUrl(ctx) ?: return JSONObject().put("state", "off")   // repo belum dikonfigurasi: OTA nonaktif
+        val meta = JSONObject(httpText("$base/www.json"))
+        val ver = meta.getInt("version")
+        val res = JSONObject().put("state", "ok").put("latest", ver).put("page", releasePage(base))
+        if (ver <= maxOf(bundledVersion(ctx), activeVersion(ctx))) return res
+        val apk = PackageInfoCompat.getLongVersionCode(ctx.packageManager.getPackageInfo(ctx.packageName, 0))
+        if (meta.optLong("minApk", 0L) > apk) return res.put("state", "apk")   // butuh cangkang native yang lebih baru
+
+        val zip = File(ctx.cacheDir, "www-$ver.zip")
+        download("$base/www.zip", zip)
+        if (sha256(zip) != meta.getString("sha256").lowercase()) { zip.delete(); error("sha256 tidak cocok") }
+
+        val r = root(ctx)
+        val tmp = File(r, "tmp-$ver").also { it.deleteRecursively(); it.mkdirs() }
+        unzip(zip, tmp); zip.delete()
+        if (!File(tmp, "app.html").exists()) { tmp.deleteRecursively(); error("isi zip tidak lengkap") }
+
+        val dest = File(r, "v$ver").also { it.deleteRecursively() }
+        if (!tmp.renameTo(dest)) { tmp.deleteRecursively(); error("gagal memasang") }
+        val mark = File(r, "current.txt.new").also { it.writeText("v$ver") }
+        if (!mark.renameTo(currentFile(ctx))) { mark.delete(); error("gagal mengaktifkan") }
+        return res.put("fresh", true)
     }
 
     private fun open(url: String): HttpURLConnection =

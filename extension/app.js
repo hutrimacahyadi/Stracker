@@ -3362,3 +3362,36 @@ async function listTick({ force = false } = {}) {
 }
 setInterval(listTick, LIST_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) listTick(); });
+
+/* ---------- Pengaturan: pembaruan aplikasi (hanya di Android) ---------- */
+(() => {
+  const N = window.StrackerNative;
+  if (!N) return;
+  const ver = chrome.runtime.getManifest().version || '';
+  const code = (v) => { const [a, b, c] = v.split('.').map(Number); return a * 10000000 + b * 100000 + c; };
+  const name = (n) => `${Math.floor(n / 10000000)}.${Math.floor(n / 100000) % 100}.${n % 100000}`;
+  const btn = $('#updBtn'), go = $('#updGo'), msg = $('#updMsg');
+  let action = null, timer = 0;
+  $('#updCard').hidden = false;
+  $('#updVer').textContent = `Versi terpasang ${ver}`;
+  const offer = (text, label, fn) => { msg.textContent = text; go.textContent = label; go.hidden = false; action = fn; };
+  // APK lama belum punya checkUpdate: arahkan pasang APK baru
+  if (!N.checkUpdate) { msg.textContent = 'Pasang APK terbaru untuk memakai fitur ini.'; btn.hidden = true; return; }
+  function check() {
+    btn.disabled = true; go.hidden = true; msg.textContent = 'Memeriksa…';
+    clearTimeout(timer);
+    timer = setTimeout(() => { btn.disabled = false; msg.textContent = 'Belum ada jawaban. Coba lagi.'; }, 60000);
+    N.checkUpdate();
+  }
+  window.addEventListener('st-update', ({ detail: r }) => {
+    clearTimeout(timer); btn.disabled = false;
+    if (r.state === 'off') msg.textContent = 'Build ini tidak terhubung ke GitHub.';
+    else if (r.state === 'error') msg.textContent = 'Gagal memeriksa. Cek koneksi internet lalu coba lagi.';
+    else if (r.latest <= code(ver)) msg.textContent = 'Sudah versi terbaru.';
+    else if (r.state === 'apk') offer(`New Update ${name(r.latest)}: perlu pasang APK baru.`, 'Unduh APK', () => N.openExternal(r.page));
+    else offer(`New Update ${name(r.latest)} version siap dipakai.`, 'Terapkan sekarang', () => N.applyUpdate());
+  });
+  btn.addEventListener('click', check);
+  go.addEventListener('click', () => action?.());
+  check();
+})();

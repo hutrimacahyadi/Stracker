@@ -23,7 +23,7 @@ Ganti isi `extension/` dengan `stracker/` dari zip terbaru, commit, push. `tools
 Dua lapis, dipakai bersamaan:
 
 1. **Isi aplikasi (UI/logika web) = otomatis.** Tiap push ke `main`, workflow melampirkan `www.zip` + `www.json` ke rilis **latest**. Aplikasi mengecek `www.json` saat dibuka; kalau lebih baru, mengunduh, memeriksa SHA-256, lalu memakainya pada pembukaan berikutnya (muncul toast "Pembaruan siap"). Tidak ada instal ulang, data lokal aman.
-   - **Naikkan `version` di `extension/manifest.json` tiap update**, kalau tidak OTA dianggap tidak ada yang baru.
+   - Versi naik otomatis: angka terakhir = nomor build GitHub Actions. Ubah `a.b` di `extension/manifest.json` hanya untuk rilis besar. versionCode = a×10000000 + b×100000 + nomor build (pakai skala ini untuk `OTA_MIN_APK`).
    - Repo harus **publik** (aplikasi mengunduh tanpa login). Repo privat: OTA diam-diam nonaktif.
    - Kalau perubahan menyentuh Kotlin/`Bridge`/`android-shim`, naikkan `OTA_MIN_APK` di `tools/sync_web.py` ke versionCode baru. APK lama akan melewati OTA itu dan butuh APK baru.
 2. **Perubahan native (Kotlin) = tetap APK**, tapi bisa menimpa versi lama tanpa uninstall **asalkan keystore tetap** (bagian "Tanda tangan" di atas). Tanpa keystore, tiap build memakai kunci acak dan harus uninstall.

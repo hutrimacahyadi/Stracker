@@ -170,29 +170,31 @@ function renderHead() {
   renderFund();
   renderBbHead();
   const { ta } = head, sym = head.symbol, idx = isIndex(sym);
-  const ob = idx ? idxQuote(sym) : head.ob;
+  const ob = idx || !(head.ob?.close > 0) ? idxQuote(sym) : head.ob;   // orderbook kosong: pakai candle harian terakhir
   if (!sym || (!ob && !(ta && ta.ok))) { $('#symHead').innerHTML = ''; return; }
   const pctCls = ob?.pct == null ? '' : ob.pct >= 0 ? 'pos' : 'neg';
   const cls = ta?.ok ? TREND_CLS[ta.bias] : 'muted';
   const meta = idx ? null : head.meta;
   const logo = idx ? '' : `<div class="sh2-logo"><span>${esc(sym.slice(0, 2))}</span><img src="${esc(meta?.logo || logoUrl(sym))}" alt="" decoding="async" referrerpolicy="no-referrer" /></div>`;
   const co = idx ? 'Indeks Harga Saham Gabungan' + (ob?.day ? ' · ' + ob.day : '') : (meta?.name || '');
+  const price = ob?.close;
+  const diff = price != null && ob.pct != null ? price - price / (1 + ob.pct / 100) : null;
+  const num = (v) => (idx ? v.toLocaleString('id-ID', { maximumFractionDigits: 2 }) : fmt(Math.round(v)));
   $('#symHead').innerHTML = `
-    <div class="card symhead sh2">
-      ${logo}
-      <div class="sh2-id">
-        <div class="sh2-top">
-          <span class="ticker">${idx ? 'IHSG' : esc(sym)}</span>
-          ${ob ? `<span class="ob-price">${fmt(ob.close)}</span>${ob.pct == null ? '' : `<span class="sh-pct ${pctCls}">${ob.pct >= 0 ? '▲' : '▼'} ${ob.pct >= 0 ? '+' : ''}${ob.pct.toFixed(2)}%</span>`}` : ''}
-        </div>
-        ${co ? `<div class="sh2-co" title="${esc(co)}">${esc(co)}</div>` : ''}
+    <div class="an-head">
+      <div class="an-who">
+        ${logo}
+        <div class="an-name"><b title="${esc(co)}">${esc(idx ? 'IHSG' : (meta?.name || sym))}</b><span>${idx ? esc(co) : esc(sym)}</span></div>
+        ${idx ? '' : `<button type="button" class="star an-follow" data-star="${esc(sym)}">${starText(sym)}</button>`}
       </div>
-      ${rng52Html(sym, ob?.close)}
-      ${ta?.ok ? `<div class="sh2-ta sh-ta ${cls}" title="Analisis teknikal">
-        <span class="sh-trend">${esc(ta.label)}</span><span class="sh-act">${esc(ta.action.title)}</span><span class="sh-score">${ta.score > 0 ? '+' : ''}${ta.score}</span>
-      </div>` : ''}
-      ${idx ? '' : `<button class="ghost star sh2-star" data-star="${esc(sym)}" data-short="1" title="Tambah/hapus dari watchlist">${starText(sym, true)}</button>`}
+      ${price == null ? '' : `<div class="an-px">${num(price)}</div>`}
+      ${diff == null ? '' : `<div class="an-chg ${pctCls}">${diff >= 0 ? '+' : '−'}${num(Math.abs(diff))} (${Math.abs(ob.pct).toFixed(2)}%) <i>${diff >= 0 ? '↑' : '↓'}</i></div>`}
     </div>`;
+  const day = chartState.cache.get(sym)?.candles.at(-1);
+  const line = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+  $('#anStats').innerHTML = (day ? `<div class="an-ohlc">${line('Data harian', esc(day.time))}${line('Open', num(day.open))}${line('High', num(day.high))}${line('Low', num(day.low))}</div>` : '')
+    + rng52Html(sym, price)
+    + (ta?.ok ? `<div class="sh2-ta sh-ta ${cls}" title="Analisis teknikal"><span class="sh-trend">${esc(ta.label)}</span><span class="sh-act">${esc(ta.action.title)}</span><span class="sh-score">${ta.score > 0 ? '+' : ''}${ta.score}</span></div>` : '');
 }
 
 // logo gagal dimuat -> buang gambar, dua huruf kode di bawahnya tetap tampil
@@ -234,7 +236,7 @@ async function analyzeAll(symArg) {
   setMode(sym);
   if (sym !== viewSym) {                      // simbol baru: kosongkan hasil lama
     viewSym = sym; head.symbol = sym; head.ob = null; head.ta = null; head.meta = null; current = null;
-    ['#symHead', '#fundBox', '#obView', '#taBox', '#result', '#obMsg', '#rtView', '#rtMsg', '#rtCvd', '#rtRatio', '#rtStat', '#fpSum', '#fpGrid', '#fpMsg', '#fpStat', '#bbHead', '#bbLegend', '#bbChart', '#bbIns', '#bbNote', '#seaBox', '#seaMsg', '#bfChips', '#bfChart', '#bfSum', '#bfMsg', '#bfLegend', '#finBox', '#finMsg', '#finAnalysis', '#techBox'].forEach((id) => { $(id).innerHTML = ''; });
+    ['#symHead', '#anStats', '#fundBox', '#obView', '#taBox', '#result', '#obMsg', '#rtView', '#rtMsg', '#rtCvd', '#rtRatio', '#rtStat', '#fpSum', '#fpGrid', '#fpMsg', '#fpStat', '#bbHead', '#bbLegend', '#bbChart', '#bbIns', '#bbNote', '#seaBox', '#seaMsg', '#bfChips', '#bfChart', '#bfSum', '#bfMsg', '#bfLegend', '#finBox', '#finMsg', '#finAnalysis', '#techBox'].forEach((id) => { $(id).innerHTML = ''; });
     resetTape(); $('#rtTape').hidden = true;
   }
   chartState.intra.delete(sym);               // Analisa = ambil ulang data intraday terbaru
@@ -3397,3 +3399,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) list
   go.addEventListener('click', () => action?.());
   check();
 })();
+
+/* ---------- Analisis di HP: grafik + ringkasan harga di atas tombol Teknikal/Fundamental ---------- */
+$('#anBack').addEventListener('click', () => showTab('pasar'));
+$('#drawBtn').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-pressed', String($('#sec-chart').classList.toggle('drawing'))));
+if (window.matchMedia('(max-width: 767px)').matches) {
+  $('#anHero').append($('#sec-chart'), $('#anStats'));
+  window.dispatchEvent(new Event('resize'));
+}

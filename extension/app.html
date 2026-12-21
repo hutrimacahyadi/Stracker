@@ -14,6 +14,7 @@
   <header class="topbar">
     <div class="topbar-in">
       <div class="hd-left">
+      <button type="button" id="anBack" class="an-back" aria-label="Kembali ke Pasar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Informasi saham</span></button>
       <div class="brand"><svg class="logo-svg" role="img" aria-label="Stracker" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect x="4" y="4" width="120" height="120" rx="32" fill="#2A3140"/><path d="M95 34H52L33 61h43z M95 67H52L33 94h43z" fill="#35D39C"/></svg><span class="brand-name" id="hello">Halo, User</span></div>
       <div class="hd-search" id="hdSearch">
         <form id="form" class="hd-form" autocomplete="off" role="search">
@@ -280,6 +281,8 @@
 
       <div id="anBody" class="an-body is-index" data-grp="ringkas" hidden>
         <div id="symHead"></div>
+        <div id="anHero"></div>
+        <div id="anStats"></div>
         <div class="an-nav">
           <div id="anView" class="chips an-view only-stock" role="group" aria-label="Jenis analisis">
             <button type="button" class="chip active" data-view="tek">📈 Teknikal</button>
@@ -309,6 +312,7 @@
                   <button type="button" class="chip" data-range="1D" title="1 Hari">1H</button>
                   <button type="button" class="chip" data-range="1W" title="1 Minggu">1M</button>
                   <button type="button" class="chip" data-range="1M" title="1 Bulan">1B</button>
+                  <button type="button" class="chip" data-range="6M" title="6 Bulan">6B</button>
                   <button type="button" class="chip active" data-range="1Y" title="1 Tahun">1T</button>
                   <button type="button" class="chip" data-range="ALL" title="All Year">Semua</button>
                 </div>
@@ -335,6 +339,7 @@
                   <label class="tool"><span><b>Gap</b><small>Celah harga yang belum tertutup</small></span><input type="checkbox" class="sw" data-toggle="gap" checked /></label>
                   <label class="tool"><span><b>Pola candle</b><small>Hammer, shooting star, engulfing</small></span><input type="checkbox" class="sw" data-toggle="cdl" /></label>
                 </div></div></details>
+                  <button type="button" class="chip" id="drawBtn" aria-pressed="false">Gambar</button>
                   <div class="tv-acts"><button type="button" class="chip" data-chart-act="shot" title="Unduh PNG" aria-label="Unduh PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button type="button" class="chip" data-chart-act="copy" title="Salin gambar" aria-label="Salin gambar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg></button><button type="button" class="chip" data-chart-act="share" title="Bagikan" aria-label="Bagikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></button><button type="button" class="chip" id="wideBtn" data-chart-act="wide" title="Lebarkan chart" aria-label="Lebarkan chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg></button></div>
                 </div>
                 <div class="tv-main">

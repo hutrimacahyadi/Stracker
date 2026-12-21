@@ -1914,19 +1914,19 @@ body { overflow-x: clip; }
    ===================================================================== */
 :root { --seg-bg: var(--card); }
 :is(.block, .card, .rtcard, .panel, .mm) { --seg-bg: var(--bg); }
-.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)),
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(#anView):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)),
 .ti-seg { display: flex; flex-wrap: nowrap; gap: 4px; width: auto; max-width: 100%; padding: 4px; overflow-x: auto; scrollbar-width: none;
   border: 1px solid var(--border); border-radius: 12px; background: var(--seg-bg); }
-.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child))::-webkit-scrollbar,
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(#anView):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child))::-webkit-scrollbar,
 .ti-seg::-webkit-scrollbar { display: none; }
-.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip,
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(#anView):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip,
 .ti-seg > .chip { flex: 1 0 auto; min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--muted);
   font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: color .15s, background .15s; }
-.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip:hover,
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(#anView):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip:hover,
 .ti-seg > .chip:hover { color: var(--text); }
-.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip.active,
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(#anView):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip.active,
 .ti-seg > .chip.active { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--border), 0 2px 6px -2px rgba(0, 0, 0, .25); }
-.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip:focus-visible,
+.chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(#anView):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip:focus-visible,
 .ti-seg > .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .ti-seg > .chip b { margin-left: 4px; opacity: .75; font-variant-numeric: tabular-nums; }
 /* jarak yang dulu datang dari padding grup chip */
@@ -2176,3 +2176,44 @@ button.primary, .ld-btns .primary { color: var(--on-accent); }
   gap: 14px; padding: 14px 16px; border-radius: 16px; line-height: 1.45; background: var(--card);
   border-color: color-mix(in srgb, var(--bad) 60%, transparent); box-shadow: 0 14px 32px -14px rgba(0, 0, 0, .5); }
 .banner button { flex: none; min-width: 32px; min-height: 32px; }
+
+/* ---------- Halaman saham ala referensi: datar, harga besar, rentang di bawah grafik ---------- */
+.an-back, #drawBtn { display: none; }
+.an-head { display: flex; flex-direction: column; gap: 4px; }
+.an-who { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.an-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.an-name b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-name span { font-size: 13px; color: var(--muted); }
+.an-follow { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--text); color: var(--bg); font-weight: 700; }
+.an-px { font-size: 36px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.an-chg { font-weight: 700; font-size: 15px; }
+.an-chg i { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 6px; border-radius: 6px; background: currentColor; font-style: normal; }
+.an-chg.pos i::first-letter, .an-chg.neg i::first-letter { color: var(--bg); }
+#anStats { display: flex; flex-direction: column; gap: 12px; }
+.an-ohlc > div { display: flex; justify-content: space-between; padding: 4px 0; }
+.an-ohlc > div:first-child { padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+#anHero:empty { display: none; }
+@media (max-width: 767px) {
+  body:has(#tab-analisis.active) .brand { display: none; }
+  body:has(#tab-analisis.active) .an-back { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font-weight: 700; font-size: 16px; white-space: nowrap; }
+  .an-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+  #anHero { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .an-body:not([data-grp="ringkas"]) #anHero, .an-body.view-fund #anStats { display: none !important; }
+  #anHero #sec-chart { padding: 0; border: 0; background: none; }
+  #anHero .tv { display: flex; flex-direction: column; border: 0; background: none; overflow: visible; }
+  #anHero .tv-main { order: 1; margin: 0 -8px; }
+  #anHero .tv-bar { order: 2; padding: 8px 0; border: 0; }
+  #anHero .tv-foot { order: 3; } #anHero .tv-sum { order: 4; }
+  #anHero .tv-bar .blk-title { display: none; }
+  #anHero #rangeChips { width: 100%; display: flex; flex-wrap: nowrap; gap: 0; border-radius: 10px; background: var(--card); }
+  #anHero #rangeChips .chip { flex: 1; min-height: 40px; padding: 0; font-size: 13px; border-radius: 10px; }
+  .tv #rangeChips .chip.active { background: var(--text); color: var(--bg); }
+  #anHero .draw-tools { display: none; }
+  #anHero .drawing .draw-tools { display: flex; }
+  #anHero #drawBtn { display: inline-block; }
+  #anHero #wideBtn { display: none; }
+  #anView { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+  #anView .chip { min-height: 52px; border: 1.5px solid var(--text); border-radius: 10px; background: none; color: var(--text); font-size: 15px; font-weight: 700; }
+  #anView .chip.active { background: var(--text); border-color: var(--text); color: var(--bg); }
+}
+.an-chg.pos i { background: var(--good); color: var(--bg); } .an-chg.neg i { background: var(--bad); color: var(--bg); }

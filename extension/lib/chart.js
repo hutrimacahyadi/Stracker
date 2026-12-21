@@ -72,8 +72,8 @@ const withAlpha = (hex, a) => {
 
 // Rentang tampilan (hari kalender). 1D/1W/1M diberi minimal beberapa candle supaya chart tetap terbaca,
 // karena data yang tersedia harian (belum intraday).
-export const RANGES = { '1D': 1, '1W': 7, '1M': 30, '1Y': 365, 'ALL': 5500 };
-const MIN_BARS = { '1D': 10, '1W': 12, '1M': 20, '1Y': 60 };
+export const RANGES = { '1D': 1, '1W': 7, '1M': 30, '6M': 182, '1Y': 365, 'ALL': 5500 };
+const MIN_BARS = { '1D': 10, '1W': 12, '1M': 20, '6M': 60, '1Y': 60 };
 
 export function createStockChart(container, { onLegend, onDraw, onDrawTool, onOverlay } = {}) {
   const L = LW();

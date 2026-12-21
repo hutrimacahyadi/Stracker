@@ -306,6 +306,11 @@ function openSymbol(sym) { $('#emiten').value = sym; closeWl(); closeSearchHist(
 
 /* ---------- Pencarian di header (dari tab mana pun) ---------- */
 function closeSearchHist() { $('#hdSearch').classList.remove('open'); }
+// HP: kolom cari terlipat jadi ikon; ketukan pertama membukanya, bukan langsung mencari.
+$('#go').addEventListener('click', (e) => {
+  if (!window.matchMedia('(max-width: 767px)').matches || $('#hdSearch').classList.contains('open')) return;
+  e.preventDefault(); $('#hdSearch').classList.add('open'); $('#emiten').focus();
+});
 $('#emiten').addEventListener('focus', () => $('#hdSearch').classList.add('open'));
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#hdSearch')) closeSearchHist(); });
 $('#searchHist').addEventListener('pointerdown', (e) => e.preventDefault());   // jaga fokus input supaya klik riwayat tidak hilang

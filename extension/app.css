@@ -2083,3 +2083,88 @@ summary.sethd:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 @keyframes setIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .setgrp[open] > .setbody, .sg-chev { animation: none; transition: none; } }
 .sg-t .sh { font-weight: 400; }
+
+/* =====================================================================
+   v4 · Tema navy + mint, header lega, navbar kaca minimalis
+   ===================================================================== */
+:root { --accent: #0b7f58; --on-accent: #ffffff; --nav-h: 54px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #1c212d; --card: #2a3140; --border: #384053; --text: #f4f6fa; --muted: #a7afbf;
+    --accent: #35d39c; --on-accent: #10271e; --good: #35d39c; --bad: #ff7474; --glass: rgba(42, 49, 64, .55); }
+}
+:root[data-theme="dark"] { --bg: #1c212d; --card: #2a3140; --border: #384053; --text: #f4f6fa; --muted: #a7afbf;
+  --accent: #35d39c; --on-accent: #10271e; --good: #35d39c; --bad: #ff7474; --glass: rgba(42, 49, 64, .55); }
+button.primary, .ld-btns .primary { color: var(--on-accent); }
+
+/* header */
+.topbar::before { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.topbar::after { display: none; }
+.brand-name { display: inline; font-size: 20px; font-weight: 800; letter-spacing: -.02em; background: none; color: var(--text); }
+.hd-ic { border: 0; border-radius: 14px; background: var(--card); box-shadow: none; color: var(--text); }
+.hd-form { border-color: transparent; border-radius: 14px; background: var(--card); box-shadow: none; }
+
+/* navbar: kapsul kaca tipis, penanda hanya titik kecil */
+.tabs { width: min(calc(100% - 64px), 340px); bottom: calc(var(--safe-b) + 14px);
+  background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-lo), 0 10px 28px -14px var(--glass-sh); }
+.nv-bar { inset: auto auto 2px calc(50% - 2px); width: 4px; height: 4px; background: var(--accent); box-shadow: none; }
+
+@media (max-width: 767px) {
+  :root { --head: calc(76px + var(--safe-t)); }
+  .topbar-in { min-height: 76px; padding: 0 20px; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .hd-search { flex: none; margin-left: auto; width: 44px; }
+  .hd-search .hd-form { width: 44px; padding: 0; gap: 0; }
+  .hd-search .hd-form #emiten { width: 0; flex: 0 0 0; padding: 0; opacity: 0; }
+  .hd-search .hd-go { width: 44px; height: 44px; color: var(--text); }
+  .hd-search.open { position: absolute; z-index: 2; left: 20px; right: 20px; top: calc(var(--safe-t) + 16px); width: auto; max-width: none; }
+  .hd-search.open .hd-form { width: auto; padding: 0 2px 0 16px; border-color: var(--accent); }
+  .hd-search.open .hd-form #emiten { width: auto; flex: 1 1 auto; opacity: 1; }
+}
+@media (min-width: 768px) {
+  .tabs { width: max-content; bottom: auto; box-shadow: inset 0 0 0 1px var(--glass-lo); }
+}
+@media (min-width: 768px) and (max-width: 959px) { .brand-name { display: none; } }
+
+/* ---------- v4 tahap 2: kartu membulat tanpa garis, IHSG sebagai kartu utama ---------- */
+.card, .mk-press, .mk-topc, .pl-t { border-color: transparent; border-radius: 18px; }
+:root:not([data-theme="dark"]) :is(.card, .mk-press, .mk-topc) { border-color: color-mix(in srgb, var(--border) 60%, transparent); }
+.mk-press { padding: 18px; }
+.mk-seg { border: 0; border-radius: 14px; }
+.mk-seg button { border-radius: 11px; }
+.mk-seg button.active, .mk-seg button.active:hover { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+#tab-pasar.active { gap: 16px; }
+
+/* variabel ditimpa di dalam kartu supaya seluruh isinya ikut terbaca di atas hijau */
+.mi { padding: 18px 18px 14px; border: 0; border-radius: 22px; background: var(--accent);
+  --card: var(--accent); --text: var(--on-accent); --muted: color-mix(in srgb, var(--on-accent) 88%, var(--accent));
+  --border: color-mix(in srgb, var(--on-accent) 28%, transparent); --good: var(--on-accent); --bad: #7c1414; color: var(--on-accent); }
+:root[data-theme="light"] .mi { --bad: #ffe1e1; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .mi { --bad: #ffe1e1; } }
+.mi-line { stroke: var(--on-accent); }
+.mi-svg stop { stop-color: var(--on-accent); }
+.mi-svg circle { fill: var(--on-accent); }
+.mi .err { background: color-mix(in srgb, var(--on-accent) 10%, transparent); border-color: var(--border); color: var(--on-accent); }
+.mi .spin { border-color: var(--border); border-top-color: var(--on-accent); }
+#tab-pasar .mk-seg button.active[data-mk-big="buy"] { color: var(--on-accent); }
+#tab-pasar .mk-seg button.active[data-mk-big="sell"] { background: var(--bad); color: var(--bg); }
+
+/* ---------- v4 tahap 3: tab Analisis ---------- */
+.panel, .hsub > .block { border-radius: 18px; padding: 16px; }
+.panel { border-color: transparent; }
+:root:not([data-theme="dark"]) .panel { border-color: color-mix(in srgb, var(--border) 60%, transparent); }
+.card.symhead.sh2 { padding: 14px 16px; border-radius: 22px; }
+.sh2-logo { width: 44px; height: 44px; }
+.card.symhead.sh2 .ticker { font-size: 18px; }
+.card.symhead.sh2 .ob-price { font-size: 22px; font-weight: 800; }
+.card.symhead.sh2 .sh2-star { width: 44px; height: 44px; border: 0; border-radius: 14px; background: var(--bg); }
+.an-grp { border: 0; border-radius: 14px; }
+.ag { padding: 9px 14px; border-radius: 11px; }
+.ag.active, .ag.active:hover { color: var(--on-accent); }
+.ag-ind { border-radius: 11px; background: var(--accent); box-shadow: none; }
+.tv { border-color: transparent; border-radius: 16px; overflow: clip; }
+:root:not([data-theme="dark"]) .tv { border-color: var(--border); }
+.tv .chip, .tv .menu > summary { border-radius: 10px; }
+.tv .chips .chip.active { background: var(--accent); color: var(--on-accent); }
+.an-view .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* cadangan: bila penanda geser belum diposisikan, tab aktif tetap terisi */
+.an-grp:not([style*="--w"]) .ag.active { background: var(--accent); }
+#anView .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }

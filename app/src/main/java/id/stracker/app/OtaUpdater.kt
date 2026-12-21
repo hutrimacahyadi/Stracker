@@ -68,7 +68,7 @@ object OtaUpdater {
     /** Untuk tombol "Cek pembaruan": selalu memberi jawaban. state = ok | apk | off | error. */
     fun query(ctx: Context, done: (JSONObject) -> Unit) {
         Thread {
-            done(try { sync(ctx) } catch (e: Exception) { JSONObject().put("state", "error") })
+            done(try { sync(ctx) } catch (e: Exception) { JSONObject().put("state", "error").put("why", e.message ?: e.javaClass.simpleName) })
         }.start()
     }
 

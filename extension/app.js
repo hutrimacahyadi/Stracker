@@ -3386,7 +3386,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) list
   window.addEventListener('st-update', ({ detail: r }) => {
     clearTimeout(timer); btn.disabled = false;
     if (r.state === 'off') msg.textContent = 'Build ini tidak terhubung ke GitHub.';
-    else if (r.state === 'error') msg.textContent = 'Gagal memeriksa. Cek koneksi internet lalu coba lagi.';
+    else if (r.state === 'error') msg.textContent = /404/.test(r.why || '')
+      ? 'File pembaruan belum ada di rilis GitHub (HTTP 404).'
+      : `Gagal memeriksa${r.why ? `: ${r.why}` : ''}. Coba lagi.`;
     else if (r.latest <= code(ver)) msg.textContent = 'Sudah versi terbaru.';
     else if (r.state === 'apk') offer(`New Update ${name(r.latest)}: perlu pasang APK baru.`, 'Unduh APK', () => N.openExternal(r.page));
     else offer(`New Update ${name(r.latest)} version siap dipakai.`, 'Terapkan sekarang', () => N.applyUpdate());

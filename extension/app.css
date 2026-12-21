@@ -2170,3 +2170,9 @@ button.primary, .ld-btns .primary { color: var(--on-accent); }
 #anView .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .brand { min-width: 0; } .brand-name { display: inline-block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (min-width: 768px) and (max-width: 959px) { .brand-name { display: none; } }
+
+/* alert Hot: toast melayang di bawah header, ada jarak dari tepi layar */
+.banner { position: fixed; z-index: 55; top: calc(var(--head) + 8px); left: 16px; right: 16px; max-width: 440px; margin: 0 auto;
+  gap: 14px; padding: 14px 16px; border-radius: 16px; line-height: 1.45; background: var(--card);
+  border-color: color-mix(in srgb, var(--bad) 60%, transparent); box-shadow: 0 14px 32px -14px rgba(0, 0, 0, .5); }
+.banner button { flex: none; min-width: 32px; min-height: 32px; }

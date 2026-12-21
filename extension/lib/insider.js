@@ -256,6 +256,11 @@ async function fetchFeed(days, onProg, sig, extra = {}) {
       j = await getJson(FEED, { page, limit, date_start: iso(from), date_end: iso(to), action_type: 'ACTION_TYPE_UNSPECIFIED', source_type: 'SOURCE_TYPE_UNSPECIFIED', ...extra });
     } catch (e) {
       if (e instanceof ApiError && e.status === 400 && limit > 20) { limit = 20; page = 1; out.length = 0; continue; }   // batas ukuran halaman lebih kecil dari dugaan
+      const gw = e instanceof ApiError && [502, 503, 504].includes(e.status);
+      // 504 setelah dicoba ulang: halaman 100 baris terlalu berat untuk rentang ini, kecilkan ukuran halaman dan mulai lagi
+      if (gw && limit > 20) { limit = limit > 50 ? 50 : 20; page = 1; out.length = 0; continue; }
+      // sudah ada sebagian data: tampilkan yang berhasil diambil daripada membuang semuanya
+      if (gw && out.length) return { rows: out, capped: true, partial: true };
       throw e;
     }
     const list = j?.data?.movement || [];
@@ -309,7 +314,9 @@ async function symSet(code, list) {
 
 const errMsg = (e) => (e instanceof ApiError && [401, 402, 403].includes(e.status)
   ? `Stockbit menolak permintaan insider (HTTP ${e.status}). Fitur Insider di Stockbit mungkin hanya untuk akun tertentu; cek apakah widget Insider di stockbit.com terbuka untuk akunmu.`
-  : e.message);
+  : e instanceof ApiError && [502, 503, 504].includes(e.status)
+    ? `Server Stockbit sedang lambat atau sibuk (HTTP ${e.status}), sudah dicoba ulang beberapa kali. Ini masalah di sisi Stockbit, bukan di akunmu. Coba lagi sebentar lagi, atau pilih rentang hari yang lebih pendek.`
+    : e.message);
 
 /* ---------- UI ---------- */
 const S = { view: 'scr', days: 30, q: '', arah: '', role: 0, minp: 0, sort: { k: 'vol', dir: -1 }, shown: 50, open: null, indiv: true, data: null, sym: null, err: '', tab: 'buy', seg: 'ind', tshown: 12, tq: '', net: null, trail: [], netAll: false };
@@ -538,7 +545,7 @@ export function mountInsider(root, onOpen) {
     if (!S.data) { $('#insBody').innerHTML = loading ? '' : '<p class="muted small">Belum ada data.</p>'; return; }
     if (!loading) {
       const d = S.data;
-      stat(`Diperbarui ${new Date(d.at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} · ${d.rows.length} transaksi · ${d.agg.length} insider · ${new Set(d.rows.map((r) => r.sym)).size} emiten · ${S.days} hari terakhir.${d.capped ? ' Dipotong di batas halaman, hasil lebih lama mungkin tidak lengkap.' : ''}`);
+      stat(`Diperbarui ${new Date(d.at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} · ${d.rows.length} transaksi · ${d.agg.length} insider · ${new Set(d.rows.map((r) => r.sym)).size} emiten · ${S.days} hari terakhir.${d.partial ? ' Server Stockbit sempat lambat, jadi hanya sebagian data yang terambil. Tekan muat ulang untuk melengkapi.' : d.capped ? ' Dipotong di batas halaman, hasil lebih lama mungkin tidak lengkap.' : ''}`);
     }
     $('#insBody').innerHTML = S.view === 'scr' ? viewScr() : S.view === 'top' ? viewTop() : viewHype();
     const f = w.dataset.focus, q = f === '1' ? $('#insQ') : f === 'tq' ? $('#insTQ') : null;
@@ -556,7 +563,7 @@ export function mountInsider(root, onOpen) {
       const r = await fetchFeed(S.days, (n, p) => { if (my === seq) { stat(`Memuat halaman ${p} · ${n} transaksi`); bar(true, Math.min(95, 5 + p * 4)); } }, ctl.signal);
       if (my !== seq || r.aborted) return;
       const rows = r.rows.map(norm).filter((x) => x.sym).slice(0, MAX_ROWS);
-      const d = { at: Date.now(), days: S.days, rows, capped: !!r.capped || r.rows.length > MAX_ROWS };
+      const d = { at: r.partial ? Date.now() - TTL + 2 * 60e3 : Date.now(), days: S.days, rows, capped: !!r.capped || r.rows.length > MAX_ROWS, partial: !!r.partial };   // data sebagian dianggap basi dalam 2 menit supaya cepat dicoba lagi
       await chrome.storage.local.set({ [KEY(S.days)]: d }).catch(() => {});
       d.agg = aggregate(rows); S.data = d;
     } catch (e) { if (my === seq) S.err = errMsg(e); }

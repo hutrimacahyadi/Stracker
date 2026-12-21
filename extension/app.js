@@ -210,7 +210,6 @@ $('#anGrp').addEventListener('click', (e) => {
 function setMode(sym) {
   const idx = isIndex(sym);
   $('#anBody').classList.toggle('is-index', idx);
-  $('#idxBtn').classList.toggle('active', idx);
   syncGrp(idx);
 }
 
@@ -320,10 +319,6 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeWl(
 $('#form').addEventListener('submit', (e) => {
   e.preventDefault(); closeSearchHist(); $('#emiten').blur();
   showTab('analisis', { keep: true }); analyzeAll();   // kolom kosong = IHSG (lihat analyzeAll)
-});
-$('#idxBtn').addEventListener('click', () => {
-  $('#emiten').value = ''; closeSearchHist();
-  showTab('analisis', { keep: true }); openIndex();
 });
 $('#recalc').addEventListener('click', () => runAnalysis());
 
@@ -1556,7 +1551,7 @@ async function loadMkBroker(code) {
   }
   if (mkv.dcode === code) renderMkDetail();
 }
-function closeMkDetail() { mkv.dcode = null; mkv.dBroker = null; $('#mkDetail').hidden = true; }
+function closeMkDetail() { mkv.dcode = null; mkv.dBroker = null; const d = $('#mkDetail'); d.hidden = true; delete d.dataset.code; }
 
 function mkSlots(code, slotMin) {
   const size = slotMin * 60, by = new Map();
@@ -1579,7 +1574,7 @@ const mkSec = (hms) => +hms.slice(0, 2) * 3600 + +hms.slice(3, 5) * 60 + +hms.sl
 function renderMkDetail() {
   const el = $('#mkDetail');
   const code = mkv.dcode;
-  if (!code) { el.hidden = true; return; }
+  if (!code) { el.hidden = true; delete el.dataset.code; return; }
   const x = mkv.ph?.items.find((i) => i.code === code) || null;
   const hot = mkv.hot.items.find((q) => q.symbol === code) || null, cfg = mkv.hot.cfg;
   const recent = mkv.t.rows.filter((r) => r.code === code).slice(0, 12);
@@ -1613,6 +1608,8 @@ function renderMkDetail() {
   } else if (BK?.state === 'err') brk = `<div class="err">Broker summary gagal dimuat: ${esc(BK.msg)}</div>`;
   else brk = `<div class="muted small"><span class="spin"></span>Memuat broker summary…</div>`;
 
+  const keepTop = el.dataset.code === code ? (el.querySelector('.mk-dbody')?.scrollTop || 0) : 0;
+  el.dataset.code = code;
   el.hidden = false;
   el.innerHTML = `<div class="mk-dh"><div><b class="mk-dcode">${esc(code)}</b> <span class="mk-dpx">${price != null ? nfId(price) : ''}</span> ${x ? `<span class="${sgnCls(x.chg)}">${x.chg >= 0 ? '+' : '−'}${idDec(Math.abs(x.chg), 2)}%</span>` : ''}</div><button type="button" class="chip" data-mk-close aria-label="Tutup">✕</button></div>
     <div class="mk-dbody">
@@ -1623,9 +1620,12 @@ function renderMkDetail() {
       <h4>Broker summary hari ini <button type="button" class="chip" data-mk-brk>↻</button></h4>${brk}
       <h4>Transaksi terakhir</h4>
       ${recent.length ? recent.map((r) => `<div class="mk-row ${r.side || ''}"><span class="t">${esc(r.time)}</span><span class="sd">${r.side === 'buy' ? 'B' : r.side === 'sell' ? 'S' : '·'}</span><span class="l">${nfId(r.price)}</span><span class="l">${nfId(r.lot)}</span><span class="v">${esc(rpId(r.value).replace('Rp ', ''))}</span></div>`).join('') : '<div class="muted small">Belum ada transaksi saham ini di feed.</div>'}
-      <div class="row" style="margin-top:12px"><button type="button" data-mk-open>Buka analisis lengkap</button></div>
       <div class="muted small" style="margin-top:8px">Checklist ini penyaring dari data yang terbaca, bukan jaminan akumulasi atau sinyal beli.</div>
-    </div>`;
+    </div>
+    <div class="mk-dfoot"><button type="button" class="mk-open" data-mk-open>Buka Analisis Lengkap</button></div>`;
+  // render ulang (data masuk tiap beberapa detik) tidak boleh melempar scroll ke atas: pulihkan posisi kalau saham yang sama
+  const nb = el.querySelector('.mk-dbody');
+  if (nb && keepTop > 0) nb.scrollTop = keepTop;
 }
 
 // Terkumpul: saham yang pernah masuk Incar/Awasi hari ini (disimpan, direset tiap hari)

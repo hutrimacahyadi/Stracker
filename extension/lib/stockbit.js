@@ -88,10 +88,15 @@ export async function getJson(path, params) {
       credentials: 'include', // ikut kirim cookie sesi Stockbit
       headers: { accept: 'application/json', authorization: `Bearer ${info.token}` },
     });
-    if (res.status !== 429) break;
-    // 429: tunggu (Retry-After kalau ada, kalau tidak 1s,2s,4s,8s) lalu ulangi
-    const ra = Number(res.headers?.get?.('retry-after'));
-    await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra, 15) * 1000 : 1000 * 2 ** attempt);
+    if (res.status === 429) {
+      // 429: tunggu (Retry-After kalau ada, kalau tidak 1s,2s,4s,8s) lalu ulangi
+      const ra = Number(res.headers?.get?.('retry-after'));
+      await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra, 15) * 1000 : 1000 * 2 ** attempt);
+      continue;
+    }
+    // 502/503/504 = gerbang Stockbit kehabisan waktu / backend sibuk; biasanya sementara, coba lagi 2x (1,2 s lalu 2,4 s)
+    if ([502, 503, 504].includes(res.status) && attempt < 2) { await sleep(1200 * 2 ** attempt); continue; }
+    break;
   }
   if (res.status === 401) {
     await chrome.storage.local.set({ stockbitRejected: info.token });

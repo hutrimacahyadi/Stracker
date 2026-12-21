@@ -80,7 +80,10 @@ jobs:
           name: Build terbaru
           prerelease: true
           target_commitish: ${{ github.sha }}
-          files: ${{ steps.name.outputs.apk }}
+          files: |
+            ${{ steps.name.outputs.apk }}
+            ota-out/www.zip
+            ota-out/www.json
 
       - name: Rilis versi (push tag v*)
         if: startsWith(github.ref, 'refs/tags/v')

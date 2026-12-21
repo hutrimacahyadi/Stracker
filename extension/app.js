@@ -1,7 +1,7 @@
 import { sides, sankeySvg } from './lib/sankey.js';
 import { fetchBrokerGross, fetchMarketDetector, getBrokerSummary } from './lib/stockbit.js';
 import { pickStats, labelFor, fundamental, range52 } from './lib/fundamental.js';
-import { fetchOrderbookView as fetchOb, fetchIntradayToday, analyze, fetchHistory, fetchIntraday, lastSession, aggregateIntraday, fetchOrderbookView, fetchKeyStats, fetchWatchlistGroups, fetchWatchlist, fetchQuote, getTokenInfo, TokenError } from './lib/stockbit.js';
+import { fetchOrderbookView as fetchOb, fetchIntradayToday, analyze, fetchHistory, fetchIntraday, lastSession, aggregateIntraday, fetchOrderbookView, fetchKeyStats, fetchWatchlistGroups, fetchWatchlist, fetchQuote, getTokenInfo, parseJwt, TokenError } from './lib/stockbit.js';
 import { getLocalWatchlist, addLocal, removeLocal, getHotCfg, setHotCfg, mapLimit, isValidSymbol } from './lib/store.js';
 import { scanOnce, markSeen, detectVolume, whaleLine, flowLine } from './lib/hot.js';
 import { outcomeStats, HORIZONS } from './lib/outcome.js';
@@ -68,8 +68,16 @@ function activeTab() { return document.querySelector('.tab.active')?.dataset.tab
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
 /* ---------- Token status ---------- */
+// Sapaan header: nama depan dari isi token Stockbit; kalau tidak ada, "User".
+function greet(token) {
+  const p = token ? parseJwt(token) : null, d = p?.data || p || {};
+  const name = String(d.ful || d.fullname || d.name || d.use || d.username || '').trim().split(/\s+/)[0];
+  $('#hello').textContent = `Halo, ${name || 'User'}`;
+}
+
 async function refreshToken() {
   const info = await getTokenInfo();
+  greet(info.token);
   const el = $('#tokenStatus');
   el.className = 'token';
   if (info.status === 'ok') {

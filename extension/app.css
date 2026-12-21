@@ -2168,3 +2168,5 @@ button.primary, .ld-btns .primary { color: var(--on-accent); }
 /* cadangan: bila penanda geser belum diposisikan, tab aktif tetap terisi */
 .an-grp:not([style*="--w"]) .ag.active { background: var(--accent); }
 #anView .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.brand { min-width: 0; } .brand-name { display: inline-block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 768px) and (max-width: 959px) { .brand-name { display: none; } }

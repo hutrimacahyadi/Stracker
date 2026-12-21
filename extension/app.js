@@ -172,13 +172,14 @@ function renderHead() {
   const { ta } = head, sym = head.symbol, idx = isIndex(sym);
   const ob = idx || !(head.ob?.close > 0) ? idxQuote(sym) : head.ob;   // orderbook kosong: pakai candle harian terakhir
   if (!sym || (!ob && !(ta && ta.ok))) { $('#symHead').innerHTML = ''; return; }
-  const pctCls = ob?.pct == null ? '' : ob.pct >= 0 ? 'pos' : 'neg';
+  const pct = ob?.pct ?? idxQuote(sym)?.pct ?? null;
+  const pctCls = pct == null ? '' : pct >= 0 ? 'pos' : 'neg';
   const cls = ta?.ok ? TREND_CLS[ta.bias] : 'muted';
   const meta = idx ? null : head.meta;
   const logo = idx ? '' : `<div class="sh2-logo"><span>${esc(sym.slice(0, 2))}</span><img src="${esc(meta?.logo || logoUrl(sym))}" alt="" decoding="async" referrerpolicy="no-referrer" /></div>`;
   const co = idx ? 'Indeks Harga Saham Gabungan' + (ob?.day ? ' · ' + ob.day : '') : (meta?.name || '');
   const price = ob?.close;
-  const diff = price != null && ob.pct != null ? price - price / (1 + ob.pct / 100) : null;
+  const diff = price != null && pct != null ? price - price / (1 + pct / 100) : null;
   const num = (v) => (idx ? v.toLocaleString('id-ID', { maximumFractionDigits: 2 }) : fmt(Math.round(v)));
   $('#symHead').innerHTML = `
     <div class="an-head">
@@ -188,7 +189,7 @@ function renderHead() {
         ${idx ? '' : `<button type="button" class="star an-follow" data-star="${esc(sym)}">${starText(sym)}</button>`}
       </div>
       ${price == null ? '' : `<div class="an-px">${num(price)}</div>`}
-      ${diff == null ? '' : `<div class="an-chg ${pctCls}">${diff >= 0 ? '+' : '−'}${num(Math.abs(diff))} (${Math.abs(ob.pct).toFixed(2)}%) <i>${diff >= 0 ? '↑' : '↓'}</i></div>`}
+      ${diff == null ? '' : `<div class="an-chg ${pctCls}">${diff >= 0 ? '+' : '−'}${num(Math.abs(diff))} (${Math.abs(pct).toFixed(2)}%) <i>${diff >= 0 ? '↑' : '↓'}</i></div>`}
     </div>`;
   const day = chartState.cache.get(sym)?.candles.at(-1);
   const line = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
@@ -384,7 +385,7 @@ async function runAnalysis() {
     msg.innerHTML = notes.map((n) => `<div class="info">${esc(n)}</div>`).join('');
     await saveHistory(r);
   } catch (err) {
-    msg.innerHTML = err.code === 'NO_BROKER' ? `<div class="muted small">${esc(err.message)}</div>` : `<div class="err">${esc(err.message)}</div>`;
+    msg.innerHTML = err.code === 'NO_BROKER' ? `<div class="muted small nobroker">${esc(err.message)}</div>` : `<div class="err">${esc(err.message)}</div>`;
     if (err instanceof TokenError) refreshToken();
   } finally {
     btn.disabled = false; btn.textContent = '↻ Hitung';
@@ -597,7 +598,7 @@ async function chartAction(act) {
 }
 $('#sec-chart').addEventListener('click', (e) => { const b = e.target.closest('[data-chart-act]'); if (b) chartAction(b.dataset.chartAct); });
 
-const chartState = { api: null, symbol: null, range: '1Y', interval: 5, cache: new Map(), intra: new Map(), ta: null, loading: false };
+const chartState = { api: null, symbol: null, range: window.matchMedia('(max-width: 767px)').matches ? '1M' : '1Y', interval: 5, cache: new Map(), intra: new Map(), ta: null, loading: false };
 const INTRA_CACHE_MS = 60 * 1000;
 // hari kalender yang perlu diambil untuk satu rentang (+300 hari cadangan untuk MA200)
 // minimal ±2 tahun supaya analisis teknikal (MA200, S/R, trendline) selalu punya cukup data, apa pun rentang tampilannya
@@ -643,6 +644,14 @@ function ensureChart() {
   if (chartState.api || $('#anBody').hidden || $('#anBody').classList.contains('view-fund')) return;
   try { chartState.api = createStockChart($('#chartBox'), { onLegend: renderLegend, onDraw: saveDrawings, onDrawTool: syncDrawUi, onOverlay: renderChartSummary }); }
   catch (e) { $('#chartMsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  if (chartState.api && window.matchMedia('(max-width: 767px)').matches) cleanChart();
+}
+// HP: awalnya hanya candle. Garis bantu tetap bisa dinyalakan lewat Indikator / Analisis otomatis.
+function cleanChart() {
+  document.querySelectorAll('#sec-chart [data-toggle]').forEach((b) => {
+    if (b.type === 'checkbox') b.checked = false; else b.classList.remove('active');
+    chartState.api.toggle(b.dataset.toggle, false);
+  });
 }
 
 // Tampilkan data sesuai rentang: "1 Hari" = intraday per menit (sesi terakhir), selain itu candle harian.
@@ -1703,6 +1712,7 @@ async function mkStep() {
   let ok = false;
   try {
     let syms = [];
+    if (mkv.mode === 'list' && Date.now() - mkv.allAt > 120000) mkv.mode = 'all';   // coba lagi feed penuh tiap 2 menit
     if (mkv.mode === 'list') { syms = await mkSymbols(); mkv.listN = syms.length; }
     const r = await fetchMarketTape(mkv.t, { mode: mkv.mode, symbols: syms });
     mergeMarket(mkv.t, r.parsed, { gap: r.gap });
@@ -1717,8 +1727,8 @@ async function mkStep() {
     mkv.err = ''; mkv.fails = 0; ok = true;
   } catch (e) {
     if (e instanceof TokenError) { mkv.err = e.message; refreshToken(); }
-    else if (mkv.mode === 'all') {                                   // feed pasar tidak bisa dipakai: coba mode daftar saham
-      mkv.mode = 'list'; mkv.note = `Feed pasar penuh tidak tersedia (${e.message}). Memakai daftar saham pantauan (watchlist + hasil scan Hot).`; mkv.fails = 0;
+    else if (mkv.mode === 'all' && !/API 5\d\d|proxy:|Failed to fetch/.test(e.message)) {   // gangguan jaringan cukup diulang; selain itu: coba mode daftar saham
+      mkv.mode = 'list'; mkv.allAt = Date.now(); mkv.note = `Feed pasar penuh tidak tersedia (${e.message}). Memakai daftar saham pantauan (watchlist + hasil scan Hot).`; mkv.fails = 0;
       mkv.busy = false; renderPasar(); return mkSchedule(300);
     } else mkv.err = e.message;
     if (!ok) mkv.fails++;
@@ -3404,6 +3414,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) list
 $('#anBack').addEventListener('click', () => showTab('pasar'));
 $('#drawBtn').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-pressed', String($('#sec-chart').classList.toggle('drawing'))));
 if (window.matchMedia('(max-width: 767px)').matches) {
+  document.querySelectorAll('#rangeChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.range === '1M'));
   $('#anHero').append($('#sec-chart'), $('#anStats'));
   window.dispatchEvent(new Event('resize'));
 }

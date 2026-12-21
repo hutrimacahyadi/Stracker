@@ -226,7 +226,7 @@ export function createStockChart(container, { onLegend, onDraw, onDrawTool, onOv
   function layoutPanes() {
     const panes = chart.panes();
     panes.forEach((p, i) => p.setStretchFactor(i === 0 ? 1 : 0.3));
-    container.style.height = `${(document.body.classList.contains('chart-wide') ? 680 : 480) + 110 * (panes.length - 1)}px`;
+    container.style.height = `${(window.matchMedia('(max-width: 767px)').matches ? 280 : document.body.classList.contains('chart-wide') ? 680 : 480) + 110 * (panes.length - 1)}px`;
   }
 
   function syncRSI() {

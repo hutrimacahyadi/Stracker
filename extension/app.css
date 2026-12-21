@@ -2194,9 +2194,6 @@ button.primary, .ld-btns .primary { color: var(--on-accent); }
 .an-ohlc > div:first-child { padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
 #anHero:empty { display: none; }
 @media (max-width: 767px) {
-  body:has(#tab-analisis.active) .brand { display: none; }
-  body:has(#tab-analisis.active) .an-back { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font-weight: 700; font-size: 16px; white-space: nowrap; }
-  .an-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
   #anHero { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .an-body:not([data-grp="ringkas"]) #anHero, .an-body.view-fund #anStats { display: none !important; }
   #anHero #sec-chart { padding: 0; border: 0; background: none; }
@@ -2217,3 +2214,11 @@ button.primary, .ld-btns .primary { color: var(--on-accent); }
   #anView .chip.active { background: var(--text); border-color: var(--text); color: var(--bg); }
 }
 .an-chg.pos i { background: var(--good); color: var(--bg); } .an-chg.neg i { background: var(--bad); color: var(--bg); }
+@media (max-width: 767px) {
+  #anHero #chartLegend, #anHero .tv-foot, #anHero .tv-sum { display: none; }
+  #anHero .drawing .tv-foot { display: block; }
+}
+@media (max-width: 767px) {
+  #anHero .tv-acts, #anHero #chartMsg > .muted:not(:has(.spin)) { display: none; }
+}
+@media (max-width: 767px) { #anHero ~ * .nobroker, #msg .nobroker { display: none; } }

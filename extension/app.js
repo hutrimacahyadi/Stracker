@@ -38,6 +38,7 @@ import { HINTS as DRAW_HINTS } from './lib/draw.js';
 import { techSummary } from './lib/indicators.js';
 import { analyzeFinancials } from './lib/finanalysis.js';
 import { initNavbar, initGroupBar } from './lib/navbar.js';
+import { initTheme } from './lib/theme.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -47,6 +48,7 @@ const HISTORY_MAX = 100;
 let current = null; // hasil analisis yang sedang tampil
 
 /* ---------- Tabs ---------- */
+initTheme();                                  // tema Sistem / Terang / Gelap (lib/theme.js)
 const navSync = initNavbar();                 // navbar pil: indikator meluncur + animasi ikon (lib/navbar.js)
 function showTab(name, { keep = false } = {}) {   // keep: pemanggil sendiri yang memuat simbol, jangan buka IHSG otomatis
   const changed = activeTab() !== name;

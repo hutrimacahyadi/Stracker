@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Stracker</title>
   <link rel="icon" type="image/png" href="icons/icon48.png" />
+  <script src="theme-boot.js"></script>
   <link rel="stylesheet" href="app.css" />
 </head>
 <body>
@@ -606,20 +607,31 @@
           <div class="muted small">Sign out menghapus sesi Stockbit di perangkat ini dan kamu diminta login lagi. Watchlist dan pengaturan tetap tersimpan.</div>
         </div>
       </div>
+      <div class="card setcard">
+        <header class="sethd"><span class="st">Tampilan</span><span class="sh">Pilih tema terang atau gelap.</span></header>
+        <div class="setbody">
+          <div class="theme-seg" id="themeSeg" role="radiogroup" aria-label="Tema">
+            <button type="button" class="chip" role="radio" aria-checked="false" data-theme-pref="system">Sistem</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-theme-pref="light">Terang</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-theme-pref="dark">Gelap</button>
+          </div>
+          <div class="muted small" id="themeNote"></div>
+        </div>
+      </div>
 <div class="card setpage" id="hotSettings">
-      <div class="sethead"><div class="sethtxt"><span class="st">Pengaturan Hot</span><span class="sh">Ambang alert, alert tambahan, dukungan support, dan rencana trade. Perubahan tersimpan otomatis.</span></div><button type="button" id="hotCfgReset" class="ghost">Kembalikan default</button></div>
+      <div class="sethead"><div class="sethtxt"><span class="st">Pengaturan Hot</span><span class="sh">Tersimpan otomatis. Ketuk bagian untuk membuka.</span></div><button type="button" id="hotCfgReset" class="ghost">Kembalikan default</button></div>
       <div class="setcols">
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Ambang alert</span><span class="sh">Seberapa besar gerakan harga dianggap hot</span></header>
+      <details class="setgrp" open>
+        <summary class="sethd"><span class="sg-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><span class="sg-t"><span class="st">Ambang alert</span><span class="sh">Seberapa besar gerakan harga dianggap hot</span></span><span class="sg-chev" aria-hidden="true"></span></summary>
         <div class="setbody">
         <div class="setgrid">
           <label class="field"><span>Naik harian ≥ (%)</span><input id="hotMinPct" type="number" min="0.5" max="50" step="0.5" /></label>
           <label class="field"><span>Lonjakan ±3 mnt ≥ (%)</span><input id="hotJumpPct" type="number" min="0.2" max="20" step="0.1" /></label>
         </div>
         </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Alert tambahan</span><span class="sh">Whale, volume anomali, dan jual besar-besaran</span></header>
+      </details>
+      <details class="setgrp">
+        <summary class="sethd"><span class="sg-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 21h4"/></svg></span><span class="sg-t"><span class="st">Alert tambahan</span><span class="sh">Whale, volume anomali, dan jual besar-besaran</span></span><span class="sg-chev" aria-hidden="true"></span></summary>
         <div class="setbody">
         <div class="setrows">
           <label class="setrow"><span>Alert whale: masuk besar, pertukaran barang, distribusi</span><input type="checkbox" class="sw" id="hotUseWhale" /></label>
@@ -636,9 +648,9 @@
           <label class="field"><span>Nilai minimal (Rp juta)</span><input id="hotVolMin" type="number" min="10" max="100000" step="10" /></label>
         </div>
         </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Dekat support</span><span class="sh">Kriteria mantul, mendekati, dan jebol</span></header>
+      </details>
+      <details class="setgrp">
+        <summary class="sethd"><span class="sg-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19h18"/><path d="m6 15 4-5 3 3 5-7"/></svg></span><span class="sg-t"><span class="st">Dekat support</span><span class="sh">Kriteria mantul, mendekati, dan jebol</span></span><span class="sg-chev" aria-hidden="true"></span></summary>
         <div class="setbody">
         <div class="setgrid">
           <label class="field"><span>Mendekati: maks. di atas support (%)</span><input id="hotSupNear" type="number" min="0.5" max="15" step="0.5" /></label>
@@ -653,9 +665,9 @@
           <label class="setrow"><span>Ikut periksa saham hasil scan Hot (top gainer/loser)</span><input type="checkbox" class="sw" id="hotSupMkt" /></label>
         </div>
         </div>
-      </section>
-      <section class="setgrp">
-        <header class="sethd"><span class="st">Rencana trade (scalping)</span><span class="sh">Stop, target, biaya, dan risiko per trade</span></header>
+      </details>
+      <details class="setgrp">
+        <summary class="sethd"><span class="sg-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></span><span class="sg-t"><span class="st">Rencana trade (scalping)</span><span class="sh">Stop, target, biaya, dan risiko per trade</span></span><span class="sg-chev" aria-hidden="true"></span></summary>
         <div class="setbody">
         <div class="setgrid">
           <label class="field"><span>Stop (tick)</span><input id="hotStopTk" type="number" min="1" max="30" step="1" /></label>
@@ -665,7 +677,7 @@
           <label class="field"><span>Fade: turun ≥ (tick)</span><input id="hotFadeTk" type="number" min="1" max="20" step="1" /></label>
         </div>
         </div>
-      </section>
+      </details>
       </div>
 </div>
     </section>

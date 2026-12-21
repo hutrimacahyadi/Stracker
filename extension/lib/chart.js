@@ -310,8 +310,7 @@ export function createStockChart(container, { onLegend, onDraw, onDrawTool, onOv
     onLegend({ ...c, ma, chg: prev ? ((c.close - prev.close) / prev.close) * 100 : null });
   });
 
-  const mq = window.matchMedia('(prefers-color-scheme: dark)');
-  mq.addEventListener?.('change', () => {
+  const retheme = () => {
     chart.applyOptions({
       layout: { textColor: css('--muted'), panes: { separatorColor: css('--border') } },
       grid: { vertLines: { visible: false }, horzLines: { color: withAlpha(css('--border'), 0.5) } },
@@ -319,7 +318,9 @@ export function createStockChart(container, { onLegend, onDraw, onDrawTool, onOv
     });
     candle.applyOptions({ upColor: up(), downColor: down(), borderUpColor: up(), borderDownColor: down(), wickUpColor: up(), wickDownColor: down() });
     applyData();
-  });
+  };
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', retheme);
+  window.addEventListener('themechange', retheme);   // pilihan tema manual (lib/theme.js)
 
   return {
     setCandles(symbol, candles, opts = {}) {

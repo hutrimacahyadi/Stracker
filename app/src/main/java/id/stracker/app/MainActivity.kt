@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -22,6 +23,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
@@ -136,6 +138,16 @@ class MainActivity : AppCompatActivity() {
     private fun prefs() = getSharedPreferences("stracker", MODE_PRIVATE)
 
     /** Sign out: hapus semua cookie WebView. Login berikutnya dibuka "fresh" (localStorage Stockbit ikut dibersihkan). */
+    fun applyBars(bg: String, lightBars: Boolean) {
+        val c = try { Color.parseColor(bg) } catch (e: Exception) { return }
+        window.statusBarColor = c
+        window.navigationBarColor = c
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = lightBars
+            isAppearanceLightNavigationBars = lightBars
+        }
+    }
+
     fun clearSession() {
         val cm = CookieManager.getInstance()
         cm.removeAllCookies(null)

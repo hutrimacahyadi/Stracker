@@ -18,6 +18,9 @@ class Bridge(private val act: MainActivity) {
 
     @JavascriptInterface fun openLogin() = act.runOnUiThread { act.startLogin() }
 
+    // Selaraskan warna status bar / bar navigasi dengan tema aplikasi (Sistem/Terang/Gelap dipilih di Pengaturan)
+    @JavascriptInterface fun setBars(bg: String, light: Boolean) = act.runOnUiThread { act.applyBars(bg, light) }
+
     @JavascriptInterface fun clearSession() = act.runOnUiThread { act.clearSession() }
 
     @JavascriptInterface fun renew(id: String, before: String) = act.runOnUiThread { act.startRenew(id, before) }

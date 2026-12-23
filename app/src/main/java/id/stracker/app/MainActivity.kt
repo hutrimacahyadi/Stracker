@@ -109,7 +109,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() { finish() }
+            override fun handleOnBackPressed() {
+                web.evaluateJavascript("!!(window.strackerBack && window.strackerBack())") { if (it != "true") finish() }
+            }
         })
         web.loadUrl(Config.APP_URL)
         OtaUpdater.check(this) { ver ->

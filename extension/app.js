@@ -3433,3 +3433,35 @@ if (window.matchMedia('(max-width: 767px)').matches) {
   $('#anHero').append($('#sec-chart'), $('#anStats'));
   window.dispatchEvent(new Event('resize'));
 }
+
+/* ---------- Chart: pratinjau -> layar penuh ---------- */
+{
+  const sec = $('#sec-chart'), mark = document.createComment('chart');
+  const head = document.createElement('div'); head.className = 'full-head';
+  head.innerHTML = '<b></b><button type="button" aria-label="Tutup layar penuh">✕</button>';
+  sec.prepend(head);
+  const open = document.createElement('button'); open.type = 'button'; open.id = 'chartOpen';
+  open.innerHTML = '<span>⛶ Layar penuh</span>';
+  sec.querySelector('.tv-main').append(open);
+  const full = document.createElement('button'); full.type = 'button'; full.className = 'chip'; full.textContent = '⛶';
+  full.title = 'Layar penuh'; full.setAttribute('aria-label', 'Layar penuh');
+  sec.querySelector('.tv-acts').prepend(full);
+
+  const setFull = (on) => {
+    if (on === sec.classList.contains('full')) return false;
+    if (on) {
+      head.querySelector('b').textContent = isIndex(chartState.symbol) ? 'IHSG' : chartState.symbol || 'Chart';
+      sec.before(mark); document.body.append(sec);
+    } else {
+      chartState.api?.draw.setTool('cursor');
+      mark.replaceWith(sec);
+    }
+    sec.classList.toggle('full', on); document.body.classList.toggle('chart-full', on);
+    return true;
+  };
+  open.addEventListener('click', () => setFull(true));
+  full.addEventListener('click', () => setFull(!sec.classList.contains('full')));
+  head.querySelector('button').addEventListener('click', () => setFull(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setFull(false); });
+  window.strackerBack = () => setFull(false);   // tombol kembali Android
+}

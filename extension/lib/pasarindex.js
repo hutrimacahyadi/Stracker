@@ -125,6 +125,7 @@ export function renderPasarIndex() {
     <div class="mi-px"><b id="miPx">${nf(d.last)}</b></div>
     <div class="mi-chg ${cls}" id="miChg">${chg == null ? '' : `<span>${sgn}${nf(Math.abs(chg))}</span><span class="mi-pill">${chg >= 0 ? '▲' : '▼'} ${nf(Math.abs(pct))}%</span>`}<span class="muted">${d.lastSec ? `Data ${hm(d.lastSec)} WIB · ` : ''}${dayLabel(d.dayIso)}</span></div>
     ${d.day.length ? `<div class="mi-chart">${chartSvg(d)}</div>` : '<div class="muted small mi-nochart">Chart intraday belum tersedia; menampilkan data harian.</div>'}
+    ${d.high > d.low ? `<div class="mi-range"><span>${nf(d.low)}</span><div><i style="left:${Math.min(100, Math.max(0, ((d.last - d.low) / (d.high - d.low)) * 100)).toFixed(1)}%"></i></div><span>${nf(d.high)}</span></div>` : ''}
     <div class="mi-stats">${stat6.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
   bindHover(d);
   const px = document.getElementById('miPx');

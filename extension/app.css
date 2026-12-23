@@ -2291,3 +2291,20 @@ body > #sec-chart.full { position: fixed; inset: 0; z-index: 60; display: flex; 
 #tab-pasar .mk-press { border: 1px solid var(--line); border-radius: 20px; background: var(--card); padding: 16px; }
 #tab-pasar .mk-pr-top b { font-size: 16px; font-variant-numeric: tabular-nums; }
 #tab-pasar .rtcard { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--card); }
+
+/* v2.38 · tab Analisis di HP: satu irama jarak (8 / 16 / 24), tepi 16px */
+@media (max-width: 767px) {
+  #tab-analisis { --gap: 24px; }
+  #tab-analisis .an-body { gap: 16px; }
+  #tab-analisis .an-head { gap: 8px; }
+  #tab-analisis .an-nav { gap: 16px; margin-top: 8px; }
+  #tab-analisis .an-main .block, #tab-analisis .an-side .block { padding: 16px; margin: 0; }
+  #tab-analisis .blk-title { margin-bottom: 8px; }
+  #anHero #sec-chart { margin: 0; }
+  #anHero .tv-bar { padding: 8px 0 0; margin: 0; }
+  #anHero #rangeChips .chip { min-width: 0; font-size: 12px; }
+  #anHero #rangeChips .detail-only { display: none; }
+  #anHero #chartBox { height: 260px !important; }
+  #anHero #chartOpen { align-items: flex-end; justify-content: flex-end; padding: 0 16px 32px; }
+  #chartOpen span { padding: 8px 12px; }
+}

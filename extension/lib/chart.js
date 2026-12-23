@@ -72,8 +72,8 @@ const withAlpha = (hex, a) => {
 
 // Rentang tampilan (hari kalender). 1D/1W/1M diberi minimal beberapa candle supaya chart tetap terbaca,
 // karena data yang tersedia harian (belum intraday).
-export const RANGES = { '1D': 1, '1W': 7, '1M': 30, '6M': 182, '1Y': 365, 'ALL': 5500 };
-const MIN_BARS = { '1D': 10, '1W': 12, '1M': 20, '6M': 60, '1Y': 60 };
+export const RANGES = { '1D': 1, '1W': 7, '1M': 30, '3M': 91, '6M': 182, get YTD() { const n = new Date(); return Math.ceil((n - new Date(n.getFullYear(), 0, 1)) / 864e5); }, '1Y': 365, '3Y': 1095, '5Y': 1826, 'ALL': 5500 };
+const MIN_BARS = { '1D': 10, '1W': 12, '1M': 20, '3M': 60, '6M': 60, '1Y': 60 };
 
 export function createStockChart(container, { onLegend, onDraw, onDrawTool, onOverlay } = {}) {
   const L = LW();
@@ -81,6 +81,7 @@ export function createStockChart(container, { onLegend, onDraw, onDrawTool, onOv
 
   const state = { candles: [], symbol: null, pattern: true, gap: true, zone: true, cdl: false, ma: { 20: true, 50: true, 200: false }, volume: true, nf: false, rsi: false, macd: false, levels: true, levelData: null, sr: true, tl: true, overlay: null, intraday: false };
   const maSeries = {}, levelLines = [], srLines = [], tlSeries = [];
+  let saved = null;
   let candle, volume, nf, rsiS, rsiLines = [], macdS = null;
 
   const chart = L.createChart(container, {
@@ -340,7 +341,19 @@ export function createStockChart(container, { onLegend, onDraw, onDrawTool, onOv
       if (idx < 0) idx = 0;
       idx = Math.min(idx, Math.max(0, c.length - (MIN_BARS[key] || 10)));
       chart.timeScale().setVisibleRange({ from: c[idx].time, to: c.at(-1).time });
-      chart.timeScale().scrollToPosition(14, false);   // ruang kosong untuk label level
+      chart.timeScale().scrollToPosition(saved ? 1 : 14, false);   // ruang kosong untuk label level
+    },
+    // Pratinjau: candle polos. Semua indikator kembali saat detail dibuka.
+    preview(on) {
+      if (on === !!saved) return;
+      const keys = ['ma20', 'ma50', 'ma200', 'volume', 'nf', 'rsi', 'macd', 'levels', 'sr', 'tl', 'pattern', 'gap', 'cdl', 'zone'];
+      if (on) {
+        saved = keys.filter((k) => (k.startsWith('ma') && k !== 'macd' ? state.ma[k.slice(2)] : state[k]));
+        saved.forEach((k) => this.toggle(k, false));
+      } else {
+        const back = saved; saved = null;
+        back.forEach((k) => this.toggle(k, true));
+      }
     },
     toggle(key, on) {
       if (/^ma\d+$/.test(key)) { state.ma[key.slice(2)] = on; syncMA(); }

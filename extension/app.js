@@ -695,7 +695,7 @@ async function applyView(seq = chartSeq) {
       api.setLevels(levelsFor(sym));
       // S/R tetap valid sebagai level harga; trendline harian tidak ditampilkan di intraday
       api.setOverlays(ta?.ok ? { supports: ta.overlay.supports, resistances: ta.overlay.resistances, lines: [], trade: ta.overlay.trade } : null);
-      api.setRange('1D');
+      syncPreview();
       nfBtn.style.display = api.hasNetForeign() ? '' : 'none';
       msg.innerHTML = `<div class="muted small">${bars.length} candle ${chartState.interval} menit · sesi ${esc(day[0].day)} · data terakhir ${esc(bars.at(-1).label.slice(11))} WIB · S/R dari data harian</div>`;
       return;
@@ -709,7 +709,7 @@ async function applyView(seq = chartSeq) {
   loadDrawings(sym);
   api.setLevels(levelsFor(sym));
   api.setOverlays(ta?.ok ? ta.overlay : null);
-  api.setRange(chartState.range === '1D' ? '1W' : chartState.range);
+  syncPreview();
   nfBtn.style.display = api.hasNetForeign() ? '' : 'none';
   const last = hit.candles.at(-1);
   msg.innerHTML = `<div class="${note ? 'err' : 'muted'} small">${hit.candles.length} hari bursa · data terakhir ${esc(last.time)} · candle harian${note}</div>`;
@@ -1251,6 +1251,13 @@ function renderZones(z) {
       </div>
       <div class="muted small">Zona = gabungan S/R, Fibonacci, volume profile${z.poc ? ` (POC ${fmt(z.poc)})` : ''}, gap, MA, dan trendline. ● makin banyak = makin banyak level yang menumpuk. Bukan jaminan harga berbalik; tunggu candle konfirmasi.</div>`;
 }
+
+// Di HP, chart di halaman analisis tampil polos; detail lengkap ada di layar penuh.
+function syncPreview() {
+  chartState.api?.preview(window.matchMedia('(max-width: 767px)').matches && !$('#sec-chart').classList.contains('full'));
+  applyRange();
+}
+function applyRange() { chartState.api?.setRange(chartState.range === '1D' && !$('#intervalChips').hidden ? '1D' : chartState.range === '1D' ? '1W' : chartState.range); }
 
 $('#rangeChips').addEventListener('click', (e) => {
   const b = e.target.closest('[data-range]'); if (!b) return;
@@ -3430,7 +3437,8 @@ $('#anBack').addEventListener('click', () => showTab('pasar'));
 $('#drawBtn').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-pressed', String($('#sec-chart').classList.toggle('drawing'))));
 if (window.matchMedia('(max-width: 767px)').matches) {
   document.querySelectorAll('#rangeChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.range === '1M'));
-  $('#anHero').append($('#sec-chart'), $('#anStats'));
+  $('#anHero').append($('#sec-chart'));
+  $('#sec-ta').after($('#anStats'));   // analisis langsung di bawah chart, data harga sesudahnya
   window.dispatchEvent(new Event('resize'));
 }
 
@@ -3441,7 +3449,7 @@ if (window.matchMedia('(max-width: 767px)').matches) {
   head.innerHTML = '<b></b><button type="button" aria-label="Tutup layar penuh">✕</button>';
   sec.prepend(head);
   const open = document.createElement('button'); open.type = 'button'; open.id = 'chartOpen';
-  open.innerHTML = '<span>⛶ Layar penuh</span>';
+  open.innerHTML = '<span>⛶ Detail</span>';
   sec.querySelector('.tv-main').append(open);
   const full = document.createElement('button'); full.type = 'button'; full.className = 'chip'; full.textContent = '⛶';
   full.title = 'Layar penuh'; full.setAttribute('aria-label', 'Layar penuh');
@@ -3457,6 +3465,7 @@ if (window.matchMedia('(max-width: 767px)').matches) {
       mark.replaceWith(sec);
     }
     sec.classList.toggle('full', on); document.body.classList.toggle('chart-full', on);
+    syncPreview();
     return true;
   };
   open.addEventListener('click', () => setFull(true));

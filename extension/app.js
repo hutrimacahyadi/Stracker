@@ -53,6 +53,7 @@ const navSync = initNavbar();                 // navbar pil: indikator meluncur 
 function showTab(name, { keep = false } = {}) {   // keep: pemanggil sendiri yang memuat simbol, jangan buka IHSG otomatis
   const changed = activeTab() !== name;
   navSync(name);
+  setHeader(name);
   if (changed) window.scrollTo(0, 0);        // tinggi tiap tab beda; tanpa ini posisi gulir terjepit dan layar terasa melompat
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
@@ -64,6 +65,19 @@ function showTab(name, { keep = false } = {}) {   // keep: pemanggil sendiri yan
   if (name === 'screener') initScreener();
   if (name === 'history') renderHistory();
 }
+// Judul header mengikuti halaman; sapaan "Halo, ..." hanya di Pasar.
+let userName = 'User';
+const HEADERS = {
+  hot: ['Peluang', 'Saham yang sedang bergerak'],
+  analisis: ['Analisis', 'Grafik, teknikal, dan fundamental'],
+  screener: ['Screener', 'Saring saham dari laporan keuangan'],
+  settings: ['Pengaturan', 'Akun, tampilan, dan pembaruan'],
+  history: ['Riwayat', 'Pencarian terakhir'],
+};
+function setHeader(name) {
+  const h = HEADERS[name] || [`Halo, ${userName}`, new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })];
+  $('#hello').textContent = h[0]; $('#helloSub').textContent = h[1];
+}
 function activeTab() { return document.querySelector('.tab.active')?.dataset.tab; }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
@@ -72,7 +86,8 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
 function greet(token) {
   const p = token ? parseJwt(token) : null, d = p?.data || p || {};
   const name = String(d.ful || d.fullname || d.name || d.use || d.username || '').trim().split(/\s+/)[0];
-  $('#hello').textContent = `Halo, ${name || 'User'}`;
+  userName = name || 'User';
+  setHeader(activeTab() || 'pasar');
 }
 
 async function refreshToken() {

@@ -2133,17 +2133,14 @@ button.primary, .ld-btns .primary { color: var(--on-accent); }
 .mk-seg button.active, .mk-seg button.active:hover { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 #tab-pasar.active { gap: 16px; }
 
-/* variabel ditimpa di dalam kartu supaya seluruh isinya ikut terbaca di atas hijau */
-.mi { padding: 18px 18px 14px; border: 0; border-radius: 22px; background: var(--accent);
-  --card: var(--accent); --text: var(--on-accent); --muted: color-mix(in srgb, var(--on-accent) 88%, var(--accent));
-  --border: color-mix(in srgb, var(--on-accent) 28%, transparent); --good: var(--on-accent); --bad: #7c1414; color: var(--on-accent); }
-:root[data-theme="light"] .mi { --bad: #ffe1e1; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .mi { --bad: #ffe1e1; } }
-.mi-line { stroke: var(--on-accent); }
-.mi-svg stop { stop-color: var(--on-accent); }
-.mi-svg circle { fill: var(--on-accent); }
-.mi .err { background: color-mix(in srgb, var(--on-accent) 10%, transparent); border-color: var(--border); color: var(--on-accent); }
-.mi .spin { border-color: var(--border); border-top-color: var(--on-accent); }
+/* kartu IHSG: kartu gelap biasa, warna hanya untuk arah harga supaya mudah dibaca */
+.mi { padding: 18px 18px 14px; border: 0; border-radius: 22px; background: var(--card); }
+.mi-line { stroke-width: 2.2; }
+.mi-grid { opacity: .8; }
+.mi-ax { font-size: 10.5px; }
+.mi-pill { padding: 3px 10px; }
+.brand-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.brand-txt small { font-size: 12px; font-weight: 500; color: var(--muted); }
 #tab-pasar .mk-seg button.active[data-mk-big="buy"] { color: var(--on-accent); }
 #tab-pasar .mk-seg button.active[data-mk-big="sell"] { background: var(--bad); color: var(--bg); }
 

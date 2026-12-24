@@ -2308,3 +2308,318 @@ body > #sec-chart.full { position: fixed; inset: 0; z-index: 60; display: flex; 
   #anHero #chartOpen { align-items: flex-end; justify-content: flex-end; padding: 0 16px 32px; }
   #chartOpen span { padding: 8px 12px; }
 }
+
+/* v2.39 · skala huruf tab Analisis di HP: 12 / 14 / 16 / 22 / 28 */
+@media (max-width: 767px) {
+#tab-analisis .token{font-size:12px}
+#tab-analisis .count{font-size:12px}
+#tab-analisis .banner{font-size:14px}
+#tab-analisis .row label{font-size:12px}
+#tab-analisis .small{font-size:12px}
+#tab-analisis .err,#tab-analisis .info{font-size:14px}
+#tab-analisis .ticker{font-size:22px}
+#tab-analisis .sec{font-size:12px}
+#tab-analisis .sectitle{font-size:12px}
+#tab-analisis .cell .l{font-size:12px}
+#tab-analisis .target .v{font-size:16px}
+#tab-analisis .target .gain{font-size:12px}
+#tab-analisis .badge{font-size:12px}
+#tab-analisis table{font-size:14px}
+#tab-analisis th{font-size:12px}
+#tab-analisis .two h4{font-size:12px}
+#tab-analisis summary{font-size:14px}
+#tab-analisis .item .b{font-size:12px}
+#tab-analisis .item .x{font-size:14px}
+#tab-analisis .chip{font-size:12px}
+#tab-analisis .row > .chip{font-size:14px}
+#tab-analisis .ob-price{font-size:22px}
+#tab-analisis .ratio-l{font-size:12px}
+#tab-analisis table.ob th,#tab-analisis table.ob td{font-size:14px}
+#tab-analisis pre.dbg{font-size:12px}
+#tab-analisis .star{font-size:14px}
+#tab-analisis .field{font-size:12px}
+#tab-analisis .checks label{font-size:14px}
+#tab-analisis .tag{font-size:12px}
+#tab-analisis .ta-label{font-size:16px}
+#tab-analisis .ta-atitle{font-size:16px}
+#tab-analisis .tz-ct{font-size:12px}
+#tab-analisis .tz-tag{font-size:12px}
+#tab-analisis .tz-st{font-size:12px}
+#tab-analisis .tz-chip{font-size:12px}
+#tab-analisis .ta-tl .l{font-size:12px}
+#tab-analisis .ta-tl b{font-size:14px}
+#tab-analisis .ta-pt{font-size:14px}
+#tab-analisis .ta-cnt{font-size:12px}
+#tab-analisis .ta-c{font-size:12px}
+#tab-analisis .ta-c .ta-s{font-size:12px}
+#tab-analisis .ta-list{font-size:14px}
+#tab-analisis .blk-title{font-size:12px}
+#tab-analisis .score{font-size:12px}
+#tab-analisis .pin-sym{font-size:16px}
+#tab-analisis .pill{font-size:12px}
+#tab-analisis table.pin-ob td{font-size:12px}
+#tab-analisis .pinbtn{font-size:14px}
+#tab-analisis .tbr{font-size:14px}
+#tab-analisis .tbr.head{font-size:12px}
+#tab-analisis .tbsub{font-size:12px}
+#tab-analisis table.rt th,#tab-analisis table.rt td{font-size:14px}
+#tab-analisis table.rt td.sd{font-size:12px}
+#tab-analisis table.rt .tag{font-size:12px}
+#tab-analisis .tip{font-size:12px}
+#tab-analisis #tipBox{font-size:12px}
+#tab-analisis .rtcard .rt-t .big{font-size:14px}
+#tab-analisis svg.cvd text{font-size:12px}
+#tab-analisis svg.cvd .bt{font-size:12px}
+#tab-analisis svg.cvd .nd{font-size:12px}
+#tab-analisis svg.cvd .sub{font-size:12px}
+#tab-analisis .rt-stats .l{font-size:12px}
+#tab-analisis .rt-amt{font-size:14px}
+#tab-analisis .rt-net{font-size:14px}
+#tab-analisis .hdet{font-size:12px}
+#tab-analisis .tool span{font-size:14px}
+#tab-analisis .tool small{font-size:12px}
+#tab-analisis .ring i b{font-size:22px}
+#tab-analisis .ring i small{font-size:12px}
+#tab-analisis .blk-title{font-size:12px}
+#tab-analisis .idx-btn{font-size:14px}
+#tab-analisis .sh-label{font-size:12px}
+#tab-analisis .card.symhead .ticker{font-size:16px}
+#tab-analisis .sh-id .sec{font-size:12px}
+#tab-analisis .sh-name .star{font-size:12px}
+#tab-analisis .card.symhead .ob-price{font-size:16px}
+#tab-analisis .sh-pct{font-size:12px}
+#tab-analisis .sh-rbig{font-size:14px}
+#tab-analisis .sh-rline{font-size:12px}
+#tab-analisis .sh-trend{font-size:12px}
+#tab-analisis .sh-score{font-size:14px}
+#tab-analisis .sh-act{font-size:12px}
+#tab-analisis .daterow label{font-size:12px}
+#tab-analisis .rec-plan span{font-size:14px}
+#tab-analisis .rec-plan i{font-size:12px}
+#tab-analisis table.sea th{font-size:12px}
+#tab-analisis table.sea td{font-size:14px}
+#tab-analisis svg.bfsvg text{font-size:12px}
+#tab-analisis .bfsum .l{font-size:12px}
+#tab-analisis .bfsum b{font-size:16px}
+#tab-analisis .bfsum .pill{font-size:12px}
+#tab-analisis table.fin th,#tab-analisis table.fin td{font-size:14px}
+#tab-analisis table.fin thead th{font-size:12px}
+#tab-analisis table.fin tr.y th,#tab-analisis table.fin tr.y td{font-size:12px}
+#tab-analisis .tech .tk-cnt{font-size:12px}
+#tab-analisis .tech .tk-g{font-size:12px}
+#tab-analisis .tech .tr{font-size:14px}
+#tab-analisis .tech .tr.sub .tk-l{font-size:14px}
+#tab-analisis .tech .tk-d{font-size:12px}
+#tab-analisis .tech .tk-b{font-size:12px}
+#tab-analisis .tech .tr.meta{font-size:12px}
+#tab-analisis .fa-sec{font-size:12px}
+#tab-analisis .fa-list{font-size:14px}
+#tab-analisis table.cmp th,#tab-analisis table.cmp td{font-size:14px}
+#tab-analisis table.cmp thead th{font-size:12px}
+#tab-analisis .fa-card .l{font-size:14px}
+#tab-analisis .fa-card b{font-size:22px}
+#tab-analisis .fa-chip{font-size:14px}
+#tab-analisis .hist-clear{font-size:12px}
+#tab-analisis .fp-ct{font-size:14px}
+#tab-analisis .fp-ct b{font-size:14px}
+#tab-analisis .fp-sub{font-size:14px}
+#tab-analisis .fp-two{font-size:14px}
+#tab-analisis .fp-h,#tab-analisis .fp-f{font-size:14px}
+#tab-analisis .fp-h .tip{font-size:12px}
+#tab-analisis .fp-f{font-size:14px}
+#tab-analisis .fp-p{font-size:14px}
+#tab-analisis .fp-c{font-size:14px}
+#tab-analisis .fp-h .tip:nth-of-type(n){font-size:12px}
+#tab-analisis .tv .chip,#tab-analisis .tv .menu > summary{font-size:14px}
+#tab-analisis .tv-sum span,#tab-analisis .tv-sum small{font-size:12px}
+#tab-analisis .sksvg text{font-size:14px}
+#tab-analisis .tb-verdict b{font-size:16px}
+#tab-analisis .tb-verdict span{font-size:14px}
+#tab-analisis .tb-prices span,#tab-analisis .tb-prices small{font-size:12px}
+#tab-analisis .tb-prices b{font-size:22px}
+#tab-analisis .tb-signals li{font-size:14px}
+#tab-analisis .tb .tb-btns button{font-size:14px}
+#tab-analisis .tb-verdict b{font-size:16px}
+#tab-analisis .tb-prices b{font-size:16px}
+#tab-analisis .tb-signals li{font-size:14px}
+#tab-analisis .tb-chip{font-size:12px}
+#tab-analisis .tgt-sub{font-size:14px}
+#tab-analisis .tgt-presets .chip{font-size:14px}
+#tab-analisis .tgt-range label{font-size:12px}
+#tab-analisis .tgt-empty b{font-size:14px}
+#tab-analisis .tgt-empty span{font-size:12px}
+#tab-analisis .live-ctl .liveInt{font-size:14px}
+#tab-analisis .suphead .ghost{font-size:14px}
+#tab-analisis .sgrade{font-size:12px}
+#tab-analisis .sp-ctx{font-size:12px}
+#tab-analisis .sp-px span{font-size:12px}
+#tab-analisis .sp-c::before{font-size:12px}
+#tab-analisis .sp-c b{font-size:14px}
+#tab-analisis .sp-c em{font-size:12px}
+#tab-analisis .sp-bar.none{font-size:12px}
+#tab-analisis .sethtxt .st{font-size:16px}
+#tab-analisis .sethtxt .sh{font-size:14px}
+#tab-analisis .sethead .ghost{font-size:14px}
+#tab-analisis .setgrp .st{font-size:14px}
+#tab-analisis .setgrp .sh{font-size:12px}
+#tab-analisis .setrow{font-size:14px}
+#tab-analisis .setsub{font-size:12px}
+#tab-analisis .mk-row{font-size:14px}
+#tab-analisis .mk-act{font-size:14px}
+#tab-analisis .mk-act.h{font-size:12px}
+#tab-analisis .mk-big{font-size:14px}
+#tab-analisis .mk-sum{font-size:14px}
+#tab-analisis .mk-ph{font-size:14px}
+#tab-analisis .mk-ph.h,#tab-analisis .mk-big.h{font-size:12px}
+#tab-analisis .mk-x{font-size:12px}
+#tab-analisis .mk-title > b{font-size:22px}
+#tab-analisis .mk-topc .r1{font-size:14px}
+#tab-analisis .mk-min{font-size:14px}
+#tab-analisis .mk-new{font-size:12px}
+#tab-analisis .mk-dcode{font-size:22px}
+#tab-analisis .mk-open{font-size:16px}
+#tab-analisis .mk-dbody h4{font-size:14px}
+#tab-analisis .mk-verdict b{font-size:16px}
+#tab-analisis .mk-verdict span{font-size:14px}
+#tab-analisis .mk-chk > div{font-size:14px}
+#tab-analisis .mk-sl{font-size:14px}
+#tab-analisis .mk-brk{font-size:14px}
+#tab-analisis .qgtbl th{font-size:12px}
+#tab-analisis .qgav{font-size:12px}
+#tab-analisis .qgsym span.nm{font-size:14px}
+#tab-analisis .sh2-logo{font-size:12px}
+#tab-analisis .card.symhead.sh2 .ticker{font-size:16px}
+#tab-analisis .card.symhead.sh2 .ob-price{font-size:16px}
+#tab-analisis .sh2-co{font-size:12px}
+#tab-analisis .bb-badge{font-size:14px}
+#tab-analisis .bb-title{font-size:16px}
+#tab-analisis .bb-legend{font-size:14px}
+#tab-analisis .bbsvg text{font-size:12px}
+#tab-analisis .bbsvg text.bb-lbl{font-size:14px}
+#tab-analisis .bbsvg text.bb-lastt{font-size:14px}
+#tab-analisis .bb-tip{font-size:14px}
+#tab-analisis .bb-ins{font-size:14px}
+#tab-analisis .bb-note{font-size:12px}
+#tab-analisis .an-view .chip{font-size:14px}
+#tab-analisis .ta-btn{font-size:14px}
+#tab-analisis .mk-legend{font-size:14px}
+#tab-analisis .mv h3{font-size:14px}
+#tab-analisis .mv-h{font-size:14px}
+#tab-analisis .mv-row{font-size:14px}
+#tab-analisis .ins-grid h4{font-size:14px}
+#tab-analisis .ins .chip.sym{font-size:12px}
+#tab-analisis .ti-kpi small{font-size:12px}
+#tab-analisis .ti-kpi b{font-size:16px}
+#tab-analisis .ti-rk{font-size:12px}
+#tab-analisis .ti-av{font-size:14px}
+#tab-analisis .ti-av.sq{font-size:12px}
+#tab-analisis .ti-who > b{font-size:14px}
+#tab-analisis .ti-val > b{font-size:14px}
+#tab-analisis .ti-val small{font-size:12px}
+#tab-analisis .ti-hint-ic{font-size:22px}
+#tab-analisis .ti-trail{font-size:14px}
+#tab-analisis .ti-nettl > div:first-child{font-size:16px}
+#tab-analisis .net-svg{font-size:12px}
+#tab-analisis .net-svg .cap{font-size:12px}
+#tab-analisis .net-svg .cn{font-size:14px}
+#tab-analisis .net-svg .cn.big{font-size:16px}
+#tab-analisis .net-svg .cs{font-size:12px}
+#tab-analisis .ti-lk-via .chip{font-size:12px}
+#tab-analisis .nt-head{font-size:14px}
+#tab-analisis .nt-head .nt-n{font-size:12px}
+#tab-analisis .ld-head{font-size:16px}
+#tab-analisis .ld-chk{font-size:14px}
+#tab-analisis .token{font-size:14px}
+#tab-analisis .mk-sech{font-size:16px}
+#tab-analisis .mk-sech .muted{font-size:14px}
+#tab-analisis #mkAuto{font-size:14px}
+#tab-analisis .mk-lbl{font-size:14px}
+#tab-analisis .mk-topc .r1{font-size:14px}
+#tab-analisis .mv h3{font-size:14px}
+#tab-analisis .mv-h{font-size:14px}
+#tab-analisis .mv-row{font-size:14px}
+#tab-analisis .mk-pr-l{font-size:12px}
+#tab-analisis .mk-pr-mid{font-size:12px}
+#tab-analisis .mk-pr-mid b{font-size:14px}
+#tab-analisis .mk-prc{font-size:14px}
+#tab-analisis .mk-seg button{font-size:14px}
+#tab-analisis .mk-hint{font-size:14px}
+#tab-analisis .nv-ic .count{font-size:12px}
+#tab-analisis .an-nav .an-view .chip{font-size:14px}
+#tab-analisis .ag{font-size:14px}
+#tab-analisis .ta2-eyebrow{font-size:12px}
+#tab-analisis .ta2-label{font-size:22px}
+#tab-analisis .ta2-score{font-size:16px}
+#tab-analisis .ta2-atitle{font-size:16px}
+#tab-analisis .ta2-anote{font-size:14px}
+#tab-analisis .ta2-hz .l{font-size:12px}
+#tab-analisis .ta2-hz b{font-size:14px}
+#tab-analisis .ta2-sec-t{font-size:14px}
+#tab-analisis .ta2-rr{font-size:12px}
+#tab-analisis .ta2-pr .l{font-size:14px}
+#tab-analisis .ta2-pr .d{font-size:12px}
+#tab-analisis .ta2-pr.now b{font-size:16px}
+#tab-analisis .ta2-d > summary{font-size:14px}
+#tab-analisis .ta2-lv .tg{font-size:12px}
+#tab-analisis .ta2-lv b{font-size:14px}
+#tab-analisis .ta2-lv .d{font-size:12px}
+#tab-analisis .ta2-lv .n{font-size:12px}
+#tab-analisis .ta2-now{font-size:14px}
+#tab-analisis .ta2-tl .l{font-size:12px}
+#tab-analisis .ta2-tl b{font-size:14px}
+#tab-analisis .ta2-tool{font-size:14px}
+#tab-analisis .mi-id{font-size:16px}
+#tab-analisis .mi-st{font-size:14px}
+#tab-analisis .mi-px b{font-size:22px}
+#tab-analisis .mi-chg{font-size:14px}
+#tab-analisis .mi-chg .muted{font-size:14px}
+#tab-analisis .mi-chipt{font-size:12px}
+#tab-analisis .mi-ax{font-size:12px}
+#tab-analisis .mi-stats > div{font-size:14px}
+#tab-analisis .mm-row{font-size:14px}
+#tab-analisis .mm-row .rk{font-size:12px}
+#tab-analisis .mm-row .px{font-size:14px}
+#tab-analisis .mm-row .val small{font-size:12px}
+#tab-analisis .mk-bigseg button{font-size:14px}
+#tab-analisis .mk-bighead .mk-min input{font-size:14px}
+#tab-analisis .setcard .token{font-size:14px}
+#tab-analisis .setcard .sh{font-size:14px}
+#tab-analisis .pl-t .pl-l{font-size:12px}
+#tab-analisis .pl-t em{font-size:12px}
+#tab-analisis .pl-t b{font-size:16px}
+#tab-analisis .pl-t .pl-l{font-size:12px}
+#tab-analisis .pk-ring b{font-size:14px}
+#tab-analisis .pk-top .a{font-size:16px}
+#tab-analisis .pk-v{font-size:12px}
+#tab-analisis .pk-why{font-size:12px}
+#tab-analisis .pk-px b{font-size:16px}
+#tab-analisis .pk-px span{font-size:14px}
+#tab-analisis .pk-vd{font-size:12px}
+#tab-analisis .chips:not(.nseg):not(.bb-ctl):not(#toggleChips):not(#bfChips):not(#anView):not(.pop .chips):not(.tv .chips):not(:has(> .chip:only-child)) > .chip,#tab-analisis .ti-seg > .chip{font-size:14px}
+#tab-analisis .ob-id{font-size:16px}
+#tab-analisis .ob-skip{font-size:16px}
+#tab-analisis .ob-text{font-size:16px}
+#tab-analisis .ob-ck li{font-size:14px}
+#tab-analisis .ob-msg{font-size:14px}
+#tab-analisis .ob-go{font-size:16px}
+#tab-analisis .ob-text{font-size:14px}
+#tab-analisis .setgrp .setrow{font-size:14px}
+#tab-analisis .brand-name{font-size:22px}
+#tab-analisis .mi-ax{font-size:12px}
+#tab-analisis .brand-txt small{font-size:14px}
+#tab-analisis .card.symhead.sh2 .ticker{font-size:16px}
+#tab-analisis .an-name b{font-size:16px}
+#tab-analisis .an-name span{font-size:14px}
+#tab-analisis .an-px{font-size:22px}
+#tab-analisis .an-chg{font-size:16px}
+#tab-analisis #anHero #rangeChips .chip{font-size:14px}
+#tab-analisis #anView .chip{font-size:16px}
+#tab-analisis #chartOpen span{font-size:14px}
+#tab-analisis .full .full-head button{font-size:22px}
+#tab-analisis #anHero #rangeChips .chip{font-size:14px}
+#tab-analisis .an-px { font-size: 28px; line-height: 1.2; }
+#tab-analisis .blk-title { font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--text); }
+#tab-analisis #anView .chip { min-height: 44px; font-size: 14px; }
+#anHero #chartOpen { position: static; order: 3; display: flex; justify-content: flex-end; width: 100%; padding: 8px 0 0; border: 0; background: none; }
+#anHero #chartOpen span { font-size: 14px; }
+}

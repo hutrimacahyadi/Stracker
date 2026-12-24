@@ -86,7 +86,7 @@ export function createStockChart(container, { onLegend, onDraw, onDrawTool, onOv
 
   const chart = L.createChart(container, {
     autoSize: true,
-    layout: { background: { color: 'transparent' }, textColor: css('--muted'), fontSize: 11, panes: { separatorColor: css('--border') } },
+    layout: { attributionLogo: false, background: { color: 'transparent' }, textColor: css('--muted'), fontSize: 11, panes: { separatorColor: css('--border') } },
     grid: { vertLines: { visible: false }, horzLines: { color: withAlpha(css('--border'), 0.5) } },
     rightPriceScale: { borderColor: css('--border') },
     timeScale: { borderColor: css('--border'), rightOffset: 14 },

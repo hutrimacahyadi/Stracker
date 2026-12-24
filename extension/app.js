@@ -3450,7 +3450,7 @@ if (window.matchMedia('(max-width: 767px)').matches) {
   sec.prepend(head);
   const open = document.createElement('button'); open.type = 'button'; open.id = 'chartOpen';
   open.innerHTML = '<span>⛶ Detail</span>';
-  sec.querySelector('.tv-main').append(open);
+  sec.querySelector('.tv').append(open);   // di bawah chart, tidak menimpa candle
   const full = document.createElement('button'); full.type = 'button'; full.className = 'chip'; full.textContent = '⛶';
   full.title = 'Layar penuh'; full.setAttribute('aria-label', 'Layar penuh');
   sec.querySelector('.tv-acts').prepend(full);

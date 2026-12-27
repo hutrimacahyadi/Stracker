@@ -63,6 +63,12 @@ export function initNavbar(nav = document.getElementById('mainTabs')) {
   document.addEventListener('focusin', (e) => { if (phone() && isField(e.target)) nav.classList.add('nv-away'); });
   document.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) nav.classList.remove('nv-away'); }, 140));
 
+  let tall = window.innerHeight;
+  window.addEventListener('resize', () => {
+    tall = Math.max(tall, window.innerHeight);
+    if (phone() && window.innerHeight > tall - 100) nav.classList.remove('nv-away');
+  });
+
   replace();
   return sync;
 }

@@ -8,6 +8,11 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -17,30 +22,44 @@ import androidx.core.content.ContextCompat
 import java.io.File
 
 object Notifier {
-    private const val CH = "stracker-alerts"
+    private const val CH = "stracker-alerts-v2"   // id baru: tingkat penting channel lama tidak bisa diubah
+
+    fun openApp(ctx: Context, req: Int, sym: String?): PendingIntent = PendingIntent.getActivity(
+        ctx, req, Intent(ctx, MainActivity::class.java).putExtra("sym", sym)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    /** Lingkaran berisi kode saham, merah untuk peringatan fade. */
+    private fun badge(sym: String, color: Int): Bitmap {
+        val bmp = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        c.drawCircle(64f, 64f, 64f, p)
+        p.color = Color.WHITE; p.textSize = 36f; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD
+        c.drawText(sym, 64f, 77f, p)
+        return bmp
+    }
 
     fun show(ctx: Context, id: String, title: String, text: String) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        if (Build.VERSION.SDK_INT >= 26) {
-            val nm = ctx.getSystemService(NotificationManager::class.java)
-            if (nm.getNotificationChannel(CH) == null) {
-                nm.createNotificationChannel(NotificationChannel(CH, "Peringatan Stracker", NotificationManager.IMPORTANCE_DEFAULT))
-            }
-        }
-        val open = PendingIntent.getActivity(
-            ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val n = NotificationCompat.Builder(ctx, CH)
-            .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setAutoCancel(true)
-            .setContentIntent(open)
-            .build()
-        try { NotificationManagerCompat.from(ctx).notify(id.hashCode(), n) } catch (e: SecurityException) { /* izin dicabut */ }
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.deleteNotificationChannel("stracker-alerts")
+        nm.createNotificationChannel(NotificationChannel(CH, "Peringatan saham", NotificationManager.IMPORTANCE_HIGH))
+        val code = Regex("\\b[A-Z]{4}\\b")
+        val sym = (code.find(title) ?: code.find(text))?.value
+        val color = Color.parseColor(if (id.startsWith("fade")) "#D23B3B" else "#0F9D76")
+        val lines = text.split('\n')
+        val style = if (lines.size > 1) NotificationCompat.InboxStyle().also { s -> lines.forEach { s.addLine(it) } }
+            else NotificationCompat.BigTextStyle().bigText(text)
+        val b = NotificationCompat.Builder(ctx, CH)
+            .setSmallIcon(R.drawable.ic_stat).setColor(color)
+            .setContentTitle(title).setContentText(lines.first()).setStyle(style)
+            .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
+            .setContentIntent(openApp(ctx, id.hashCode(), sym))
+        if (sym != null) b.setLargeIcon(badge(sym, color)).addAction(0, "Analisis $sym", openApp(ctx, id.hashCode(), sym))
+        try { NotificationManagerCompat.from(ctx).notify(id.hashCode(), b.build()) } catch (e: SecurityException) { /* izin dicabut */ }
     }
 }
 

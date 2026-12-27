@@ -337,7 +337,7 @@ $('#searchHist').addEventListener('click', async (e) => {
 });
 renderSearchHist();
 
-function openSymbol(sym) { $('#emiten').value = sym; closeWl(); closeSearchHist(); showTab('analisis', { keep: true }); analyzeAll(sym); }
+function openSymbol(sym) { $('#emiten').value = sym; $('#emiten').blur(); closeWl(); closeSearchHist(); showTab('analisis', { keep: true }); analyzeAll(sym); }
 
 /* ---------- Pencarian di header (dari tab mana pun) ---------- */
 function closeSearchHist() { $('#hdSearch').classList.remove('open'); }
@@ -2065,9 +2065,22 @@ function renderTapeTable(t) {
   alirkan(`rt:${t.sym}`, document.querySelectorAll('#rtView table.rt tbody tr'), shown);
 }
 
+// Widget Android: ringkasan HAKA/HAKI saham yang terakhir dibuka (dari transaksi yang sudah termuat)
+function pushWidget(t) {
+  const N = window.StrackerNative, last = t.rows[0];
+  if (!N?.setWidget || !last) return;
+  let haka = 0, haki = 0;
+  for (const r of t.rows) { if (r.side === 'buy') haka += r.value; else if (r.side === 'sell') haki += r.value; }
+  if (!(haka + haki)) return;
+  N.setWidget(JSON.stringify({ sym: t.sym, price: last.price.toLocaleString('id-ID'), pct: Math.round(haka / (haka + haki) * 100),
+    haka: fmtRp(haka), haki: fmtRp(haki), at: last.time.slice(0, 5) }));
+}
+window.strackerOpen = (sym) => openSymbol(sym);   // dipanggil dari notifikasi / widget
+
 function renderTape() {
   const t = rtv.tape;
   if (!t) return;
+  pushWidget(t);
   renderCvd(t); renderRatio(t); renderTapeTable(t); renderFp();
   if (!bbv.replay) renderBubble();                               // saat Putar ulang, gambar diatur loop pemutarnya
   $('#rtStat').innerHTML = t.rows.length
@@ -3521,5 +3534,5 @@ if (window.matchMedia('(max-width: 767px)').matches) {
   full.addEventListener('click', () => setFull(!sec.classList.contains('full')));
   head.querySelector('button').addEventListener('click', () => setFull(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setFull(false); });
-  window.strackerBack = () => setFull(false);   // tombol kembali Android
+  window.strackerBack = () => setFull(false) || (activeTab() === 'analisis' && (showTab('pasar'), true));   // tombol kembali Android
 }

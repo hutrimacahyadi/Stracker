@@ -29,5 +29,12 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
+
+        <receiver android:name=".TapeWidget" android:exported="false" android:label="Stracker HAKA/HAKI">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tape_info" />
+        </receiver>
     </application>
 </manifest>

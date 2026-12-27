@@ -132,6 +132,19 @@ class MainActivity : AppCompatActivity() {
         watchdog.removeCallbacks(giveUp)
         trial = false
         otaName?.let { OtaUpdater.confirm(this, it) }
+        openFromIntent()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openFromIntent()
+    }
+
+    private fun openFromIntent() {
+        val sym = intent.getStringExtra("sym")?.takeIf { it.matches(Regex("[A-Z]{4}")) } ?: return
+        intent.removeExtra("sym")
+        js("window.strackerOpen&&window.strackerOpen('$sym')")
     }
 
     private fun rollbackUpdate() {

@@ -27,9 +27,15 @@ import androidx.core.view.WindowCompat
 import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
+    private companion object { const val BOOT_TIMEOUT_MS = 20_000L }
+
     private lateinit var web: WebView
     private lateinit var assetServer: AssetServer
     private var ua = ""
+    private var otaName: String? = null              // versi OTA sesi ini; null = isi APK
+    private var trial = false                        // true sampai halaman memanggil appReady()
+    private val watchdog = Handler(Looper.getMainLooper())
+    private val giveUp = Runnable { rollbackUpdate() }
     private var chooserCb: ValueCallback<Array<Uri>>? = null
 
     private val loginLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -50,8 +56,9 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        OtaUpdater.prune(this)
-        assetServer = AssetServer(this)
+        otaName = OtaUpdater.start(this)
+        trial = OtaUpdater.isTrial(this, otaName)
+        assetServer = AssetServer(this, OtaUpdater.dir(this, otaName))
         web = WebView(this)
         setContentView(web)
         ua = Config.chromeUa(web)
@@ -118,6 +125,33 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread { Toast.makeText(this, "Pembaruan ($ver) siap. Tutup lalu buka lagi aplikasi.", Toast.LENGTH_LONG).show() }
         }
         askNotificationOnce()
+    }
+
+    /** Dipanggil halaman setelah app.js selesai boot. */
+    fun appReady() {
+        watchdog.removeCallbacks(giveUp)
+        trial = false
+        otaName?.let { OtaUpdater.confirm(this, it) }
+    }
+
+    private fun rollbackUpdate() {
+        val name = otaName ?: return
+        if (!trial) return
+        trial = false
+        OtaUpdater.rollback(this, name)
+        Toast.makeText(this, "Pembaruan gagal dibuka. Kembali ke versi sebelumnya.", Toast.LENGTH_LONG).show()
+        recreate()
+    }
+
+    // Hitung mundur hanya saat aplikasi terlihat: WebView di latar belakang bisa sangat lambat
+    override fun onResume() {
+        super.onResume()
+        if (trial) watchdog.postDelayed(giveUp, BOOT_TIMEOUT_MS)
+    }
+
+    override fun onPause() {
+        watchdog.removeCallbacks(giveUp)
+        super.onPause()
     }
 
     private fun askNotificationOnce() {

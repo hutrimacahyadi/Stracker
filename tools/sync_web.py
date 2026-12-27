@@ -56,6 +56,11 @@ def main():
     patch(login, 'id="ldTab" title=', 'id="ldTab" style="display:none" title=')
     patch(login, 'Login Google berjalan normal di popup Chrome.', 'Login Google berjalan di WebView dengan user-agent Chrome.')
 
+    # Sinyal sehat untuk rollback OTA. Di akhir app.js: hanya terkirim kalau semua import dan kode utama lolos.
+    # ?.() supaya APK lama (belum punya appReady) tetap jalan, jadi OTA_MIN_APK tidak perlu naik.
+    with (WWW / 'app.js').open('a', encoding='utf-8') as f:
+        f.write('\n;window.StrackerNative?.appReady?.();\n')
+
     (WWW / 'www_version.txt').write_text(str(vcode))
     # alamat OTA: rilis "latest" repo ini (di GitHub Actions GITHUB_REPOSITORY terisi otomatis; lokal kosong = OTA nonaktif)
     repo = os.environ.get('GITHUB_REPOSITORY', '').strip()

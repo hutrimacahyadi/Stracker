@@ -17,15 +17,18 @@ import java.util.zip.ZipInputStream
  * ditandai aktif. Folder aktif dipakai AssetServer pada pembukaan BERIKUTNYA (tidak mengganti file di tengah sesi,
  * supaya tidak ada campuran versi lama dan baru). Gagal di titik mana pun = tetap memakai versi yang sudah ada.
  * Data lokal (IndexedDB, cookie) tidak tersentuh karena origin-nya sama.
+ * Versi yang ternyata tidak bisa dibuka digulung balik otomatis (lihat OtaGuard).
  */
 object OtaUpdater {
     private const val TIMEOUT_MS = 8000
     private const val MAX_BYTES = 40L * 1024 * 1024
 
     private fun root(ctx: Context) = File(ctx.filesDir, "ota").apply { mkdirs() }
-    private fun currentFile(ctx: Context) = File(root(ctx), "current.txt")
-    private fun currentName(ctx: Context): String? =
-        currentFile(ctx).takeIf { it.exists() }?.readText()?.trim()?.ifEmpty { null }
+    private fun guard(ctx: Context) = OtaGuard(root(ctx))
+
+    // Hidup selama proses: mencegah percobaan dihitung dua kali dan prune di tengah unduhan
+    private var counted: String? = null
+    private var pruned = false
 
     fun bundledVersion(ctx: Context): Int = try {
         ctx.assets.open("www/www_version.txt").bufferedReader().use { it.readText().trim().toInt() }
@@ -35,23 +38,29 @@ object OtaUpdater {
         ctx.assets.open("ota_base.txt").bufferedReader().use { it.readText().trim() }.trimEnd('/').ifEmpty { null }
     } catch (e: Exception) { null }
 
-    /** Folder OTA yang aktif, atau null kalau tidak ada / rusak. */
-    fun activeDir(ctx: Context): File? {
-        val name = currentName(ctx) ?: return null
-        val d = File(root(ctx), name)
-        return if (d.isDirectory && File(d, "app.html").exists()) d else null
+    /**
+     * Panggil sekali per Activity, sebelum AssetServer dibuat. Mengembalikan nama versi OTA yang dipakai
+     * (null = isi APK), sekaligus menjalankan rollback kalau versi itu sudah berkali-kali gagal dibuka.
+     */
+    @Synchronized
+    private fun startLocked(ctx: Context): String? {
+        val g = guard(ctx)
+        val before = g.current()
+        val name = g.start(bundledVersion(ctx), before != counted)
+        counted = name
+        if (!pruned) { g.prune(); pruned = true }
+        return name
     }
 
-    private fun activeVersion(ctx: Context): Int =
-        if (activeDir(ctx) == null) 0 else currentName(ctx)!!.removePrefix("v").toIntOrNull() ?: 0
+    fun start(ctx: Context): String? = startLocked(ctx)
 
-    /** Panggil sekali saat start, sebelum AssetServer dibuat. OTA yang tidak lebih baru dari isi APK dibuang (mis. setelah APK baru dipasang). */
-    fun prune(ctx: Context) {
-        val cur = activeVersion(ctx)
-        if (cur <= bundledVersion(ctx)) currentFile(ctx).delete()
-        val keep = currentName(ctx)
-        root(ctx).listFiles()?.forEach { if (it.isDirectory && it.name != keep) it.deleteRecursively() }
-    }
+    fun dir(ctx: Context, name: String?): File? = name?.let { File(root(ctx), it) }
+
+    fun isTrial(ctx: Context, name: String?) = name != null && guard(ctx).good() != name
+
+    fun confirm(ctx: Context, name: String) = guard(ctx).confirm(name)
+
+    fun rollback(ctx: Context, name: String) = guard(ctx).rollback(name, bundledVersion(ctx))
 
     /** Cek di thread latar. onReady(versi) dipanggil dari thread latar setelah pembaruan siap dipakai pada pembukaan berikutnya. */
     fun check(ctx: Context, onReady: (Int) -> Unit) {
@@ -65,7 +74,7 @@ object OtaUpdater {
         }.start()
     }
 
-    /** Untuk tombol "Cek pembaruan": selalu memberi jawaban. state = ok | apk | off | error. */
+    /** Untuk tombol "Cek pembaruan": selalu memberi jawaban. state = ok | apk | bad | off | error. */
     fun query(ctx: Context, done: (JSONObject) -> Unit) {
         Thread {
             done(try { sync(ctx) } catch (e: Exception) { JSONObject().put("state", "error").put("why", e.message ?: e.javaClass.simpleName) })
@@ -74,14 +83,20 @@ object OtaUpdater {
 
     private fun releasePage(base: String) = base.replace("/releases/download/", "/releases/tag/")
 
-    /** Baca www.json lalu unduh bila lebih baru. Synchronized: cek otomatis dan tombol tidak boleh mengunduh bersamaan. */
-    @Synchronized
-    private fun sync(ctx: Context): JSONObject {
+    private val downloadLock = Any()
+
+    /** Baca www.json lalu unduh bila lebih baru. Dikunci: cek otomatis dan tombol tidak boleh mengunduh bersamaan. */
+    private fun sync(ctx: Context): JSONObject = synchronized(downloadLock) { syncLocked(ctx) }
+
+    private fun syncLocked(ctx: Context): JSONObject {
         val base = baseUrl(ctx) ?: return JSONObject().put("state", "off")   // repo belum dikonfigurasi: OTA nonaktif
         val meta = JSONObject(httpText("$base/www.json"))
         val ver = meta.getInt("version")
         val res = JSONObject().put("state", "ok").put("latest", ver).put("page", releasePage(base))
-        if (ver <= maxOf(bundledVersion(ctx), activeVersion(ctx))) return res
+        val g = guard(ctx)
+        val have = g.current()?.removePrefix("v")?.toIntOrNull() ?: 0
+        if (ver <= maxOf(bundledVersion(ctx), have)) return res
+        if (g.isBad(ver)) return res.put("state", "bad")   // pernah gagal dibuka: tunggu versi berikutnya
         val apk = PackageInfoCompat.getLongVersionCode(ctx.packageManager.getPackageInfo(ctx.packageName, 0))
         if (meta.optLong("minApk", 0L) > apk) return res.put("state", "apk")   // butuh cangkang native yang lebih baru
 
@@ -96,8 +111,7 @@ object OtaUpdater {
 
         val dest = File(r, "v$ver").also { it.deleteRecursively() }
         if (!tmp.renameTo(dest)) { tmp.deleteRecursively(); error("gagal memasang") }
-        val mark = File(r, "current.txt.new").also { it.writeText("v$ver") }
-        if (!mark.renameTo(currentFile(ctx))) { mark.delete(); error("gagal mengaktifkan") }
+        g.activate("v$ver")
         return res.put("fresh", true)
     }
 

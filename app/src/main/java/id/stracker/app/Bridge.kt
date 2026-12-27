@@ -21,6 +21,9 @@ class Bridge(private val act: MainActivity) {
     // Selaraskan warna status bar / bar navigasi dengan tema aplikasi (Sistem/Terang/Gelap dipilih di Pengaturan)
     @JavascriptInterface fun setBars(bg: String, light: Boolean) = act.runOnUiThread { act.applyBars(bg, light) }
 
+    // Tanda versi ini sehat; tanpa panggilan ini, OTA baru digulung balik
+    @JavascriptInterface fun appReady() = act.runOnUiThread { act.appReady() }
+
     @JavascriptInterface fun checkUpdate() = OtaUpdater.query(act) { r -> act.runOnUiThread { act.sendUpdateStatus(r.toString()) } }
 
     // Activity dibuat ulang: AssetServer baru memakai versi OTA yang sudah diunduh

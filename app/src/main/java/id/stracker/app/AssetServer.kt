@@ -9,9 +9,9 @@ import java.io.IOException
 import java.io.InputStream
 
 /** Menyajikan assets/www di https://appassets.androidplatform.net/ supaya ES module dan crypto.subtle (butuh secure context) jalan. */
-class AssetServer(private val ctx: Context) {
+class AssetServer(private val ctx: Context, dir: File?) {
     /** Dikunci sekali saat dibuat: satu sesi memakai satu versi saja. OTA baru berlaku pada pembukaan berikutnya. */
-    private val otaDir: File? = OtaUpdater.activeDir(ctx)?.canonicalFile
+    private val otaDir: File? = dir?.canonicalFile
 
     private fun openOta(p: String): InputStream? {
         val d = otaDir ?: return null

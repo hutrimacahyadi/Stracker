@@ -26,6 +26,12 @@ Dua lapis, dipakai bersamaan:
    - Versi naik otomatis: angka terakhir = nomor build GitHub Actions. Ubah `a.b` di `extension/manifest.json` hanya untuk rilis besar. versionCode = a×10000000 + b×100000 + nomor build (pakai skala ini untuk `OTA_MIN_APK`).
    - Repo harus **publik** (aplikasi mengunduh tanpa login). Repo privat: OTA diam-diam nonaktif.
    - Kalau perubahan menyentuh Kotlin/`Bridge`/`android-shim`, naikkan `OTA_MIN_APK` di `tools/sync_web.py` ke versionCode baru. APK lama akan melewati OTA itu dan butuh APK baru.
+### Rollback otomatis
+Versi OTA baru berstatus percobaan sampai `app.js` selesai boot. Kalau tidak selesai dalam 20 detik (aplikasi terlihat), atau 2 kali dibuka tanpa selesai, aplikasi kembali ke versi OTA sehat terakhir (atau isi APK) dan tidak mengunduh versi rusak itu lagi.
+- Tidak menangkap bug yang muncul setelah boot (mis. satu tab error). Untuk itu: `git revert` lalu push; nomor versinya naik, jadi HP mengambilnya.
+- Data lokal tidak ikut digulung balik.
+- Butuh APK baru yang memuat rollback; APK lama tetap menerima OTA tanpa pengaman ini.
+
 2. **Perubahan native (Kotlin) = tetap APK**, tapi bisa menimpa versi lama tanpa uninstall **asalkan keystore tetap** (bagian "Tanda tangan" di atas). Tanpa keystore, tiap build memakai kunci acak dan harus uninstall.
 
 Sekali saja: pasang APK pertama yang sudah memuat OTA (2.24.1+), dan kalau belum, isi secret keystore dulu. Setelah itu update web tidak perlu pasang apa pun.

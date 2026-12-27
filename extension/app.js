@@ -3472,6 +3472,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) list
       ? 'File pembaruan belum ada di rilis GitHub (HTTP 404).'
       : `Gagal memeriksa${r.why ? `: ${r.why}` : ''}. Coba lagi.`;
     else if (r.latest <= code(ver)) msg.textContent = 'Sudah versi terbaru.';
+    else if (r.state === 'bad') msg.textContent = `Versi ${name(r.latest)} gagal dibuka di HP ini, jadi dilewati. Tunggu pembaruan berikutnya.`;
     else if (r.state === 'apk') offer(`New Update ${name(r.latest)}: perlu pasang APK baru.`, 'Unduh APK', () => N.openExternal(r.page));
     else offer(`New Update ${name(r.latest)} version siap dipakai.`, 'Terapkan sekarang', () => N.applyUpdate());
   });

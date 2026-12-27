@@ -234,6 +234,14 @@ async function monitor() {
   await check();
 }
 
+// Dipanggil saat request gagal karena token: cek sesi sekarang juga (tidak menunggu pemantauan per menit).
+// Panggilan yang bersamaan digabung supaya layar login tidak muncul selagi perpanjangan sesi masih berjalan.
+let rechecking = null;
+export function recheckSession() {
+  rechecking ||= monitor().catch(() => {}).finally(() => { rechecking = null; });
+  return rechecking;
+}
+
 /* ---------- sign out (satu-satunya kontrol akun di Pengaturan) ---------- */
 export async function signOut() {
   signingOut = true;

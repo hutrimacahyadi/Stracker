@@ -30,7 +30,7 @@ import { renderTop } from './lib/pasartop.js';
 import { refreshPasarIndex } from './lib/pasarindex.js';
 import { renderRadar } from './lib/radar.js';
 import { getEmitenMeta, logoUrl } from './lib/emiten.js';
-import { initOnboarding } from './lib/onboarding.js';
+import { initOnboarding, recheckSession } from './lib/onboarding.js';
 import { fetchBrokerDays, fetchAvgBandar, buildFlow, flowSvg, zoneOf, FLOW_COLORS } from './lib/brokerflow.js';
 import { fetchFinancials, fetchBalance, deriveRatios, yoy, margins } from './lib/financials.js';
 import { getSearchHist, pushSearchHist, removeSearchHist, clearSearchHist } from './lib/searchhist.js';
@@ -91,6 +91,7 @@ function greet(token) {
 }
 
 async function refreshToken() {
+  recheckSession();
   const info = await getTokenInfo();
   greet(info.token);
   const el = $('#tokenStatus');

@@ -2623,3 +2623,23 @@ body > #sec-chart.full { position: fixed; inset: 0; z-index: 60; display: flex; 
 #anHero #chartOpen { position: static; order: 3; display: flex; justify-content: flex-end; width: 100%; padding: 8px 0 0; border: 0; background: none; }
 #anHero #chartOpen span { font-size: 14px; }
 }
+
+/* ===== Panduan UI (CLAUDE.md): harus tetap paling bawah ===== */
+/* Permukaan solid, tanpa efek kaca */
+.topbar::before { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; -webkit-mask: none; mask: none; }
+.tabs { background: var(--card); border: 1px solid var(--border); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.mk-dfoot, .ob-card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Tanpa gradien dekoratif. Gradien yang menggambarkan data tidak diubah. */
+.onboard { background: var(--bg) !important; }
+.mk-open, .ob-go { background: var(--accent); color: var(--on-accent); border-radius: 10px; box-shadow: none; }
+/* Tanpa efek mengecil saat ditekan */
+.mk-open:active, .ob-next:active, .ob-go:active { transform: none; opacity: .85; }
+/* Label tidak dipaksa kapital */
+.blk-title, .fa-sec, .qgtbl th, .sectitle, .setsub, .sh-label, .sp-head, .ta2-eyebrow, .ta2-sec-t, .tech .tk-g, .ti-kpi small, .tz-ct { text-transform: none; letter-spacing: 0; }
+/* Fokus keyboard selalu terlihat */
+:is(a, button, input, select, textarea, summary, [tabindex]:not(.ob-card)):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.qgsearch:focus-within, .hd-form:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Hormati pengaturan kurangi gerak */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

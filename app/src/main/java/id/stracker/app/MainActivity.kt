@@ -125,6 +125,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread { Toast.makeText(this, "Pembaruan ($ver) siap. Tutup lalu buka lagi aplikasi.", Toast.LENGTH_LONG).show() }
         }
         askNotificationOnce()
+        RefreshWorker.schedule(this)
     }
 
     /** Dipanggil halaman setelah app.js selesai boot. */
@@ -199,6 +200,8 @@ class MainActivity : AppCompatActivity() {
 
     fun clearSession() {
         val cm = CookieManager.getInstance()
+        stopService(Intent(this, LiveService::class.java))
+        Store.clearToken(this)
         cm.removeAllCookies(null)
         cm.flush()
         prefs().edit().putBoolean("freshLogin", true).apply()

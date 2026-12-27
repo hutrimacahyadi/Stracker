@@ -24,7 +24,7 @@ class Bridge(private val act: MainActivity) {
     // Tanda versi ini sehat; tanpa panggilan ini, OTA baru digulung balik
     @JavascriptInterface fun appReady() = act.runOnUiThread { act.appReady() }
 
-    @JavascriptInterface fun setWidget(json: String) = TapeWidget.save(act, json)
+    @JavascriptInterface fun setWidget(json: String) = Store.save(act, org.json.JSONObject(json))
 
     @JavascriptInterface fun checkUpdate() = OtaUpdater.query(act) { r -> act.runOnUiThread { act.sendUpdateStatus(r.toString()) } }
 

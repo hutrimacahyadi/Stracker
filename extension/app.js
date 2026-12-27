@@ -2065,16 +2065,39 @@ function renderTapeTable(t) {
   alirkan(`rt:${t.sym}`, document.querySelectorAll('#rtView table.rt tbody tr'), shown);
 }
 
-// Widget Android: ringkasan HAKA/HAKI saham yang terakhir dibuka (dari transaksi yang sudah termuat)
-function pushWidget(t) {
-  const N = window.StrackerNative, last = t.rows[0];
+// Widget Android: saham terakhir dibuka + 3 saham paling naik dari pemindai Hot
+let widgetQuote = { at: 0, sym: '' };
+async function pushWidget(t) {
+  const N = window.StrackerNative, rows = t.rows.slice(), last = rows[0];
   if (!N?.setWidget || !last) return;
   let haka = 0, haki = 0;
-  for (const r of t.rows) { if (r.side === 'buy') haka += r.value; else if (r.side === 'sell') haki += r.value; }
+  for (const r of rows) { if (r.side === 'buy') haka += r.value; else if (r.side === 'sell') haki += r.value; }
   if (!(haka + haki)) return;
-  N.setWidget(JSON.stringify({ sym: t.sym, price: last.price.toLocaleString('id-ID'), pct: Math.round(haka / (haka + haki) * 100),
-    haka: fmtRp(haka), haki: fmtRp(haki), at: last.time.slice(0, 5) }));
+  if (widgetQuote.sym !== t.sym || Date.now() - widgetQuote.at > 60000) {
+    widgetQuote = { at: Date.now(), sym: t.sym, pct: null };
+    try { widgetQuote.pct = (await fetchQuote(t.sym)).pct; } catch { /* tampil tanpa persen */ }
+  }
+  const step = Math.max(1, Math.floor(rows.length / 60));
+  N.setWidget(JSON.stringify({ sym: t.sym, price: last.price.toLocaleString('id-ID'), chg: widgetQuote.pct ?? null,
+    pct: Math.round(haka / (haka + haki) * 100), haka: fmtRp(haka), haki: fmtRp(haki), net: signRp(haka - haki), up: haka >= haki,
+    line: rows.filter((_, i) => i % step === 0).map((r) => r.price).reverse(), at: last.time.slice(0, 5) }));
 }
+// Token + watchlist untuk penyegaran widget di latar belakang
+async function pushWidgetAuth() {
+  if (!window.StrackerNative?.setWidget) return;
+  const { getTokenInfo } = await import('./lib/stockbit.js');
+  const info = await getTokenInfo();
+  window.StrackerNative.setWidget(JSON.stringify({ token: info.status === 'ok' ? info.token : '' }));
+}
+setTimeout(pushWidgetAuth, 3000);
+setInterval(pushWidgetAuth, 300000);
+function pushWidgetMovers(last) {
+  const top = (last?.items || []).filter((q) => q.pct > 0).sort((a, b) => b.pct - a.pct).slice(0, 3);
+  const low = (last?.items || []).filter((q) => q.pct < 0).sort((a, b) => a.pct - b.pct).slice(0, 3);
+  const slim = (list) => list.map((q) => ({ sym: q.symbol, price: q.price.toLocaleString('id-ID'), pct: q.pct }));
+  if (top.length) window.StrackerNative?.setWidget?.(JSON.stringify({ movers: slim(top), losers: slim(low) }));
+}
+chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.hotLast) pushWidgetMovers(c.hotLast.newValue); });
 window.strackerOpen = (sym) => openSymbol(sym);   // dipanggil dari notifikasi / widget
 
 function renderTape() {
@@ -2474,6 +2497,9 @@ async function loadWatchlist() {
   try {
     msg.innerHTML = `<div class="muted small"><span class="spin"></span>Memuat saham…</div>`;
     const items = await fetchWatchlist(sel.value);
+    window.StrackerNative?.setWidget?.(JSON.stringify({ watch: items.slice(0, 6).map((i) => i.company_code),
+      rows: items.slice(0, 6).map((i) => ({ sym: i.company_code, price: fmt(i.last_price), pct: Number(i.percent ?? i.change_percentage ?? 0) })),
+      rowsAt: new Date().toTimeString().slice(0, 5) }));
     msg.innerHTML = '';
     wlMoreBtn(items.length);
     $('#wlList').innerHTML = items.slice(0, wlShown).map((i) => {

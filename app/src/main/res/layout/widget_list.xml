@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/lTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
+    <TextView android:id="@+id/lAt" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="11sp" android:gravity="end" android:paddingVertical="4dp" />
+    <ImageView android:id="@+id/lLine" android:layout_width="match_parent" android:layout_height="40dp" android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/r1" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:paddingVertical="3dp" />
+    <TextView android:id="@+id/r2" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:paddingVertical="3dp" />
+    <TextView android:id="@+id/r3" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:paddingVertical="3dp" />
+    <TextView android:id="@+id/r4" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:paddingVertical="3dp" />
+    <TextView android:id="@+id/r5" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:paddingVertical="3dp" />
+    <TextView android:id="@+id/r6" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:paddingVertical="3dp" />
+</LinearLayout>

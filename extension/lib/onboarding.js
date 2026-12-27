@@ -34,8 +34,6 @@ const IC = {
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
   up: '<path d="M12 19V6M6 12l6-6 6 6"/>',
 };
-const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[k]}</svg>`;
-const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 /* ---------- ilustrasi (SVG inline, warna ikut tema) ---------- */
 const icon = (k, x, y, s, cls = 'h-ico') => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" class="${cls}">${IC[k]}</svg>`;
@@ -112,35 +110,22 @@ function lock(on) {
 }
 function setMsg(text, cls = '') {
   msgText = text; msgCls = cls;
-  const m = $('#obMsg', root); if (m) { m.className = `ob-msg small ${cls}`; m.textContent = text; }
+  if (mode === 'steps') render();
 }
+let busy = false, focused = '';
+// Tampilannya React (ui/onboarding.jsx); di sini hanya mengirim keadaan.
 function render() {
-  if (mode === 'splash') {
-    root.innerHTML = `<div class="ob-splash"><img class="ob-logo" src="icons/logo.svg" alt="Stracker" /><div class="muted small"><span class="spin"></span>${msgText || 'Memeriksa sesi…'}</div></div>`;
-    return;
+  window.StrackerOnboardView(root, {
+    mode, step, dir, returning, waiting, busy, msg: msgText, msgCls, steps: STEPS,
+    hero: mode === 'steps' ? HERO[STEPS[step].hero]() : '',
+  });
+  const key = mode === 'steps' ? `${step}/${dir}` : '';
+  if (mode === 'steps') {
+    root.setAttribute('aria-labelledby', 'obTitle');
+    // fokus ke dialog hanya saat langkah berganti, bukan saat pesan status berubah
+    if (key !== focused) $('.ob-card', root)?.focus({ preventScroll: true });
   }
-  if (mode === 'success') {
-    root.innerHTML = `<div class="ob-splash"><div class="ob-ico ob-ok">${svg('check')}</div><b class="ob-title">Berhasil masuk</b><div class="muted small">Menyiapkan Stracker…</div></div>`;
-    return;
-  }
-  const s = STEPS[step], last = step === STEPS.length - 1;
-  const dots = returning ? '' : `<div class="ob-dots" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>`;
-  const cta = last
-    ? `<button type="button" class="ob-go" data-ob="login"><span>${waiting ? 'Buka lagi jendela login' : 'Masuk dengan Stockbit'}</span>${ARROW}</button>`
-    : `<button type="button" class="ob-next" data-ob="next" aria-label="Lanjut">${ARROW}</button>`;
-  root.innerHTML = `<div class="ob-card" data-dir="${dir}">
-    <div class="ob-head"><span class="ob-id"><img class="ob-brand" src="icons/logo.svg" alt="" /><b>Stracker</b></span>${!last && !returning ? '<button type="button" class="ob-skip" data-ob="skip">Lewati</button>' : ''}</div>
-    <div class="ob-stage" data-step="${step}">${HERO[s.hero]()}</div>
-    <div class="ob-copy" data-step="${step}">
-      <h1 class="ob-title" id="obTitle">${s.title}</h1>
-      <p class="ob-text">${s.text}</p>
-      ${s.checks ? `<ul class="ob-ck">${s.checks.map((c) => `<li>${c}</li>`).join('')}</ul>` : ''}
-    </div>
-    <div class="ob-msg small ${msgCls}" id="obMsg" role="status" aria-live="polite">${msgText}</div>
-    <div class="ob-foot${returning ? ' solo' : ''}">${dots}${cta}</div>
-  </div>`;
-  root.setAttribute('aria-labelledby', 'obTitle');
-  const card = $('.ob-card', root); card?.setAttribute('tabindex', '-1'); card?.focus({ preventScroll: true });   // fokus ke dialog, bukan ke tombol (tanpa cincin fokus yang mengganggu)
+  focused = key;
 }
 
 /* ---------- alur ---------- */
@@ -157,7 +142,7 @@ async function show(reason) {
 }
 function release() {
   shown = false; stopPoll();
-  root.hidden = true; root.innerHTML = '';
+  root.hidden = true; mode = 'none'; render();
   lock(false);
 }
 async function finish() {
@@ -175,12 +160,12 @@ async function verify() {
 function startPoll() { stopPoll(); pollT = setInterval(verify, 1500); }
 function stopPoll() { clearInterval(pollT); pollT = 0; }
 
-async function doLogin(btn) {
-  btn.disabled = true;
+async function doLogin() {
+  busy = true; render();
   const r = await send({ type: 'login:open', mode: 'popup' });
-  btn.disabled = false;
+  busy = false;
   if (!r.ok) { setMsg(`Gagal membuka jendela login: ${r.error || 'tidak diketahui'}`, 'neg'); return; }
-  waiting = true; btn.textContent = 'Buka lagi jendela login';
+  waiting = true;
   setMsg('Menunggu login selesai di jendela Stockbit. Halaman ini lanjut sendiri setelah berhasil.');
   startPoll();
 }
@@ -194,7 +179,7 @@ function onClick(e) {
   const a = b.dataset.ob;
   if (a === 'next') go(step + 1, 1);
   else if (a === 'skip') go(STEPS.length - 1, 1);
-  else if (a === 'login') doLogin(b);
+  else if (a === 'login') doLogin();
 }
 
 /* geser kiri/kanan (layar sentuh) dan panah keyboard untuk pindah langkah */

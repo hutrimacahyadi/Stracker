@@ -2723,3 +2723,7 @@ body > #sec-chart.full { position: fixed; inset: 0; z-index: 60; display: flex; 
 .qg .qgtbl th.l { z-index: 2; }
 .qg .qgsym span.nm { max-width: 130px; }
 @media (min-width: 768px) { .qg .qgsym span.nm { max-width: 340px; } }
+/* panel kategori lain: baris tombol disembunyikan bila kategorinya tidak punya pemindaian */
+.qg-actions:has(#sxScan[style*="display: none"]) { display: none; }
+#sx h2:empty, #sx p:empty, #sxOut:empty { display: none; }
+#sxOut .qgtbl td:first-child, #sxOut .qgtbl th:first-child { position: sticky; left: 0; background: var(--bg); }

@@ -156,18 +156,14 @@ const DESC = {
 };
 const SUB = { cvd: [['beli', 'Kandidat beli'], ['jual', 'Tekanan jual']], combo: [['', 'Semua'], ['buy', 'Akumulasi'], ['sell', 'Distribusi']] };
 const arah = { cvd: 'beli', combo: '' };
-let view = 'qg', busy = null, stop = false, show = () => {};
+let ready = false, view = 'qg', busy = null, stop = false, show = () => {};
 
 export async function initScreeners(onQG, onOpen) {
   const pane = document.querySelector('#tab-screener');
   if (!pane) return view;
-  if (pane.querySelector('#sxNav')) return view;
-  const qgBlock = pane.querySelector('.block.qg');
-  pane.insertAdjacentHTML('afterbegin', `<div class="mk-seg" id="sxNav" role="tablist" aria-label="Jenis screener">${Object.entries(VIEW).map(([k, v]) => `<button type="button" data-sx="${k}">${v[0]}</button>`).join('')}</div>
-    <div class="block qg" id="sx" style="display:none">
-      <div class="row between qghead"><div><div class="sectitle"><span id="sxTitle"></span> <span class="muted" id="sxCount"></span></div><div class="small muted qgdesc" id="sxDesc"></div></div>
-        <div class="row qgbtns"><button type="button" class="ghost" id="sxScan">Pindai sekarang</button><button type="button" class="ghost" id="sxStop">Berhenti</button></div></div>
-      <div class="chips" id="sxSub"></div><div class="muted small" id="sxStat"></div><div class="qgbar" id="sxBar"><span id="sxFill"></span></div><div id="sxOut"></div></div>`);
+  if (ready) return view;
+  ready = true;
+  const qgBlock = pane.querySelector('.block.qg:not(#sx)');   // kerangka #sxNav dan #sx ada di ui/screener.jsx
   const $ = (s) => pane.querySelector(s);
   const data = {};
   const paint = (v, rows) => { ringkas = ''; $('#sxOut').innerHTML = dividen(rows); $('#sxCount').textContent = rows.length ? `· ${ringkas}` : ''; };

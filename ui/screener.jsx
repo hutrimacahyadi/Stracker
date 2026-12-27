@@ -5,7 +5,31 @@ import { flushSync } from 'react-dom';
 
 const FILTERS = [['all', 'Semua'], ['rep', 'Sudah lapor', 'Hanya yang sudah melaporkan kuartal terbaru'], ['rev', 'Omzet ikut naik', 'Laba naik dan omzet juga naik']];
 
-const Screener = () => (
+const VIEWS = [['qg', 'Quarter Growth'], ['div', 'Dividen'], ['cvd', 'CVD Spike'], ['combo', 'Combo Akumulasi'], ['ins', 'Insider']];
+
+// Panel bersama Dividen, CVD Spike, Combo, dan Insider. lib/screeners.js mengisi elemennya lewat id.
+const Other = () => (
+  <div className="block qg" id="sx" style={{ display: 'none' }}>
+    <div className="qg-head">
+      <h2><span id="sxTitle" /> <span className="muted small" id="sxCount" /></h2>
+      <p id="sxDesc" />
+    </div>
+    <div className="qg-actions">
+      <button type="button" className="primary" id="sxScan">Pindai sekarang</button>
+      <button type="button" className="ghost" id="sxStop">Berhenti</button>
+    </div>
+    <div className="chips" id="sxSub" />
+    <div className="muted small" id="sxStat" role="status" />
+    <div className="qgbar" id="sxBar"><span id="sxFill" /></div>
+    <div id="sxOut" />
+  </div>
+);
+
+const Screener = () => (<>
+  <div className="mk-seg" id="sxNav" role="tablist" aria-label="Jenis screener">
+    {VIEWS.map(([k, name]) => <button key={k} type="button" data-sx={k} className={k === 'qg' ? 'active' : ''}>{name}</button>)}
+  </div>
+  <Other />
   <div className="block qg">
     <div className="qg-head">
       <h2>Quarter Growth</h2>
@@ -35,7 +59,7 @@ const Screener = () => (
           <button type="button" id="qgExtraSave" className="ghost">Simpan kode tambahan</button>
     </details>
   </div>
-);
+</>);
 
 const host = document.getElementById('tab-screener');
 flushSync(() => createRoot(host).render(<Screener />));

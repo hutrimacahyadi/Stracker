@@ -6,6 +6,8 @@ import android.widget.RemoteViews
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Paint
 import android.graphics.Path
 import org.json.JSONArray
@@ -32,7 +34,10 @@ class TapeWidget : BaseWidget() {
                 val x = i * w / (v.size - 1f); val y = h - 6 - (p - lo) / span * (h - 12)
                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            Canvas(bmp).drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.STROKE; strokeWidth = 5f })
+            val canvas = Canvas(bmp)
+            val area = Path(path).apply { lineTo(w.toFloat(), h.toFloat()); lineTo(0f, h.toFloat()); close() }
+            canvas.drawPath(area, Paint().apply { shader = LinearGradient(0f, 0f, 0f, h.toFloat(), (c and 0x00FFFFFF) or 0x66000000, c and 0x00FFFFFF, Shader.TileMode.CLAMP) })
+            canvas.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.STROKE; strokeWidth = 5f })
             return bmp
         }
     }
@@ -43,11 +48,12 @@ class TapeWidget : BaseWidget() {
             val v = RemoteViews(ctx.packageName, R.layout.widget_tape)
             if (sym.isNotEmpty()) {
                 v.setTextViewText(R.id.wSym, sym)
-                v.setTextViewText(R.id.wAt, "harga ${o.optString("priceAt", o.optString("at"))} · H/H ${o.optString("at")}")
+                v.setTextViewText(R.id.wAt, "Harga ${o.optString("priceAt", o.optString("at"))} · HAKA/HAKI ${o.optString("at")} · ketuk untuk segarkan")
                 v.setTextViewText(R.id.wPrice, o.optString("price"))
                 val chg = o.optDouble("chg")
                 v.setTextViewText(R.id.wChg, if (chg.isNaN()) "" else percent(chg))
                 if (!chg.isNaN()) v.setTextColor(R.id.wChg, color(chg >= 0))
+                v.setInt(R.id.wRoot, "setBackgroundResource", if (chg.isNaN() || chg >= 0) R.drawable.widget_bg_up else R.drawable.widget_bg_down)
                 v.setImageViewBitmap(R.id.wLine, spark(o.optJSONArray("line") ?: JSONArray(), color(chg.isNaN() || chg >= 0)))
                 v.setProgressBar(R.id.wBar, 100, o.optInt("pct"), false)
                 v.setTextViewText(R.id.wHaka, "HAKA ${o.optInt("pct")}% · ${o.optString("haka")}")
@@ -55,17 +61,10 @@ class TapeWidget : BaseWidget() {
                 v.setTextViewText(R.id.wNet, "Net ${o.optString("net")}")
                 v.setTextColor(R.id.wNet, color(o.optBoolean("up")))
             }
-            val movers = o.optJSONArray("movers") ?: JSONArray()
-            intArrayOf(R.id.wM1, R.id.wM2, R.id.wM3).forEachIndexed { i, id ->
-                val m = movers.optJSONObject(i) ?: return@forEachIndexed
-                val s = m.optString("sym")
-                v.setTextViewText(id, "$s\n${percent(m.optDouble("pct"))}")
-                v.setOnClickPendingIntent(id, Notifier.openApp(ctx, 10 + i, s))
-            }
             v.setOnClickPendingIntent(R.id.wRoot, Notifier.openApp(ctx, 1, sym.ifEmpty { null }))
             refreshButton(ctx, v, R.id.wAt)
             val live = o.optBoolean("live")
-            v.setTextViewText(R.id.wLive, if (live) "■ Stop Live" else "▶ Mode Live")
+            v.setTextViewText(R.id.wLive, if (live) "■ Stop" else "▶ Live")
             v.setOnClickPendingIntent(R.id.wLive, LiveService.toggle(ctx, live))
             ids.forEach { mgr.updateAppWidget(it, v) }
         }

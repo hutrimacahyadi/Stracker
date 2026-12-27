@@ -13,9 +13,11 @@ private val ROWS = intArrayOf(R.id.r1, R.id.r2, R.id.r3, R.id.r4, R.id.r5, R.id.
 
 private fun fill(ctx: Context, v: RemoteViews, list: JSONArray, req: Int) = ROWS.forEachIndexed { i, id ->
     val m = list.optJSONObject(i)
-    if (m == null) { v.setTextViewText(id, ""); return@forEachIndexed }
+    v.setViewVisibility(id, if (m == null) android.view.View.INVISIBLE else android.view.View.VISIBLE)
+    if (m == null) return@forEachIndexed
     val s = m.optString("sym")
-    v.setTextViewText(id, "$s   ${m.optString("price")}   ${pc(m.optDouble("pct"))}")
+    val price = if (req < 30) " ${m.optString("price")}" else ""   // grid IHSG lebih sempit
+    v.setTextViewText(id, "$s$price  ${pc(m.optDouble("pct"))}")
     v.setTextColor(id, tone(m.optDouble("pct")))
     v.setOnClickPendingIntent(id, Notifier.openApp(ctx, req + i, s))
 }
@@ -23,7 +25,7 @@ private fun fill(ctx: Context, v: RemoteViews, list: JSONArray, req: Int) = ROWS
 class WatchWidget : BaseWidget() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val o = Store.load(context)
-        val v = RemoteViews(context.packageName, R.layout.widget_list)
+        val v = RemoteViews(context.packageName, R.layout.widget_watch)
         v.setTextViewText(R.id.lTitle, "Watchlist")
         v.setTextViewText(R.id.lAt, "${o.optString("rowsAt", "Buka watchlist")}  ⟳")
         fill(context, v, o.optJSONArray("rows") ?: JSONArray(), 20)
@@ -35,12 +37,12 @@ class WatchWidget : BaseWidget() {
 class IhsgWidget : BaseWidget() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val o = Store.load(context)
-        val v = RemoteViews(context.packageName, R.layout.widget_list)
+        val v = RemoteViews(context.packageName, R.layout.widget_ihsg)
         val chg = o.optDouble("ihsgChg", 0.0)
         v.setTextViewText(R.id.lTitle, if (o.has("ihsg")) "IHSG ${o.optString("ihsg")}  ${pc(chg)}" else "IHSG")
         v.setTextColor(R.id.lTitle, tone(chg))
         v.setTextViewText(R.id.lAt, "${o.optString("ihsgAt")}  ⟳")
-        v.setViewVisibility(R.id.lLine, android.view.View.VISIBLE)
+        v.setInt(R.id.wRoot, "setBackgroundResource", if (chg >= 0) R.drawable.widget_bg_up else R.drawable.widget_bg_down)
         v.setImageViewBitmap(R.id.lLine, TapeWidget.spark(o.optJSONArray("ihsgLine") ?: JSONArray(), tone(chg)))
         val movers = JSONArray()
         for (key in listOf("movers", "losers")) {

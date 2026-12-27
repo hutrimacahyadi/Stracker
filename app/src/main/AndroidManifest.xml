@@ -41,11 +41,11 @@
         </receiver>
         <receiver android:name=".WatchWidget" android:exported="false" android:label="Stracker Watchlist">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_list_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_watch_info" />
         </receiver>
         <receiver android:name=".IhsgWidget" android:exported="false" android:label="Stracker IHSG">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_list_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ihsg_info" />
         </receiver>
         <service android:name=".LiveService" android:exported="false" android:foregroundServiceType="dataSync" />
     </application>

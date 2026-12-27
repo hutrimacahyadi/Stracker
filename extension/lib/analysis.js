@@ -171,6 +171,15 @@ function detectPatterns(c, pivH, pivL, upper, lower, price) {
       else if (dn(su) && dn(sl)) out.push({ name: 'Channel Turun', bias: 'bear', level: upper.valueNow, short: `Resist ${r(upper.valueNow)} · bawah ${r(lower.valueNow)}`, note: `Harga turun di dalam channel. Resistance channel ±${r(upper.valueNow)}, bawah ±${r(lower.valueNow)}.` });
     }
   }
+  // Pola yang levelnya sudah ditembus tidak boleh masih tertulis "bila close ..."
+  const SIDE = { 'Falling Wedge': 1, 'Ascending Triangle': 1, 'Rising Wedge': -1, 'Descending Triangle': -1 };
+  for (const p of out) {
+    const d = SIDE[p.name];
+    if (!d || (price - p.level) * d <= 0) continue;
+    const at = `${d > 0 ? 'di atas' : 'di bawah'} ${p.level.toLocaleString('id-ID')}`;
+    p.short = `Sudah ditembus: close ${at}`;
+    p.note = `Harga sudah ditutup ${at}. ${d > 0 ? 'Penembusan naik' : 'Penembusan turun'} terjadi; pantau apakah bertahan.`;
+  }
   return out;
 }
 

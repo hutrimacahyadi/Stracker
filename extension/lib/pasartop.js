@@ -1,6 +1,7 @@
 // Market movers di halaman awal Pasar: satu kartu, lima tab (Gainer, Loser, Asing Beli, Asing Jual, Ramai).
 // Gainer/Loser/Asing dari rekap harian market mover Stockbit (disegarkan tiap 15 dtk); Ramai dari peta fase (jumlah transaksi 15 menit terakhir).
 import { fetchMarketMovers } from './stockbit.js';
+import { loadData, saveData, savedLabel } from './cache.js';
 
 const N = 10;
 const TABS = [['gainer', 'Gainer'], ['loser', 'Loser'], ['nfbuy', 'Asing Beli'], ['nfsell', 'Asing Jual'], ['ramai', 'Ramai']];
@@ -28,6 +29,7 @@ function draw(host) {
     <div class="mk-seg mm-tabs" role="tablist" aria-label="Jenis market movers">${TABS.map(([k, l]) => `<button type="button" role="tab" data-mm-tab="${k}" aria-selected="${k === st.tab}" class="${k === st.tab ? 'active' : ''}">${l}</button>`).join('')}</div>
     <div class="mm-list">${rs.length ? rs.map((r, i) => `<div class="mm-row ${r.cls}" data-mk-sym="${clean(r.sym)}"><i style="width:${(r.val / max * 100).toFixed(0)}%"></i><span class="rk">${i + 1}</span><b>${clean(r.sym)}</b><span class="px">${num(r.price)}</span><span class="val">${r.text}${r.sub ? `<small>${r.sub}</small>` : ''}</span></div>`).join('')
       : `<div class="muted small mm-empty">${st.tab === 'ramai' ? 'Menunggu transaksi…' : 'Belum ada data.'}</div>`}</div>
+    ${st.savedAt && st.tab !== 'ramai' ? `<div class="small muted">${savedLabel(st.savedAt)}</div>` : ''}
     ${st.err && st.tab !== 'ramai' ? `<div class="small muted">${clean(st.err)}</div>` : ''}
   </section>`;
   if (host._h === html) return;
@@ -38,6 +40,7 @@ export function renderTop(host, ramai = []) {
   st.ramai = ramai;
   if (!st.bound) {
     st.bound = true;
+    loadData('mm').then((c) => { if (c && !st.fresh) { st.data = c.data; st.savedAt = c.at; draw(host); } });
     host.addEventListener('click', (e) => {
       const b = e.target.closest('[data-mm-tab]');
       if (!b) return;
@@ -47,10 +50,11 @@ export function renderTop(host, ramai = []) {
   }
   if (Date.now() - st.at > 15000) {
     st.at = Date.now();
-    Promise.all(['gainer', 'loser', 'nfbuy', 'nfsell'].map((k) => fetchMarketMovers(k).catch((e) => { st.err = e.message; return []; })))
+    Promise.all(['gainer', 'loser', 'nfbuy', 'nfsell'].map((k) => fetchMarketMovers(k).catch((e) => { st.err = e.message; return null; })))
       .then(([gainer, loser, nfbuy, nfsell]) => {
-        st.data = { gainer, loser, nfbuy, nfsell };
-        if (gainer.length && loser.length && nfbuy.length && nfsell.length) st.err = '';
+        const got = { gainer, loser, nfbuy, nfsell };
+        for (const [k, v] of Object.entries(got)) if (v?.length) st.data[k] = v;   // gagal / kosong: pertahankan data lama
+        if (Object.values(got).every((v) => v?.length)) { st.err = ''; st.savedAt = 0; st.fresh = true; saveData('mm', { at: Date.now(), data: st.data }); }
         draw(host);
       });
   }

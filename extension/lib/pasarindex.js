@@ -2,6 +2,7 @@
 // Sumber: candle intraday 1 menit IHSG (chartbit) + candle harian untuk penutupan kemarin. Tanpa data intraday
 // (mis. bursa libur panjang atau endpoint kosong), kartu tetap menampilkan harga harian tanpa chart.
 import { fetchIntraday, fetchIntradayToday, fetchHistory, lastSession, TokenError } from './stockbit.js';
+import { loadData, saveData, savedLabel } from './cache.js';
 import { marketPhase } from './market.js';
 
 const SYM = 'IHSG';
@@ -123,7 +124,7 @@ export function renderPasarIndex() {
     ['Volume', d.vol ? `${big(d.vol)} lbr` : '-'], ['Nilai', d.val ? `Rp ${big(d.val)}` : '-']];
   body.innerHTML = `
     <div class="mi-px"><b id="miPx">${nf(d.last)}</b></div>
-    <div class="mi-chg ${cls}" id="miChg">${chg == null ? '' : `<span>${sgn}${nf(Math.abs(chg))}</span><span class="mi-pill">${chg >= 0 ? '▲' : '▼'} ${nf(Math.abs(pct))}%</span>`}<span class="muted">${d.lastSec ? `Data ${hm(d.lastSec)} WIB · ` : ''}${dayLabel(d.dayIso)}</span></div>
+    <div class="mi-chg ${cls}" id="miChg">${chg == null ? '' : `<span>${sgn}${nf(Math.abs(chg))}</span><span class="mi-pill">${chg >= 0 ? '▲' : '▼'} ${nf(Math.abs(pct))}%</span>`}<span class="muted">${d.lastSec ? `Data ${hm(d.lastSec)} WIB · ` : ''}${dayLabel(d.dayIso)}${st.savedAt ? ` · ${savedLabel(st.savedAt)}` : ''}</span></div>
     ${d.day.length ? `<div class="mi-chart">${chartSvg(d)}</div>` : '<div class="muted small mi-nochart">Chart intraday belum tersedia; menampilkan data harian.</div>'}
     ${d.high > d.low ? `<div class="mi-range"><span>${nf(d.low)}</span><div><i style="left:${Math.min(100, Math.max(0, ((d.last - d.low) / (d.high - d.low)) * 100)).toFixed(1)}%"></i></div><span>${nf(d.high)}</span></div>` : ''}
     <div class="mi-stats">${stat6.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
@@ -159,17 +160,22 @@ function bindHover(d) {
 export async function refreshPasarIndex(force = false) {
   if (!document.getElementById('miBody')) return;
   if (!st.data && !st.busy && !st.err) renderPasarIndex();
+  if (!st.data) {
+    const c = await loadData('ihsg');
+    if (c && !st.data) { st.data = c.data; st.savedAt = c.at; renderPasarIndex(); }
+  }
   const open = marketPhase().open;
-  const every = !st.data ? 15000 : open ? LIVE_MS : 300000;
+  const every = !st.data || st.savedAt ? 15000 : open ? LIVE_MS : 300000;
   if (st.busy || (!force && Date.now() - st.at < every * (1 + Math.min(st.fails, 4)))) return;
   st.busy = true; st.at = Date.now();
   try {
     const before = st.data?.last;
-    if (st.data && open) {
+    if (st.data && !st.savedAt && open) {
       const changed = await liveUpdate();
       if (!changed) return;
       st.flash = Math.sign(st.data.last - before);
-    } else { st.data = await load(); }
+    } else { st.data = await load(); st.savedAt = 0; }
+    if (Date.now() - (st.stored || 0) > 60000) { st.stored = Date.now(); saveData('ihsg', { at: st.stored, data: st.data }); }
     st.err = ''; st.fails = 0;
   } catch (e) {
     st.fails++;

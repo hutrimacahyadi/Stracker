@@ -30,6 +30,7 @@ import { renderTop } from './lib/pasartop.js';
 import { refreshPasarIndex } from './lib/pasarindex.js';
 import { renderRadar } from './lib/radar.js';
 import { getEmitenMeta, logoUrl } from './lib/emiten.js';
+import { loadCandles, saveCandles, mergeCandles, loadData, saveData, savedLabel } from './lib/cache.js';
 import { initOnboarding, recheckSession } from './lib/onboarding.js';
 import { fetchBrokerDays, fetchAvgBandar, buildFlow, flowSvg, zoneOf, FLOW_COLORS } from './lib/brokerflow.js';
 import { fetchFinancials, fetchBalance, deriveRatios, yoy, margins } from './lib/financials.js';
@@ -164,12 +165,19 @@ function renderFund() {
 async function loadFundamental(sym) {
   const box = $('#fundBox');
   fundState = null; box.innerHTML = '<div class="muted small"><span class="spin"></span>Memuat statistik kunci…</div>';
+  const saved = await loadData(`ks:${sym}`);
+  const show = (ks, note) => { fundState = { sym, ks, extra: null }; renderFund(); if (note) box.insertAdjacentHTML('afterbegin', `<div class="muted small">${esc(note)}</div>`); };
+  if (saved && viewSym === sym) show(saved.data, `${savedLabel(saved.at)}. Memperbarui…`);
   try {
     const ks = await fetchKeyStats(sym);
-    if (viewSym !== sym) return;                // saham sudah diganti selama request berjalan
-    fundState = { sym, ks, extra: null }; renderFund();
+    saveData(`ks:${sym}`, { at: Date.now(), data: ks });
+    if (viewSym === sym) show(ks);              // abaikan kalau saham sudah diganti
   }
-  catch (e) { if (viewSym === sym) box.innerHTML = `<div class="muted small">Statistik kunci belum tersedia (${esc(e.message)}).</div>`; }
+  catch (e) {
+    if (viewSym !== sym) return;
+    if (saved) show(saved.data, `Gagal memperbarui. ${savedLabel(saved.at)}.`);
+    else box.innerHTML = `<div class="muted small">Statistik kunci belum tersedia (${esc(e.message)}).</div>`;
+  }
 }
 
 function rng52Html(sym, close) {
@@ -724,24 +732,48 @@ async function loadChart(symbol) {
   if (chartState.symbol !== symbol) { chartState.symbol = null; chartState.ta = null; if (chartState.api) { chartState.api.setCandles(symbol, []); chartState.api.draw.load([]); chartState.api.setOverlays(null); chartState.api.setLevels(null); } }   // jangan tampilkan chart simbol lain saat memuat
   msg.innerHTML = `<div class="muted small"><span class="spin"></span>Memuat data ${esc(symbol)}${chartState.range === 'ALL' ? ' (seluruh riwayat, bisa beberapa detik)' : ''}…</div>`;
   try {
-    let hit = chartState.cache.get(symbol);
     const need = spanFor(chartState.range);
-    if (!hit || Date.now() - hit.at > CACHE_MS || hit.span < need) {
-      // ambil secukupnya untuk rentang yang dipilih (lebih sedikit request = lebih jarang kena 429)
-      const end = toLocalISO(), s = new Date(); s.setDate(s.getDate() - need);
-      const candles = await fetchHistory(symbol, toLocalISO(s), end, { maxPages: chartState.range === 'ALL' ? 70 : 40 });
-      if (isIndex(symbol) && !candles.length) throw new Error('Data IHSG belum tersedia dari Stockbit untuk akun ini.');
-      hit = { at: Date.now(), candles, span: need };
-      chartState.cache.set(symbol, hit);
-    }
+    let hit = chartState.cache.get(symbol) || await loadCandles(symbol);
     if (stale()) return;
-    if (!hit.candles.length) { msg.innerHTML = `<div class="err">Tidak ada data harga untuk ${esc(symbol)}.</div>`; $('#taBox').innerHTML = ''; return; }
-    chartState.symbol = symbol;
-    chartState.ta = analyzeTechnical(hit.candles);    // analisis selalu dari data harian
-    renderTA(chartState.ta);
-    renderTech(hit.candles);
-    head.ta = chartState.ta; renderHead();
-    await applyView(seq);
+    if (hit) chartState.cache.set(symbol, hit);
+    const show = async (h) => {
+      chartState.symbol = symbol;
+      chartState.ta = analyzeTechnical(h.candles);    // analisis selalu dari data harian
+      renderTA(chartState.ta);
+      renderTech(h.candles);
+      head.ta = chartState.ta; renderHead();
+      await applyView(seq);
+    };
+    if (hit && hit.span >= need && Date.now() - hit.at <= CACHE_MS) return void await show(hit);
+    const saved = hit?.candles.length && hit.span >= need ? hit : null;
+    const savedAt = saved && new Date(saved.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const note = (cls, text) => { msg.innerHTML = `<div class="${cls} small">${esc(text)}</div>`; };
+    try {
+      if (saved) { await show(saved); if (stale()) return; note('muted', `Data tersimpan ${savedAt}. Memperbarui…`); }
+      const end = toLocalISO();
+      let candles = null;
+      if (saved) {   // cukup ambil hari-hari terbaru
+        const from = new Date(saved.candles.at(-1).time); from.setDate(from.getDate() - 10);
+        candles = mergeCandles(saved.candles, await fetchHistory(symbol, toLocalISO(from), end, { maxPages: 40 }));
+      }
+      const span = saved ? saved.span : need;
+      if (!candles) {
+        const s = new Date(); s.setDate(s.getDate() - span);
+        candles = await fetchHistory(symbol, toLocalISO(s), end, { maxPages: chartState.range === 'ALL' ? 70 : 40 });
+      }
+      if (isIndex(symbol) && !candles.length) throw new Error('Data IHSG belum tersedia dari Stockbit untuk akun ini.');
+      if (stale()) return;
+      if (!candles.length) { msg.innerHTML = `<div class="err">Tidak ada data harga untuk ${esc(symbol)}.</div>`; $('#taBox').innerHTML = ''; return; }
+      hit = { at: Date.now(), candles, span };
+      chartState.cache.set(symbol, hit);
+      saveCandles(symbol, hit);
+      await show(hit);
+    } catch (e) {
+      if (!saved) throw e;
+      if (stale()) return;
+      note('err', `Gagal memperbarui (${e.message}). Ini data tersimpan ${savedAt}.`);
+      if (e instanceof TokenError) refreshToken();
+    }
   } catch (e) {
     if (stale()) return;
     msg.innerHTML = `<div class="err">${esc(e.message)}</div>`;
@@ -2568,12 +2600,20 @@ function setPlView(view, tab) {
   if (tab) renderHot();
 }
 const pkCell = (l, v, cls = '', sub = '') => `<div class="sp-c" data-l="${l}"><b class="${cls}">${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+// Satu kesimpulan per kartu: rencana trade (skip) mengalahkan tanda pasar, tanda berlawanan menurunkan "Layak".
+function pkVerdict(q, cfg, cd) {
+  const p = tradePlan(q, cfg);
+  if (!p) return cd.c ? { cls: cd.cls, label: cd.label } : null;
+  if (p.verdict === 'skip') return { cls: 'neg', label: 'Skip' };
+  if (cd.cls === 'neg' || cd.cls === 'warnc') return { cls: 'warnc', label: '⚠ Hati-hati' };
+  const [cls, label] = VERDICT[p.verdict];
+  return { cls, label };
+}
 // rencana trade selalu tampak di kartu (dulu tersembunyi di "Lihat detail")
 function pkPlan(q, cfg) {
   const p = tradePlan(q, cfg); if (!p) return '';
-  const [cls, label] = VERDICT[p.verdict];
   return `<div class="pk-plan"><div class="sp-nums">${pkCell('Entry', fmt(p.entry))}${pkCell('Stop', fmt(p.stop), 'neg', `−${p.stopTk} tick`)}${pkCell('Target', fmt(p.tp), 'pos', `+${p.tpTk} tick`)}${pkCell('R:R', p.rrNet.toFixed(1), p.rrNet >= 1.3 ? 'pos' : 'neg')}</div>`
-    + `<div class="pk-vd ${cls}"><b>${label}</b>${p.lots !== null && p.verdict !== 'skip' ? ` · ${fmt(p.lots)} lot` : ''}${p.reason ? ` · ${esc(p.reason)}` : ''}</div></div>`;
+    + `<div class="pk-vd">${[p.lots !== null && p.verdict !== 'skip' ? `${fmt(p.lots)} lot` : '', p.reason ? esc(p.reason) : ''].filter(Boolean).join(' · ')}</div></div>`;
 }
 
 async function renderSupport(cfg, st) {
@@ -2947,7 +2987,10 @@ async function renderHot() {
 
   const s = st.hotStatus;
   const upd = s?.at ? new Date(s.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.') : null;
-  const status = `<span class="pos">🟢 Live</span>${upd ? ` · update ${upd}` : ''}${s?.count !== undefined ? ` · ${s.count} saham dipantau` : ''}`;
+  const ph = marketPhase();
+  const day = s?.at && new Date(s.at).toDateString() !== new Date().toDateString() ? `${new Date(s.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })} ` : '';
+  const state = ph.open ? '<span class="pos">🟢 Live</span>' : `<span class="muted">${ph.phase === 'break' ? `Istirahat, lanjut ${ph.resume}` : 'Pasar tutup'}</span>`;
+  const status = `${state}${upd ? ` · update ${day}${upd}` : ''}${s?.count !== undefined ? ` · ${s.count} saham dipantau` : ''}`;
   const extra = [];
   if (s?.error) extra.push(`<div class="err">${esc(s.error)}</div>`);
   if (s?.note) extra.push(`<div class="info">${esc(s.note)}</div>`);
@@ -2971,11 +3014,11 @@ async function renderHot() {
   more.textContent = `Tampilkan ${Math.min(HOT_STEP, all.length - hotShown)} lagi`;
   plStat.now = { n: all.length, strong: all.filter((q) => confluence(q, cfg)?.kind === 'naik').length }; renderPlSum();
   $('#hotNow').innerHTML = items.map((q) => {
-    const p = q.pct, hot = p !== null && p >= cfg.minPct, cd = condOf(q, cfg), sc = q.score;
+    const p = q.pct, hot = p !== null && p >= cfg.minPct, cd = condOf(q, cfg), v = pkVerdict(q, cfg, cd), sc = q.score;
     const why = [hotTags(q), q.jump > 0 ? `<span class="pos">⚡ +${q.jump.toFixed(1)}% / ±3 mnt</span>` : '', q.vol && q.vol.x >= 2 ? `<span class="${q.vol.x >= cfg.volMult ? 'pos' : 'muted'}">📈 Vol ${q.vol.x.toFixed(1)}×</span>` : ''].filter(Boolean).join(' · ');
-    return `<div class="item pk pk-${cd.cls}" data-s="${esc(q.symbol)}">
+    return `<div class="item pk pk-${v?.cls || 'muted'}" data-s="${esc(q.symbol)}">
       <div class="pk-ring ${scoreCls(sc)}" style="--v:${sc ?? 0}" title="Kekuatan 0-100"><b>${sc ?? '–'}</b></div>
-      <div class="pk-id"><div class="pk-top"><b class="a">${hot ? '🔥 ' : ''}${esc(q.symbol)}</b><span class="tag">${srcTag(q)}</span>${cd.c ? `<span class="pk-v ${cd.cls}">${cd.label}</span>` : ''}</div>${why ? `<div class="pk-why">${why}</div>` : ''}</div>
+      <div class="pk-id"><div class="pk-top"><b class="a">${hot ? '🔥 ' : ''}${esc(q.symbol)}</b><span class="tag">${srcTag(q)}</span>${v ? `<span class="pk-v ${v.cls}">${v.label}</span>` : ''}</div>${why ? `<div class="pk-why">${why}</div>` : ''}</div>
       <div class="pk-px"><b>${fmt(q.price)}</b><span class="${(p ?? 0) >= 0 ? 'pos' : 'neg'}">${pctTxt(p)}</span></div>
       <button class="x pinbtn" data-pin="${esc(q.symbol)}" title="Pin ke pantauan cepat">📌</button>
       ${pkPlan(q, cfg)}

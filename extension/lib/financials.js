@@ -118,11 +118,14 @@ export function yoy(vals, periods) {
 }
 export const margins = (rev, ni) => rev.map((r, i) => (r && ni[i] !== null ? (ni[i] / r) * 100 : null));
 
+import { loadData, saveData, savedLabel } from './cache.js';
 const cache = new Map();   // sym -> { at, data }
 const TTL = 6 * 3600 * 1000;
 export async function fetchFinancials(sym) {
   const c = cache.get(sym);
   if (c && Date.now() - c.at < TTL) return c.data;
+  const saved = await loadData(`fin:${sym}`);
+  if (saved && Date.now() - saved.at < TTL) { cache.set(sym, saved); return saved.data; }
   const json = await getJson('/findata-view/company/financial', { symbol: sym, data_type: 1, report_type: 1, statement_type: 1 });
   const html = json?.data?.html_report;
   const t = parseReportHtml(html);
@@ -132,6 +135,7 @@ export async function fetchFinancials(sym) {
     throw err;
   }
   cache.set(sym, { at: Date.now(), data: t });
+  saveData(`fin:${sym}`, cache.get(sym));
   return t;
 }
 

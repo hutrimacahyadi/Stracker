@@ -55,9 +55,11 @@ async function liveUpdate() {
 
 async function load() {
   const today = new Date(), from = new Date(today.getTime() - 14 * 864e5);
+  let failed = null;   // salah satu sumber boleh gagal; kalau dua-duanya kosong, tampilkan penyebab aslinya
+  const soft = (e) => { if (e instanceof TokenError) throw e; failed = e; return []; };
   const [intra, daily] = await Promise.all([
-    fetchIntraday(SYM).catch((e) => { if (e instanceof TokenError) throw e; return []; }),
-    fetchHistory(SYM, isoDay(from), isoDay(today), { maxPages: 2 }).catch((e) => { if (e instanceof TokenError) throw e; return []; }),
+    fetchIntraday(SYM).catch(soft),
+    fetchHistory(SYM, isoDay(from), isoDay(today), { maxPages: 2 }).catch(soft),
   ]);
   const day = lastSession(intra);
   if (day.length) {
@@ -69,6 +71,7 @@ async function load() {
     const l = daily.at(-1), p = daily.at(-2);
     return { dayIso: String(l.time).slice(0, 10), day: [], prev: p?.close ?? null, last: l.close, open: l.open, high: l.high, low: l.low, vol: l.volume || 0, val: 0, lastSec: null };
   }
+  if (failed) throw failed;
   throw new Error('Data IHSG belum tersedia dari Stockbit untuk akun ini.');
 }
 
@@ -115,7 +118,7 @@ export function renderPasarIndex() {
   if (st.hover) return;                                  // jangan menimpa chart yang sedang disentuh
   const d = st.data;
   if (!d) {
-    body.innerHTML = st.err ? `<div class="err">${esc(st.err)}</div>` : '<div class="muted small"><span class="spin"></span>Memuat IHSG…</div>';
+    body.innerHTML = st.err ? `<div class="err">${esc(st.err)}</div><button type="button" class="ghost retry" data-mi-retry>Coba lagi</button>` : '<div class="muted small"><span class="spin"></span>Memuat IHSG…</div>';
     return;
   }
   const chg = d.prev != null ? d.last - d.prev : null, pct = d.prev ? (chg / d.prev) * 100 : null;
@@ -183,6 +186,12 @@ export async function refreshPasarIndex(force = false) {
   } finally { st.busy = false; }
   renderPasarIndex();
 }
+
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
+  if (!e.target.closest?.('[data-mi-retry]')) return;
+  st.err = ''; st.fails = 0;
+  refreshPasarIndex(true);
+});
 
 // Pewaktu sendiri supaya kartu tetap live walau loop order flow lambat. Hanya jalan saat tab Pasar terlihat dan tombol Live aktif.
 function tick() {

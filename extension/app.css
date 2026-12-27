@@ -1,5 +1,5 @@
 :root {
-  --bg: #ffffff; --card: #f5f6f8; --border: #e2e5ea; --text: #15181d; --muted: #6b7380;
+  --bg: #ffffff; --card: #f5f6f8; --border: #e2e5ea; --text: #15181d; --muted: #656d7a;
   --accent: #2f6df6; --good: #14894a; --warn: #b7791f; --bad: #d23b3b;
   /* skala jarak tunggal: dipakai di seluruh panel supaya ritmenya seragam */
   --pad: 16px;      /* tepi luar: topbar, tab, konten, isi card */
@@ -2652,3 +2652,8 @@ body > #sec-chart.full { position: fixed; inset: 0; z-index: 60; display: flex; 
 @media (min-width: 768px) { .tabs { width: max-content; } .tab { width: auto; padding: 0 10px; } }
 .nv-bar { display: none; }
 @media (hover: none) { .item:hover { border-color: var(--border); } }
+
+/* State gagal: tombol coba lagi, sembunyikan bingkai chart & kartu teknikal yang kosong */
+.ghost.retry { margin-top: 8px; min-height: 44px; }
+#sec-chart.chart-failed .tv-main, #sec-chart.chart-failed .tv-foot { display: none; }
+#sec-ta:has(#taBox:empty) { display: none; }

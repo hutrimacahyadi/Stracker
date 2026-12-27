@@ -729,6 +729,7 @@ async function loadChart(symbol) {
   const msg = $('#chartMsg');
   const seq = ++chartSeq, stale = () => seq !== chartSeq;
   chartState.loading = true;
+  $('#sec-chart').classList.remove('chart-failed');
   if (chartState.symbol !== symbol) { chartState.symbol = null; chartState.ta = null; if (chartState.api) { chartState.api.setCandles(symbol, []); chartState.api.draw.load([]); chartState.api.setOverlays(null); chartState.api.setLevels(null); } }   // jangan tampilkan chart simbol lain saat memuat
   msg.innerHTML = `<div class="muted small"><span class="spin"></span>Memuat data ${esc(symbol)}${chartState.range === 'ALL' ? ' (seluruh riwayat, bisa beberapa detik)' : ''}…</div>`;
   try {
@@ -776,7 +777,9 @@ async function loadChart(symbol) {
     }
   } catch (e) {
     if (stale()) return;
-    msg.innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    msg.innerHTML = `<div class="err">${esc(e.message)}</div><button type="button" class="ghost retry">Coba lagi</button>`;
+    msg.querySelector('.retry').onclick = () => loadChart(symbol);
+    if (!chartState.symbol) $('#sec-chart').classList.add('chart-failed');
     $('#taBox').innerHTML = '';
     if (e instanceof TokenError) refreshToken();
   } finally { if (!stale()) chartState.loading = false; }
@@ -1388,10 +1391,11 @@ $('#obView').addEventListener('click', (e) => {
    Satu loop setTimeout (bukan setInterval): putaran berikutnya dijadwalkan setelah request selesai, jadi request tidak menumpuk.
    Gagal berturut-turut -> jeda antar putaran melebar (backoff); 5 kali gagal -> berhenti sampai tombol diklik. */
 const LIVE_MS = [0, 1000, 2000, 3000, 5000];   // 0 = tanpa jeda
-const liveCfg = { on: true, ms: 0 };
+const liveCfg = { on: true, ms: 2000 };
 try {
   liveCfg.on = localStorage.getItem('strLiveOn') !== '0';
-  const m = Number(localStorage.getItem('strLiveMs2')); if (LIVE_MS.includes(m)) liveCfg.ms = m;
+  const saved = localStorage.getItem('strLiveMs2');   // null = belum pernah memilih (Number(null) = 0 = tanpa jeda)
+  if (saved !== null && LIVE_MS.includes(Number(saved))) liveCfg.ms = Number(saved);
 } catch { /* localStorage tidak tersedia: pakai bawaan */ }
 const live = { timer: null, running: false, fails: 0, state: 'idle', round: null };   // state: idle | run | closed | error
 const liveSym = () => (viewSym && !isIndex(viewSym) ? viewSym : null);
@@ -1782,7 +1786,7 @@ async function mkStep() {
     mkv.err = ''; mkv.fails = 0; ok = true;
   } catch (e) {
     if (e instanceof TokenError) { mkv.err = e.message; refreshToken(); }
-    else if (mkv.mode === 'all' && !/API 5\d\d|proxy:|Failed to fetch/.test(e.message)) {   // gangguan jaringan cukup diulang; selain itu: coba mode daftar saham
+    else if (mkv.mode === 'all' && e.name !== 'NetworkError' && !/API 5\d\d/.test(e.message)) {   // gangguan jaringan cukup diulang; selain itu: coba mode daftar saham
       mkv.mode = 'list'; mkv.allAt = Date.now(); mkv.note = `Feed pasar penuh tidak tersedia (${e.message}). Memakai daftar saham pantauan (watchlist + hasil scan Hot).`; mkv.fails = 0;
       mkv.busy = false; renderPasar(); return mkSchedule(300);
     } else mkv.err = e.message;
@@ -3024,7 +3028,7 @@ async function renderHot() {
       ${pkPlan(q, cfg)}
       ${cd.c ? detail(condRows(cd.c)) : ''}
     </div>`;
-  }).join('') || `<div class="muted small">Belum ada data. Scan berjalan otomatis; tambahkan saham ke watchlist untuk ikut dipantau.</div>`;
+  }).join('') || (st.hotLast ? `<div class="muted small">Belum ada data. Scan berjalan otomatis; tambahkan saham ke watchlist untuk ikut dipantau.</div>` : '');
 
   const outById = new Map((st.hotOutcomes || []).map((o) => [o.id, o]));
   const allAlerts = st.hotAlerts || [];

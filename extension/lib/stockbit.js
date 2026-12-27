@@ -9,9 +9,20 @@ export class TokenError extends Error {
 }
 
 // Error HTTP dari API Stockbit; body respons ikut disimpan supaya penyebab 400 kelihatan.
+export class NetworkError extends Error {
+  constructor() {
+    super('Tidak bisa terhubung ke Stockbit. Periksa koneksi internet, lalu coba lagi.');
+    this.name = 'NetworkError';
+  }
+}
+
+const apiMessage = (status) => (status === 429 ? 'Stockbit membatasi permintaan. Tunggu sebentar, lalu coba lagi'
+  : status >= 500 ? 'Server Stockbit sedang bermasalah. Coba lagi sebentar lagi'
+  : 'Stockbit menolak permintaan ini') + ` (API ${status}).`;
+
 export class ApiError extends Error {
   constructor(status, path, body) {
-    super(`Stockbit API ${status} (${path})${body ? ` — ${body}` : ''}`);
+    super(apiMessage(status));
     this.name = 'ApiError';
     this.status = status; this.path = path; this.body = body;
   }
@@ -84,10 +95,15 @@ export async function getJson(path, params) {
   let res;
   for (let attempt = 0; attempt < 5; attempt++) {
     await throttle();
-    res = await fetch(url.toString(), {
-      credentials: 'include', // ikut kirim cookie sesi Stockbit
-      headers: { accept: 'application/json', authorization: `Bearer ${info.token}` },
-    });
+    try {
+      res = await fetch(url.toString(), {
+        credentials: 'include', // ikut kirim cookie sesi Stockbit
+        headers: { accept: 'application/json', authorization: `Bearer ${info.token}` },
+      });
+    } catch (e) {
+      if (e?.name === 'AbortError') throw e;
+      throw new NetworkError();
+    }
     if (res.status === 429) {
       // 429: tunggu (Retry-After kalau ada, kalau tidak 1s,2s,4s,8s) lalu ulangi
       const ra = Number(res.headers?.get?.('retry-after'));
@@ -106,6 +122,7 @@ export async function getJson(path, params) {
   if (!res.ok) {
     let body = '';
     try { body = (await res.text()).replace(/\s+/g, ' ').trim().slice(0, 200); } catch { /* abaikan */ }
+    if (body.includes('proxy:')) throw new NetworkError();   // Android: proxy native gagal menjangkau Stockbit
     throw new ApiError(res.status, path, body);
   }
   return res.json();

@@ -2497,9 +2497,7 @@ async function loadWatchlist() {
   try {
     msg.innerHTML = `<div class="muted small"><span class="spin"></span>Memuat saham…</div>`;
     const items = await fetchWatchlist(sel.value);
-    window.StrackerNative?.setWidget?.(JSON.stringify({ watch: items.slice(0, 6).map((i) => i.company_code),
-      rows: items.slice(0, 6).map((i) => ({ sym: i.company_code, price: fmt(i.last_price), pct: Number(i.percent ?? i.change_percentage ?? 0) })),
-      rowsAt: new Date().toTimeString().slice(0, 5) }));
+    window.StrackerNative?.setWidget?.(JSON.stringify({ watch: items.slice(0, 6).map((i) => i.company_code) }));
     msg.innerHTML = '';
     wlMoreBtn(items.length);
     $('#wlList').innerHTML = items.slice(0, wlShown).map((i) => {

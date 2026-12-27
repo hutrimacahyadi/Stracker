@@ -23,18 +23,27 @@ class TapeWidget : BaseWidget() {
         private fun color(up: Boolean) = Color.parseColor(if (up) "#2FD3A0" else "#FF6B6B")
         private fun percent(p: Double) = String.format(Locale("id"), "%+.2f%%", p)
 
-        fun spark(a: JSONArray, c: Int): Bitmap {
+        fun spark(a: JSONArray, c: Int, base: Double = Double.NaN): Bitmap {
             val w = 600; val h = 100
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val v = List(a.length()) { a.getDouble(it).toFloat() }
             if (v.size < 2) return bmp
-            val lo = v.minOf { it }; val span = (v.maxOf { it } - lo).takeIf { it > 0f } ?: 1f
+            val ref = base.toFloat().takeIf { !it.isNaN() }
+            val all = if (ref == null) v else v + ref
+            val lo = all.minOf { it }; val span = (all.maxOf { it } - lo).takeIf { it > 0f } ?: 1f
             val path = Path()
             v.forEachIndexed { i, p ->
                 val x = i * w / (v.size - 1f); val y = h - 6 - (p - lo) / span * (h - 12)
                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             val canvas = Canvas(bmp)
+            if (ref != null) {
+                // garis putus-putus = harga penutupan sebelumnya
+                val y = h - 6 - (ref - lo) / span * (h - 12)
+                val dash = Paint().apply { color = 0x66FFFFFF; strokeWidth = 4f }
+                var x = 0f
+                while (x < w) { canvas.drawLine(x, y, x + 24f, y, dash); x += 44f }
+            }
             val area = Path(path).apply { lineTo(w.toFloat(), h.toFloat()); lineTo(0f, h.toFloat()); close() }
             canvas.drawPath(area, Paint().apply { shader = LinearGradient(0f, 0f, 0f, h.toFloat(), (c and 0x00FFFFFF) or 0x66000000, c and 0x00FFFFFF, Shader.TileMode.CLAMP) })
             canvas.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.STROKE; strokeWidth = 5f })

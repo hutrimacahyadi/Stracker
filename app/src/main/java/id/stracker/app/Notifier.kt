@@ -31,7 +31,7 @@ object Notifier {
     )
 
     /** Lingkaran berisi kode saham, merah untuk peringatan fade. */
-    private fun badge(sym: String, color: Int): Bitmap {
+    fun badge(sym: String, color: Int): Bitmap {
         val bmp = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }

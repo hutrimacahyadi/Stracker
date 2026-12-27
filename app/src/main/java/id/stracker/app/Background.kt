@@ -80,11 +80,20 @@ object Fetcher {
         }
         val watch = (if (full) data.optJSONArray("watch") else null) ?: JSONArray()
         val rows = JSONArray()
-        for (i in 0 until minOf(watch.length(), 6)) {
+        for (i in 0 until minOf(watch.length(), 2)) {
             val s = watch.getString(i)
-            quote(s, token)?.let { (p, pct) -> rows.put(JSONObject().put("sym", s).put("price", price(p)).put("pct", pct ?: 0.0)) }
+            try {
+                val d = get("/company-price-feed/v2/orderbook/companies/$s", token)
+                val close = d.getDouble("close")
+                val prev = d.optDouble("previous").takeIf { it > 0 } ?: close
+                val trades = JSONObject().also { flow(s, token, it) }
+                rows.put(JSONObject().put("sym", s).put("name", d.optString("name")).put("price", price(close))
+                    .put("chg", (if (close >= prev) "+" else "−") + price(Math.abs(close - prev)))
+                    .put("pct", (close - prev) / prev * 100).put("prev", prev)
+                    .put("line", trades.optJSONArray("line") ?: JSONArray()))
+            } catch (e: Exception) { /* lewati saham ini */ }
         }
-        if (rows.length() > 0) out.put("rows", rows).put("rowsAt", now)
+        if (rows.length() > 0) out.put("rows", rows).put("rowsTime", System.currentTimeMillis())
         quote("IHSG", token)?.let { (p, pct) ->
             val line = if (data.optString("day") == day) data.optJSONArray("ihsgLine") ?: JSONArray() else JSONArray()
             if (full) line.put(p)

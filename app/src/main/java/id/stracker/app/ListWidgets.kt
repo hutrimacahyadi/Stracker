@@ -18,7 +18,7 @@ private fun fill(ctx: Context, v: RemoteViews, list: JSONArray, req: Int) = ROWS
     if (m == null) return@forEachIndexed
     val s = m.optString("sym")
     val price = if (req < 30) " ${m.optString("price")}" else ""   // grid IHSG lebih sempit
-    v.setTextViewText(id, "$s$price  ${pc(m.optDouble("pct"))}")
+    v.setTextViewText(id, "$s$price ${pc(m.optDouble("pct"))}")
     v.setTextColor(id, tone(m.optDouble("pct")))
     v.setOnClickPendingIntent(id, Notifier.openApp(ctx, req + i, s))
 }

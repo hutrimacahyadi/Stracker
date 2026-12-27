@@ -2657,3 +2657,52 @@ body > #sec-chart.full { position: fixed; inset: 0; z-index: 60; display: flex; 
 .ghost.retry { margin-top: 8px; min-height: 44px; }
 #sec-chart.chart-failed .tv-main, #sec-chart.chart-failed .tv-foot { display: none; }
 #sec-ta:has(#taBox:empty) { display: none; }
+
+/* ===== Motion (lib/motion.js). Pendek, dan mati bila pengguna memilih kurangi gerak. ===== */
+@media (prefers-reduced-motion: no-preference) {
+  button { -webkit-tap-highlight-color: transparent; }
+  button:active:not(:disabled) { scale: .97; }
+
+  /* pil segmen meluncur ke pilihan aktif */
+  .mk-seg.mo-seg { position: relative; isolation: isolate; }
+  .mk-seg.mo-seg::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 0; width: var(--w);
+    translate: var(--x) 0; border-radius: 9px; background: var(--accent);
+    transition: translate .24s cubic-bezier(.3, 1, .4, 1), width .24s cubic-bezier(.3, 1, .4, 1); }
+  .mk-seg.mo-seg button.active { background: none; box-shadow: none; }
+
+  /* baris daftar muncul berurutan */
+  .mo-in > * { animation: moRow .24s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .mo-in > :nth-child(2) { animation-delay: 30ms; }
+  .mo-in > :nth-child(3) { animation-delay: 60ms; }
+  .mo-in > :nth-child(4) { animation-delay: 90ms; }
+  .mo-in > :nth-child(5) { animation-delay: 120ms; }
+  .mo-in > :nth-child(n+6) { animation-delay: 150ms; }
+
+  /* panel watchlist tumbuh dari tombol bintang */
+  .wl-panel:not([hidden]) { transform-origin: top right; animation: moPanel .18s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes moRow { from { opacity: 0; translate: 0 6px; } }
+@keyframes moPanel { from { opacity: 0; scale: .96; } }
+
+/* ===== Pengaturan (ui/settings.jsx) ===== */
+.rs-card { display: flex; flex-direction: column; gap: var(--gap-m); padding: var(--pad); background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.rs-card[hidden] { display: none; }
+.rs-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--gap-s); }
+.rs-card h2 { margin: 0; font-size: 15px; line-height: 1.3; }
+.rs-card p { margin: 0; }
+.rs-head p, .rs-note { font-size: 12px; color: var(--muted); }
+.rs-row { display: flex; justify-content: space-between; align-items: center; gap: var(--gap-m); min-height: 48px; font-size: 13px; }
+.rs-row > span:first-child { flex: 1; min-width: 0; }
+.rs-panel > * + .rs-row, .rs-panel > div[id] .rs-row { border-top: 1px solid var(--border); padding-block: var(--gap-s); }
+.rs-num { display: flex; align-items: center; gap: var(--gap-xs); }
+.rs-num input { width: 92px; text-align: right; background: var(--bg); font-variant-numeric: tabular-nums; }
+.rs-num i { width: 62px; font-style: normal; font-size: 11px; color: var(--muted); }
+.rs-card .mk-seg { background: color-mix(in srgb, var(--muted) 10%, transparent); }
+.rs-card .mk-seg button { flex: 1; padding: 0 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rs-panel:not([hidden]) { animation: moRow .2s ease-out; }
+}
+/* kolom turunan langsung mengikuti sakelarnya, tanpa menunggu app.js menggambar ulang */
+.rs-panel:has(#hotUseWhale:not(:checked)) #hotWhaleCfg, .rs-panel:has(#hotUseVol:not(:checked)):has(#hotUseDump:not(:checked)) #hotVolCfg { display: none; }
+.rs-panel:has(#hotUseWhale:checked) #hotWhaleCfg[hidden], .rs-panel:has(#hotUseVol:checked, #hotUseDump:checked) #hotVolCfg[hidden] { display: block; }
+.rs-card .token { margin: 0; font-size: 13px; }

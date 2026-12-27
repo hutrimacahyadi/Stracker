@@ -6,7 +6,7 @@ Dirangkum dari no-slop-ui (Leo Stehlik), design-anti-slop (prathameshagrawal), d
 - Yang dilacak: saham IDX, data dari Stockbit
 - Pengguna utama:
 - Keputusan atau aksi terpenting di layar utama:
-- Stack dan design system: HTML, CSS, JS murni (extension/), dibungkus WebView Android. Token warna di extension/app.css. affectUI tidak cocok karena bukan React.
+- Stack dan design system: HTML, CSS, JS murni (extension/), dibungkus WebView Android. Pengecualian: layar Pengaturan memakai React 18 (sumber di ui/settings.jsx; setelah diubah jalankan `npm run build` di ui/ dan commit extension/lib/vendor/settings.js). Token warna di extension/app.css. affectUI tidak cocok karena bukan React.
 
 Kalau masih kosong, baca kode yang ada dulu. Tanyakan hanya jika jawabannya akan mengubah desain.
 
@@ -26,7 +26,7 @@ Kalau masih kosong, baca kode yang ada dulu. Tanyakan hanya jika jawabannya akan
 - Radius 6–10px untuk kontrol, 8–12px untuk kartu. Bayangan tipis.
 - Spasi: 4, 8, 12, 16, 24, 32px. Teks isi 14–16px, satu keluarga sans.
 - Label di atas input. Fokus keyboard terlihat jelas.
-- Transisi 100–200ms, hanya warna atau opasitas.
+- Motion boleh, asal ringan (lihat bagian Motion).
 - Warna mengikuti token proyek dan punya arti (status, aksen).
 
 ## Hindari
@@ -34,7 +34,15 @@ Kalau masih kosong, baca kode yang ada dulu. Tanyakan hanya jika jawabannya akan
 - Label kecil kapital di atas judul (eyebrow).
 - Grafik atau metrik yang tidak menjawab pertanyaan pengguna.
 - Copy kosong seperti "seamless" atau "supercharge", serta angka karangan.
-- Animasi masuk dan efek hover yang menggeser atau memperbesar elemen.
+- Efek hover yang menggeser atau memperbesar elemen, dan animasi berulang hanya untuk hiasan.
+
+## Motion
+- Tujuan: menunjukkan apa yang berubah (pindah segmen, daftar terisi, panel terbuka, tombol ditekan).
+- Durasi 100–300ms. Animasikan `opacity`, `translate`, `scale`; hindari menganimasikan ukuran dan posisi layout (pengecualian: lebar pil segmen).
+- Animasi masuk hanya saat konten pertama muncul, tidak diulang tiap refresh data live.
+- Angka harga tidak dianimasikan menghitung naik/turun, supaya yang terbaca selalu nilai asli.
+- Wajib mati saat `prefers-reduced-motion`.
+- Pakai CSS dan `extension/lib/motion.js`. Jangan menambah library animasi.
 
 ## State yang wajib
 Loading, kosong (beri langkah berikutnya), error (jelaskan cara memperbaiki), disabled, sukses, teks sangat panjang, data sangat banyak, dan tampilan ponsel.

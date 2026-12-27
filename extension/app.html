@@ -11,50 +11,10 @@
 <body>
   <!-- Onboarding + gerbang login (lib/onboarding.js). Tampil sebagai splash sampai sesi Stockbit diperiksa. -->
   <div id="onboard" class="onboard" role="dialog" aria-modal="true" aria-label="Stracker"><div class="ob-splash"><img class="ob-logo" src="icons/logo.svg" alt="Stracker" /><div class="muted small"><span class="spin"></span>Memeriksa sesi…</div></div></div>
-  <header class="topbar">
-    <div class="topbar-in">
-      <div class="hd-left">
-      <button type="button" id="anBack" class="an-back" aria-label="Kembali ke Pasar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Informasi saham</span></button>
-      <div class="brand"><svg class="logo-svg" role="img" aria-label="Stracker" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect x="4" y="4" width="120" height="120" rx="32" fill="#2A3140"/><path d="M95 34H52L33 61h43z M95 67H52L33 94h43z" fill="#35D39C"/></svg><span class="brand-txt"><b class="brand-name" id="hello">Halo, User</b><small id="helloSub"></small></span></div>
-      <div class="hd-search" id="hdSearch">
-        <form id="form" class="hd-form" autocomplete="off" role="search">
-          <input id="emiten" type="text" placeholder="Cari kode saham" maxlength="6" spellcheck="false" enterkeyhint="search" aria-label="Kode saham" />
-          <button id="go" type="submit" class="hd-go" title="Analisa" aria-label="Analisa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
-        </form>
-        <div id="searchHist" class="search-hist hd-hist"></div>
-      </div>
-    </div>
-      <nav class="tabs" id="mainTabs" aria-label="Menu utama">
-        <span class="nv-ind" id="navInd" aria-hidden="true"><i class="nv-bar"></i></span>
-        <button type="button" class="tab active" data-tab="pasar" aria-label="Pasar"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><span class="nv-lb">Pasar</span></button>
-        <button type="button" class="tab" data-tab="hot" aria-label="Hot"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 3c.6 3.2 4.8 5.2 4.8 9.6A4.8 4.8 0 0 1 12 17.4a4.8 4.8 0 0 1-4.8-4.8c0-1.9.9-3.1 1.9-4 .1 1.9 1 2.9 2.2 2.9C11 8.4 10.6 5.8 12 3Z"/><path pathLength="1" d="M9 21h6"/></svg><span id="hotCount" class="count" hidden></span></span><span class="nv-lb">Hot</span></button>
-        <button type="button" class="tab" data-tab="analisis" aria-label="Analisis"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 4v16h16"/><path pathLength="1" d="m8 15 3.2-4.2 3 2.2L19 7"/></svg></span><span class="nv-lb">Analisis</span></button>
-        <button type="button" class="tab" data-tab="screener" aria-label="Screener"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 5h16l-6 7.2V19l-4 2v-8.8L4 5Z"/></svg></span><span class="nv-lb">Screener</span></button>
-        <button type="button" class="tab" data-tab="settings" aria-label="Pengaturan"><span class="nv-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle pathLength="1" cx="12" cy="12" r="3"/><path pathLength="1" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></span><span class="nv-lb">Pengaturan</span></button>
-      </nav>
-      <div class="hd-right">
-        <button type="button" id="wlBtn" class="hd-ic" aria-label="Watchlist" aria-haspopup="dialog" aria-expanded="false" aria-controls="wlPanel" title="Watchlist"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg></button>
-      </div>
-    </div>
-  </header>
+  <header class="topbar"></header>
 
   <!-- WATCHLIST: panel dari tombol bintang di header -->
-  <div id="wlPanel" class="wl-panel" role="dialog" aria-label="Watchlist" hidden>
-    <div class="wl-head"><b>Watchlist</b><button type="button" id="wlClose" class="ghost" aria-label="Tutup">✕</button></div>
-      <div class="toolbar card">
-        <div class="row grow">
-          <select id="wlGroup"></select>
-          <button id="wlReload" class="ghost" title="Muat ulang">↻</button>
-        </div>
-        <form id="wlAddForm" class="row" autocomplete="off">
-          <input id="wlAddSymbol" type="text" placeholder="Tambah saham, mis. BBCA" maxlength="6" spellcheck="false" />
-          <button type="submit" class="primary add">+ Tambah</button>
-        </form>
-      </div>
-      <div id="wlMsg"></div>
-      <div id="wlList" class="list cols"></div>
-      <button type="button" id="wlMore" class="ghost wide-btn" hidden>Tampilkan 5 lagi</button>
-  </div>
+  <div id="wlPanel" class="wl-panel" role="dialog" aria-label="Watchlist" hidden></div>
 
   <div id="hotBanner" class="banner" hidden></div>
 
@@ -239,42 +199,7 @@
     </section>
 
     <!-- SCREENER -->
-    <section id="tab-screener" class="pane">
-      <div class="block qg">
-        <div class="row between qghead">
-          <div>
-            <div class="sectitle">Quarter Growth <span class="muted" id="qgInfo"></span></div>
-            <div class="small muted qgdesc">Screening saham berbasis laporan keuangan quarterly yang positif. Laporan quarterly yang positif dapat memicu pergerakan &amp; kenaikan harga saham.</div>
-          </div>
-          <div class="row qgbtns">
-            <button type="button" id="qgScan" class="ghost">Pindai sekarang</button>
-            <button type="button" id="qgStop" class="ghost" hidden>Berhenti</button>
-          </div>
-        </div>
-        <div id="qgStatus" class="muted small"></div>
-        <div class="qgbar" id="qgBar" hidden><span id="qgBarFill"></span></div>
-        <div class="row between qgtools">
-          <label class="qgsearch"><span aria-hidden="true">🔍</span><input id="qgSearch" type="search" placeholder="Cari kode atau nama" autocomplete="off" /></label>
-          <div class="chips" id="qgFilter">
-            <button type="button" class="chip active" data-qgf="all">Semua</button>
-            <button type="button" class="chip" data-qgf="rep" title="Hanya yang sudah melaporkan kuartal terbaru">Sudah lapor</button>
-            <button type="button" class="chip" data-qgf="rev" title="Laba naik dan omzet juga naik">Omzet ikut naik</button>
-          </div>
-          <div class="small muted qgsort"><span id="qgSortInfo"></span> <a href="#" id="qgSortReset">Urutan awal</a></div>
-        </div>
-        <div class="qgtbl" id="qgTbl"></div>
-        <button type="button" id="qgMore" class="ghost wide-btn" hidden>Tampilkan 50 lagi</button>
-        <details class="hdet help"><summary>ⓘ Cara membaca</summary>
-          <div class="small muted">
-            Lolos bila <b>laba bersih kuartal terbaru</b> (milik pemilik entitas induk) positif dan lebih besar dari <b>kuartal yang sama tahun lalu</b>. Laba tahun lalu yang rugi atau nol tidak ikut (itu kasus berbalik positif). <b>Omzet YoY</b> dibandingkan dengan cara yang sama. Kolom <b>Kuartal</b> menunjukkan laporan yang dipakai: emiten yang belum melapor kuartal terbaru tampil dengan kuartal sebelumnya.<br />
-            Daftar saham yang dipindai: sekitar 700 kode BEI bawaan, ditambah watchlist, hasil scan Hot, dan kode tambahan di bawah. Pemindaian pertama memakan beberapa menit karena Stockbit dibatasi 1 request per 0,3 detik; hasilnya disimpan dan pemindaian berikutnya hanya memuat yang sudah lewat 12 jam. Harga memakai data orderbook terakhir.<br />
-            Laporan bagus bukan jaminan harga naik: cek apakah kenaikannya sudah terlanjur di harga (kolom Chg dan chart) sebelum masuk.
-          </div>
-          <label class="field qgextra"><span>Kode tambahan (pisahkan dengan spasi atau koma)</span><textarea id="qgExtra" rows="2" placeholder="mis. ABCD EFGH"></textarea></label>
-          <button type="button" id="qgExtraSave" class="ghost">Simpan kode tambahan</button>
-        </details>
-      </div>
-    </section>
+    <section id="tab-screener" class="pane"></section>
 
     <section id="tab-analisis" class="pane">
       <div id="msg"></div>
@@ -600,7 +525,7 @@
   </main>
 
   <script src="lib/vendor/lightweight-charts.standalone.production.js"></script>
-  <script type="module" src="lib/vendor/settings.js"></script>
+  <script type="module" src="lib/vendor/ui.js"></script>
   <script type="module" src="lib/motion.js"></script>
   <script type="module" src="app.js"></script>
 </body>

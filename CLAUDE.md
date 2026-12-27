@@ -6,7 +6,7 @@ Dirangkum dari no-slop-ui (Leo Stehlik), design-anti-slop (prathameshagrawal), d
 - Yang dilacak: saham IDX, data dari Stockbit
 - Pengguna utama:
 - Keputusan atau aksi terpenting di layar utama:
-- Stack dan design system: HTML, CSS, JS murni (extension/), dibungkus WebView Android. Pengecualian: layar Pengaturan memakai React 18 (sumber di ui/settings.jsx; setelah diubah jalankan `npm run build` di ui/ dan commit extension/lib/vendor/settings.js). Token warna di extension/app.css. affectUI tidak cocok karena bukan React.
+- Stack dan design system: HTML, CSS, JS murni (extension/), dibungkus WebView Android. Pengecualian: header, navigasi, panel watchlist, layar Pengaturan dan Screener (Quarter Growth) memakai React 18 (sumber di ui/*.jsx; setelah diubah jalankan `npm run build` di ui/ dan commit extension/lib/vendor/ui.js). Token warna di extension/app.css. affectUI tidak cocok karena bukan React.
 
 Kalau masih kosong, baca kode yang ada dulu. Tanyakan hanya jika jawabannya akan mengubah desain.
 

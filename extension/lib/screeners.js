@@ -163,7 +163,7 @@ export async function initScreeners(onQG, onOpen) {
   if (!pane) return view;
   if (pane.querySelector('#sxNav')) return view;
   const qgBlock = pane.querySelector('.block.qg');
-  pane.insertAdjacentHTML('afterbegin', `<div class="chips" id="sxNav" style="margin-bottom:10px">${Object.entries(VIEW).map(([k, v]) => `<button type="button" class="chip" data-sx="${k}">${v[0]}</button>`).join('')}</div>
+  pane.insertAdjacentHTML('afterbegin', `<div class="mk-seg" id="sxNav" role="tablist" aria-label="Jenis screener">${Object.entries(VIEW).map(([k, v]) => `<button type="button" data-sx="${k}">${v[0]}</button>`).join('')}</div>
     <div class="block qg" id="sx" style="display:none">
       <div class="row between qghead"><div><div class="sectitle"><span id="sxTitle"></span> <span class="muted" id="sxCount"></span></div><div class="small muted qgdesc" id="sxDesc"></div></div>
         <div class="row qgbtns"><button type="button" class="ghost" id="sxScan">Pindai sekarang</button><button type="button" class="ghost" id="sxStop">Berhenti</button></div></div>
